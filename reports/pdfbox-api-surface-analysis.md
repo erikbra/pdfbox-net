@@ -1,8 +1,8 @@
 # PDFBox API Surface Parity Analysis
 
-Generated (UTC): 2026-11-08T21:18:32Z
-Apache PDFBox source commit: `5b8f299279455a437488cf47ea67139a85a3b75f`
-PdfBox.Net commit: `4bf6edfe2e7bb7f79c81acc982a19964b3fe7f00`
+Generated (UTC): 2026-11-29T12:00:23Z
+Apache PDFBox source commit: `90275c4c8adc779dca4cde73c1fd50fbd288d48e`
+PdfBox.Net commit: `e2743c4c068d13a4aef919e6e503f1469e6d1502`
 
 ## Scope
 
@@ -16,19 +16,19 @@ PdfBox.Net commit: `4bf6edfe2e7bb7f79c81acc982a19964b3fe7f00`
 
 | Metric | Count |
 |---|---:|
-| Java public/protected types | 590 |
-| Matched public .NET types | 588 |
-| Same-name public .NET types | 582 |
+| Java public/protected types | 591 |
+| Matched public .NET types | 589 |
+| Same-name public .NET types | 583 |
 | Renamed public .NET replacements | 6 |
 | Mapped but non-public/replacement-marker types | 2 |
 | Missing mapped public .NET types | 0 |
-| Java public/protected members | 6349 |
-| Matched members | 5463 |
-| Arity-drift members | 43 |
-| Missing members | 843 |
-| Reflected .NET extra members on matched types | 1658 |
+| Java public/protected members | 6360 |
+| Matched members | 5469 |
+| Arity-drift members | 45 |
+| Missing members | 846 |
+| Reflected .NET extra members on matched types | 1668 |
 
-Member coverage by name/signature heuristic: **5506 / 6349 = 86.7%**.
+Member coverage by name/signature heuristic: **5514 / 6360 = 86.7%**.
 
 ## Review Disposition Backlog
 
@@ -36,19 +36,19 @@ Disposition ledger: `reports/api-surface-dispositions.json`
 
 | Delta kind | Raw | Reviewed | Unreviewed |
 |---|---:|---:|---:|
-| Missing members | 843 | 843 | 0 |
-| Arity-drift members | 43 | 43 | 0 |
+| Missing members | 846 | 846 | 0 |
+| Arity-drift members | 45 | 45 | 0 |
 | Type-name/visibility gaps | 8 | 8 | 0 |
-| Total reviewable deltas | 894 | 894 | 0 |
+| Total reviewable deltas | 899 | 899 | 0 |
 
 | Disposition | Reviewed rows |
 |---|---:|
-| `behavior-covered` | 100 |
-| `intentional-dotnet-adaptation` | 696 |
+| `behavior-covered` | 102 |
+| `intentional-dotnet-adaptation` | 699 |
 | `internal-by-design` | 73 |
 | `not-applicable` | 25 |
 
-Unused disposition keys: **21**. See `review.unused_disposition_keys` in the JSON report.
+Unused disposition keys: **23**. See `review.unused_disposition_keys` in the JSON report.
 
 ## API Ratchet
 
@@ -62,9 +62,9 @@ Ratchet baseline: `reports/api-surface-ratchet-baseline.json`
 
 | Module | Java types | Same-name types | Renamed public types | Non-public/replacement types | Missing types | Java members | Matched/arity-drift members | Missing members | Member coverage |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `fontbox` | 114 | 109 | 4 | 1 | 0 | 1050 | 1037 | 13 | 98.8% |
+| `fontbox` | 114 | 109 | 4 | 1 | 0 | 1052 | 1039 | 13 | 98.8% |
 | `io` | 15 | 15 | 0 | 0 | 0 | 131 | 126 | 5 | 96.2% |
-| `pdfbox` | 396 | 395 | 0 | 1 | 0 | 4226 | 3750 | 476 | 88.7% |
+| `pdfbox` | 397 | 396 | 0 | 1 | 0 | 4235 | 3756 | 479 | 88.7% |
 | `xmpbox` | 65 | 63 | 2 | 0 | 0 | 942 | 593 | 349 | 63.0% |
 
 ## Highest Missing-Member Types

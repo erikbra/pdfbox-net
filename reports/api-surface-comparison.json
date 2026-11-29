@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "generated_at_utc": "2026-11-08T21:18:32Z",
-  "upstream_root": "/private/tmp/pdfbox-upstream-966",
-  "upstream_commit": "5b8f299279455a437488cf47ea67139a85a3b75f",
-  "pdfbox_net_commit": "4bf6edfe2e7bb7f79c81acc982a19964b3fe7f00",
+  "generated_at_utc": "2026-11-29T12:00:23Z",
+  "upstream_root": "/private/tmp/pdfbox-upstream-968-api",
+  "upstream_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+  "pdfbox_net_commit": "e2743c4c068d13a4aef919e6e503f1469e6d1502",
   "scope": {
     "modules": [
       "io",
@@ -16,14 +16,14 @@
     "matching": "case-normalized method matching, JavaBean accessor-to-property matching, arity drift tracked separately"
   },
   "totals": {
-    "java_types": 590,
-    "matched_types": 588,
-    "same_name_matched_types": 582,
-    "java_members": 6349,
-    "matched_members": 5463,
-    "arity_drift_members": 43,
-    "missing_members": 843,
-    "csharp_extra_members": 1658,
+    "java_types": 591,
+    "matched_types": 589,
+    "same_name_matched_types": 583,
+    "java_members": 6360,
+    "matched_members": 5469,
+    "arity_drift_members": 45,
+    "missing_members": 846,
+    "csharp_extra_members": 1668,
     "nonpublic_or_replacement_types": 2,
     "renamed_public_types": 6,
     "missing_types": 0
@@ -33,8 +33,8 @@
       "java_types": 114,
       "same_name_matched_types": 109,
       "matched_types": 113,
-      "java_members": 1050,
-      "matched_members": 1034,
+      "java_members": 1052,
+      "matched_members": 1036,
       "arity_drift_members": 3,
       "missing_members": 13,
       "csharp_extra_members": 305,
@@ -56,14 +56,14 @@
       "missing_types": 0
     },
     "pdfbox": {
-      "java_types": 396,
-      "same_name_matched_types": 395,
-      "matched_types": 395,
-      "java_members": 4226,
-      "matched_members": 3714,
-      "arity_drift_members": 36,
-      "missing_members": 476,
-      "csharp_extra_members": 1179,
+      "java_types": 397,
+      "same_name_matched_types": 396,
+      "matched_types": 396,
+      "java_members": 4235,
+      "matched_members": 3718,
+      "arity_drift_members": 38,
+      "missing_members": 479,
+      "csharp_extra_members": 1189,
       "nonpublic_or_replacement_types": 1,
       "renamed_public_types": 0,
       "missing_types": 0
@@ -113,8 +113,8 @@
       "java_types": 14,
       "same_name_matched_types": 14,
       "matched_types": 14,
-      "java_members": 148,
-      "matched_members": 138,
+      "java_members": 150,
+      "matched_members": 140,
       "arity_drift_members": 3,
       "missing_members": 7,
       "csharp_extra_members": 19,
@@ -253,14 +253,14 @@
       "missing_types": 0
     },
     "pdfbox:filter": {
-      "java_types": 3,
-      "same_name_matched_types": 3,
-      "matched_types": 3,
-      "java_members": 21,
-      "matched_members": 20,
-      "arity_drift_members": 0,
-      "missing_members": 1,
-      "csharp_extra_members": 11,
+      "java_types": 4,
+      "same_name_matched_types": 4,
+      "matched_types": 4,
+      "java_members": 30,
+      "matched_members": 22,
+      "arity_drift_members": 2,
+      "missing_members": 6,
+      "csharp_extra_members": 21,
       "renamed_public_types": 0,
       "nonpublic_or_replacement_types": 0,
       "missing_types": 0
@@ -309,9 +309,9 @@
       "same_name_matched_types": 283,
       "matched_types": 283,
       "java_members": 3314,
-      "matched_members": 2911,
+      "matched_members": 2913,
       "arity_drift_members": 21,
-      "missing_members": 382,
+      "missing_members": 380,
       "csharp_extra_members": 970,
       "nonpublic_or_replacement_types": 1,
       "renamed_public_types": 0,
@@ -4203,12 +4203,12 @@
       "java_type_name": "Type1CharStringParser",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 2,
+      "java_member_count": 3,
       "missing_member_count": 0,
-      "matched_member_count": 2,
+      "matched_member_count": 3,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.FontBox.CFF.Type1CharStringParser",
-      "csharp_member_count": 2,
+      "csharp_member_count": 3,
       "csharp_extra_member_count": 0,
       "csharp_targets": [
         {
@@ -4220,6 +4220,15 @@
         }
       ],
       "members": [
+        {
+          "java_kind": "field",
+          "java_name": "MAX_SUBR_NESTING",
+          "java_arity": 0,
+          "java_visibility": "protected",
+          "status": "matched",
+          "matched_via": "field",
+          "signature": "protected static final int MAX_SUBR_NESTING = 106"
+        },
         {
           "java_kind": "constructor",
           "java_name": "Type1CharStringParser",
@@ -4302,12 +4311,12 @@
       "java_type_name": "Type2CharStringParser",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 3,
+      "java_member_count": 4,
       "missing_member_count": 0,
-      "matched_member_count": 3,
+      "matched_member_count": 4,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.FontBox.CFF.Type2CharStringParser",
-      "csharp_member_count": 3,
+      "csharp_member_count": 4,
       "csharp_extra_member_count": 0,
       "csharp_targets": [
         {
@@ -4326,6 +4335,15 @@
         }
       ],
       "members": [
+        {
+          "java_kind": "field",
+          "java_name": "MAX_SUBR_NESTING",
+          "java_arity": 0,
+          "java_visibility": "protected",
+          "status": "matched",
+          "matched_via": "field",
+          "signature": "protected static final int MAX_SUBR_NESTING = 150"
+        },
         {
           "java_kind": "constructor",
           "java_name": "Type2CharStringParser",
@@ -20741,6 +20759,177 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "void visitFromObject(COSObject obj) throws IOException"
+        }
+      ]
+    },
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java",
+      "module": "pdfbox",
+      "family": "filter",
+      "java_type": "org.apache.pdfbox.filter.ASCII85InputStream",
+      "java_type_name": "ASCII85InputStream",
+      "type_name_status": "same-name",
+      "status": "same-name-type/partial-member-match",
+      "java_member_count": 9,
+      "missing_member_count": 5,
+      "matched_member_count": 2,
+      "arity_drift_count": 2,
+      "csharp_type": "PdfBox.Net.Filter.ASCII85InputStream",
+      "csharp_member_count": 13,
+      "csharp_extra_member_count": 10,
+      "csharp_targets": [
+        {
+          "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java",
+          "target_path": "src/PdfBox.Net/Filter/ASCII85InputStream.cs",
+          "namespace": "PdfBox.Net.Filter",
+          "name": "ASCII85InputStream",
+          "kind": "class"
+        }
+      ],
+      "members": [
+        {
+          "java_kind": "constructor",
+          "java_name": "ASCII85InputStream",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "constructor",
+          "signature": "public ASCII85InputStream(InputStream is)"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "read",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "arity-drift",
+          "matched_via": "method",
+          "signature": "public int read() throws IOException",
+          "api_review": {
+            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java|org.apache.pdfbox.filter.ASCII85InputStream|method|read|0|arity-drift",
+            "state": "reviewed",
+            "disposition": "behavior-covered",
+            "note": "ReadByte() exposes the decoded-byte read on .NET Stream, with -1 at end of input.",
+            "issue": 968,
+            "reviewed_at_utc": "2026-11-29T11:50:08Z",
+            "reviewed_by": "Codex"
+          }
+        },
+        {
+          "java_kind": "method",
+          "java_name": "read",
+          "java_arity": 3,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int read(byte[] data, int offset, int len) throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "close",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "arity-drift",
+          "matched_via": "method",
+          "signature": "public void close() throws IOException",
+          "api_review": {
+            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java|org.apache.pdfbox.filter.ASCII85InputStream|method|close|0|arity-drift",
+            "state": "reviewed",
+            "disposition": "behavior-covered",
+            "note": "The inherited Stream.Close() calls the ASCII85InputStream disposal override and closes the underlying stream.",
+            "issue": 968,
+            "reviewed_at_utc": "2026-11-29T11:50:08Z",
+            "reviewed_by": "Codex"
+          }
+        },
+        {
+          "java_kind": "method",
+          "java_name": "markSupported",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "missing",
+          "matched_via": null,
+          "signature": "public boolean markSupported()",
+          "api_review": {
+            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java|org.apache.pdfbox.filter.ASCII85InputStream|method|markSupported|0|missing",
+            "state": "reviewed",
+            "disposition": "intentional-dotnet-adaptation",
+            "note": "CanSeek is false on the forward-only .NET decoder. Stream has no separate mark capability.",
+            "issue": 968,
+            "reviewed_at_utc": "2026-11-29T11:50:08Z",
+            "reviewed_by": "Codex"
+          }
+        },
+        {
+          "java_kind": "method",
+          "java_name": "skip",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "missing",
+          "matched_via": null,
+          "signature": "public long skip(long nValue)",
+          "api_review": {
+            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java|org.apache.pdfbox.filter.ASCII85InputStream|method|skip|1|missing",
+            "state": "reviewed",
+            "disposition": "intentional-dotnet-adaptation",
+            "note": "The Java method always returns zero. The forward-only .NET decoder advances through reads and exposes no skip operation.",
+            "issue": 968,
+            "reviewed_at_utc": "2026-11-29T11:50:08Z",
+            "reviewed_by": "Codex"
+          }
+        },
+        {
+          "java_kind": "method",
+          "java_name": "available",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "missing",
+          "matched_via": null,
+          "signature": "public int available()",
+          "api_review": {
+            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java|org.apache.pdfbox.filter.ASCII85InputStream|method|available|0|missing",
+            "state": "reviewed",
+            "disposition": "intentional-dotnet-adaptation",
+            "note": "The Java method always returns zero. The .NET decoder follows Stream read and end-of-input semantics.",
+            "issue": 968,
+            "reviewed_at_utc": "2026-11-29T11:50:08Z",
+            "reviewed_by": "Codex"
+          }
+        },
+        {
+          "java_kind": "method",
+          "java_name": "mark",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "missing",
+          "matched_via": null,
+          "signature": "public synchronized void mark(int readlimit)",
+          "api_review": {
+            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java|org.apache.pdfbox.filter.ASCII85InputStream|method|mark|1|missing",
+            "state": "reviewed",
+            "disposition": "intentional-dotnet-adaptation",
+            "note": "The Java method is a no-op. The forward-only .NET decoder exposes the standard Stream capabilities.",
+            "issue": 968,
+            "reviewed_at_utc": "2026-11-29T11:50:08Z",
+            "reviewed_by": "Codex"
+          }
+        },
+        {
+          "java_kind": "method",
+          "java_name": "reset",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "missing",
+          "matched_via": null,
+          "signature": "public synchronized void reset() throws IOException",
+          "api_review": {
+            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java|org.apache.pdfbox.filter.ASCII85InputStream|method|reset|0|missing",
+            "state": "reviewed",
+            "disposition": "intentional-dotnet-adaptation",
+            "note": "The Java method always throws. The .NET decoder reports CanSeek as false and rejects seeking.",
+            "issue": 968,
+            "reviewed_at_utc": "2026-11-29T11:50:08Z",
+            "reviewed_by": "Codex"
+          }
         }
       ]
     },
@@ -50414,8 +50603,8 @@
       "java_type_name": "PDShadingType6",
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
-      "java_member_count": 5,
-      "missing_member_count": 2,
+      "java_member_count": 4,
+      "missing_member_count": 1,
       "matched_member_count": 3,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.Graphics.Shading.PDShadingType6",
@@ -50460,24 +50649,6 @@
         },
         {
           "java_kind": "method",
-          "java_name": "generatePatch",
-          "java_arity": 2,
-          "java_visibility": "protected",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "protected Patch generatePatch(Point2D[] points, float[][] color)",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType6.java|org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType6|method|generatePatch|2|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "Patch generation and Java2D bounds helpers are protected Java rendering internals; the .NET shading model keeps these implementation details internal to its renderer.",
-            "issue": 509,
-            "reviewed_at_utc": "2026-06-27T03:22:00Z",
-            "reviewed_by": "Codex"
-          }
-        },
-        {
-          "java_kind": "method",
           "java_name": "getBounds",
           "java_arity": 2,
           "java_visibility": "public",
@@ -50504,8 +50675,8 @@
       "java_type_name": "PDShadingType7",
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
-      "java_member_count": 5,
-      "missing_member_count": 2,
+      "java_member_count": 4,
+      "missing_member_count": 1,
       "matched_member_count": 3,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.Graphics.Shading.PDShadingType7",
@@ -50547,24 +50718,6 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public Paint toPaint(Matrix matrix)"
-        },
-        {
-          "java_kind": "method",
-          "java_name": "generatePatch",
-          "java_arity": 2,
-          "java_visibility": "protected",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "protected Patch generatePatch(Point2D[] points, float[][] color)",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType7.java|org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType7|method|generatePatch|2|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "Patch generation and Java2D bounds helpers are protected Java rendering internals; the .NET shading model keeps these implementation details internal to its renderer.",
-            "issue": 509,
-            "reviewed_at_utc": "2026-06-27T03:22:00Z",
-            "reviewed_by": "Codex"
-          }
         },
         {
           "java_kind": "method",
@@ -63817,12 +63970,12 @@
       "java_type_name": "PDVisibleSignDesigner",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 34,
+      "java_member_count": 36,
       "missing_member_count": 0,
-      "matched_member_count": 34,
+      "matched_member_count": 36,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.Interactive.DigitalSignature.Visible.PDVisibleSignDesigner",
-      "csharp_member_count": 30,
+      "csharp_member_count": 32,
       "csharp_extra_member_count": 1,
       "csharp_targets": [
         {
@@ -63968,6 +64121,24 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public PDVisibleSignDesigner yAxis(float yAxis)"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "isUseUserSpaceCoordinates",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public boolean isUseUserSpaceCoordinates()"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "useUserSpaceCoordinates",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public PDVisibleSignDesigner useUserSpaceCoordinates(boolean useUserSpaceCoordinates)"
         },
         {
           "java_kind": "method",
@@ -82511,6 +82682,17 @@
       "arity_drift_count": 0
     },
     {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java",
+      "module": "pdfbox",
+      "family": "filter",
+      "java_type": "org.apache.pdfbox.filter.ASCII85InputStream",
+      "csharp_type": "PdfBox.Net.Filter.ASCII85InputStream",
+      "java_member_count": 9,
+      "missing_member_count": 5,
+      "matched_member_count": 2,
+      "arity_drift_count": 2
+    },
+    {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfparser/BruteForceParser.java",
       "module": "pdfbox",
       "family": "pdfparser",
@@ -82651,17 +82833,6 @@
       "java_member_count": 19,
       "missing_member_count": 2,
       "matched_member_count": 17,
-      "arity_drift_count": 0
-    },
-    {
-      "source_path": "xmpbox/src/main/java/org/apache/xmpbox/type/VersionType.java",
-      "module": "xmpbox",
-      "family": "type",
-      "java_type": "org.apache.xmpbox.type.VersionType",
-      "csharp_type": "PdfBox.Net.XmpBox.Type.VersionType",
-      "java_member_count": 16,
-      "missing_member_count": 2,
-      "matched_member_count": 14,
       "arity_drift_count": 0
     }
   ],
@@ -82993,6 +83164,116 @@
         "note": "RandomAccessReadBuffer storage fields are protected Java implementation state; the C# port keeps buffer layout private while preserving the public RandomAccessRead behavior.",
         "issue": 504,
         "reviewed_at_utc": "2026-06-26T23:49:03Z",
+        "reviewed_by": "Codex"
+      }
+    },
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java",
+      "module": "pdfbox",
+      "family": "filter",
+      "java_type": "org.apache.pdfbox.filter.ASCII85InputStream",
+      "java_kind": "method",
+      "java_name": "available",
+      "java_arity": 0,
+      "java_visibility": "public",
+      "status": "missing",
+      "matched_via": null,
+      "signature": "public int available()",
+      "api_review": {
+        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java|org.apache.pdfbox.filter.ASCII85InputStream|method|available|0|missing",
+        "state": "reviewed",
+        "disposition": "intentional-dotnet-adaptation",
+        "note": "The Java method always returns zero. The .NET decoder follows Stream read and end-of-input semantics.",
+        "issue": 968,
+        "reviewed_at_utc": "2026-11-29T11:50:08Z",
+        "reviewed_by": "Codex"
+      }
+    },
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java",
+      "module": "pdfbox",
+      "family": "filter",
+      "java_type": "org.apache.pdfbox.filter.ASCII85InputStream",
+      "java_kind": "method",
+      "java_name": "mark",
+      "java_arity": 1,
+      "java_visibility": "public",
+      "status": "missing",
+      "matched_via": null,
+      "signature": "public synchronized void mark(int readlimit)",
+      "api_review": {
+        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java|org.apache.pdfbox.filter.ASCII85InputStream|method|mark|1|missing",
+        "state": "reviewed",
+        "disposition": "intentional-dotnet-adaptation",
+        "note": "The Java method is a no-op. The forward-only .NET decoder exposes the standard Stream capabilities.",
+        "issue": 968,
+        "reviewed_at_utc": "2026-11-29T11:50:08Z",
+        "reviewed_by": "Codex"
+      }
+    },
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java",
+      "module": "pdfbox",
+      "family": "filter",
+      "java_type": "org.apache.pdfbox.filter.ASCII85InputStream",
+      "java_kind": "method",
+      "java_name": "markSupported",
+      "java_arity": 0,
+      "java_visibility": "public",
+      "status": "missing",
+      "matched_via": null,
+      "signature": "public boolean markSupported()",
+      "api_review": {
+        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java|org.apache.pdfbox.filter.ASCII85InputStream|method|markSupported|0|missing",
+        "state": "reviewed",
+        "disposition": "intentional-dotnet-adaptation",
+        "note": "CanSeek is false on the forward-only .NET decoder. Stream has no separate mark capability.",
+        "issue": 968,
+        "reviewed_at_utc": "2026-11-29T11:50:08Z",
+        "reviewed_by": "Codex"
+      }
+    },
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java",
+      "module": "pdfbox",
+      "family": "filter",
+      "java_type": "org.apache.pdfbox.filter.ASCII85InputStream",
+      "java_kind": "method",
+      "java_name": "reset",
+      "java_arity": 0,
+      "java_visibility": "public",
+      "status": "missing",
+      "matched_via": null,
+      "signature": "public synchronized void reset() throws IOException",
+      "api_review": {
+        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java|org.apache.pdfbox.filter.ASCII85InputStream|method|reset|0|missing",
+        "state": "reviewed",
+        "disposition": "intentional-dotnet-adaptation",
+        "note": "The Java method always throws. The .NET decoder reports CanSeek as false and rejects seeking.",
+        "issue": 968,
+        "reviewed_at_utc": "2026-11-29T11:50:08Z",
+        "reviewed_by": "Codex"
+      }
+    },
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java",
+      "module": "pdfbox",
+      "family": "filter",
+      "java_type": "org.apache.pdfbox.filter.ASCII85InputStream",
+      "java_kind": "method",
+      "java_name": "skip",
+      "java_arity": 1,
+      "java_visibility": "public",
+      "status": "missing",
+      "matched_via": null,
+      "signature": "public long skip(long nValue)",
+      "api_review": {
+        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java|org.apache.pdfbox.filter.ASCII85InputStream|method|skip|1|missing",
+        "state": "reviewed",
+        "disposition": "intentional-dotnet-adaptation",
+        "note": "The Java method always returns zero. The forward-only .NET decoder advances through reads and exposes no skip operation.",
+        "issue": 968,
+        "reviewed_at_utc": "2026-11-29T11:50:08Z",
         "reviewed_by": "Codex"
       }
     },
@@ -92704,28 +92985,6 @@
       "family": "pdmodel",
       "java_type": "org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType6",
       "java_kind": "method",
-      "java_name": "generatePatch",
-      "java_arity": 2,
-      "java_visibility": "protected",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "protected Patch generatePatch(Point2D[] points, float[][] color)",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType6.java|org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType6|method|generatePatch|2|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "Patch generation and Java2D bounds helpers are protected Java rendering internals; the .NET shading model keeps these implementation details internal to its renderer.",
-        "issue": 509,
-        "reviewed_at_utc": "2026-06-27T03:22:00Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType6.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType6",
-      "java_kind": "method",
       "java_name": "getBounds",
       "java_arity": 2,
       "java_visibility": "public",
@@ -92734,28 +92993,6 @@
       "signature": "public Rectangle2D getBounds(AffineTransform xform, Matrix matrix) throws IOException",
       "api_review": {
         "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType6.java|org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType6|method|getBounds|2|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "Patch generation and Java2D bounds helpers are protected Java rendering internals; the .NET shading model keeps these implementation details internal to its renderer.",
-        "issue": 509,
-        "reviewed_at_utc": "2026-06-27T03:22:00Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType7.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType7",
-      "java_kind": "method",
-      "java_name": "generatePatch",
-      "java_arity": 2,
-      "java_visibility": "protected",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "protected Patch generatePatch(Point2D[] points, float[][] color)",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType7.java|org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType7|method|generatePatch|2|missing",
         "state": "reviewed",
         "disposition": "intentional-dotnet-adaptation",
         "note": "Patch generation and Java2D bounds helpers are protected Java rendering internals; the .NET shading model keeps these implementation details internal to its renderer.",
@@ -101137,16 +101374,16 @@
       "not-applicable"
     ],
     "raw": {
-      "missing_members": 843,
-      "arity_drift_members": 43,
+      "missing_members": 846,
+      "arity_drift_members": 45,
       "type_name_or_visibility_gaps": 8,
-      "total": 894
+      "total": 899
     },
     "reviewed": {
-      "missing_members": 843,
-      "arity_drift_members": 43,
+      "missing_members": 846,
+      "arity_drift_members": 45,
       "type_name_or_visibility_gaps": 8,
-      "total": 894
+      "total": 899
     },
     "unreviewed": {
       "missing_members": 0,
@@ -101155,8 +101392,8 @@
       "total": 0
     },
     "disposition_counts": {
-      "behavior-covered": 100,
-      "intentional-dotnet-adaptation": 696,
+      "behavior-covered": 102,
+      "intentional-dotnet-adaptation": 699,
       "internal-by-design": 73,
       "not-applicable": 25
     },
@@ -101182,6 +101419,8 @@
       "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1CFont.java|org.apache.pdfbox.pdmodel.font.PDType1CFont|method|readCode|1|missing",
       "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1Font.java|org.apache.pdfbox.pdmodel.font.PDType1Font|method|readCode|1|missing",
       "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType3Font.java|org.apache.pdfbox.pdmodel.font.PDType3Font|method|readCode|1|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType6.java|org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType6|method|generatePatch|2|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType7.java|org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType7|method|generatePatch|2|missing",
       "member|xmpbox/src/main/java/org/apache/xmpbox/schema/XMPSchema.java|org.apache.xmpbox.schema.XMPSchema|method|instanciateSimple|2|missing"
     ]
   }
