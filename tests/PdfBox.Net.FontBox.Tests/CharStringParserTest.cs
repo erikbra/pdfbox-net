@@ -80,6 +80,20 @@ public class CharStringParserTest
         Assert.Equal(256d, Assert.IsType<double>(seq[0]));
     }
 
+    [Theory]
+    [InlineData(0x00, 0x80, 0.5)]
+    [InlineData(0xFF, 0x80, -0.5)]
+    public void Type2ParserDecodesFixedPointFraction(byte integer, byte fraction, double expected)
+    {
+        byte[] bytes = [255, integer, integer, fraction, 0, 22, 14];
+        var parser = new Type2CharStringParser("TestFont");
+
+        List<object> sequence = parser.Parse(bytes, null, null);
+
+        Assert.Equal(expected, Assert.IsType<double>(sequence[0]));
+        Assert.Equal(CharStringCommand.HMOVETO, Assert.IsType<CharStringCommand>(sequence[1]));
+    }
+
     [Fact]
     public void Type2Parser_Hmoveto_AppearsInSequence()
     {

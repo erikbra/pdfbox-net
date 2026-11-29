@@ -5,7 +5,24 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/visible/PDVisibleSignDesigner.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
+ */
+
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 using PdfBox.Net.PDModel.Common;
@@ -25,6 +42,7 @@ public class PDVisibleSignDesigner
     private int[] _formatterRectangleParameters = [0, 0, 100, 50];
     private float _imageSizeInPercents = 100;
     private int _rotation;
+    private bool _useUserSpaceCoordinates;
     private byte[]? _image;
     private string _signatureText = string.Empty;
     private AffineTransform _affineTransform = new();
@@ -109,6 +127,26 @@ public class PDVisibleSignDesigner
     public PDVisibleSignDesigner XAxis(float xAxis) { _xAxis = xAxis; return this; }
     public float GetyAxis() => _yAxis;
     public PDVisibleSignDesigner YAxis(float yAxis) { _yAxis = yAxis; return this; }
+
+    /// <summary>
+    /// Returns whether X and Y specify the lower-left corner in default page user space.
+    /// By default Y is measured from the top of the template.
+    /// </summary>
+    public bool IsUseUserSpaceCoordinates() => _useUserSpaceCoordinates;
+
+    /// <summary>
+    /// Sets how the signature position is interpreted. By default Y is measured from the
+    /// top of the template. With user-space coordinates the given X and Y are the lower-left
+    /// corner of the signature rectangle in the unrotated page. The upper-right corner is
+    /// X plus width and Y plus height. Page rotation is ignored when computing the rectangle.
+    /// </summary>
+    /// <param name="useUserSpaceCoordinates">Whether to use default page user space.</param>
+    /// <returns>This visible signature configuration.</returns>
+    public PDVisibleSignDesigner UseUserSpaceCoordinates(bool useUserSpaceCoordinates)
+    {
+        _useUserSpaceCoordinates = useUserSpaceCoordinates;
+        return this;
+    }
 
     public float GetWidth() => _imageWidth;
     public PDVisibleSignDesigner Width(float width)

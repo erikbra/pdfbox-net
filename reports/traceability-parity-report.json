@@ -953,11 +953,11 @@
     "source_path": "examples/src/main/java/org/apache/pdfbox/examples/util/DrawPrintTextLocations.java",
     "target_path": "src/PdfBox.Net.Examples/Util/DrawPrintTextLocations.cs",
     "source_commit": "eeb5d611e0cea8beac3d7025a4dbccbef51d5caf",
-    "sync_commit": "eeb5d611e0cea8beac3d7025a4dbccbef51d5caf",
-    "port_mode": "mechanical",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-29T16:09:20Z",
-    "note": "Ported from Java upstream to src/PdfBox.Net.Examples/Util/DrawPrintTextLocations.cs"
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Draws bead rectangles in green in the example output PDF. PDF content uses original user-space coordinates and inherits page rotation and cropping. The Java example transforms rectangles for raster output."
   },
   {
     "source_path": "examples/src/main/java/org/apache/pdfbox/examples/util/ExtractTextByArea.java",
@@ -1123,11 +1123,11 @@
     "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/CFFParser.java",
     "target_path": "src/PdfBox.Net.FontBox/FontBox/CFF/CFFParser.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
-    "sync_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-31T07:49:01Z",
-    "note": "CFF parser now includes DataInput hierarchy integration, CID-keyed parsing paths (charset/fdselect/font dict), and parser regression coverage for Type1/CID fixtures."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Validates matching Name/Top DICT indexes centrally and reads first-ROS without parsing glyph data. The existing C# reader still buffers the random-access source. CID Font DICT matrix concatenation was missing from the port. It now uses the corrected matrix product."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/CFFStandardEncoding.java",
@@ -1343,11 +1343,11 @@
     "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/TrueTypeFont.java",
     "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/TrueTypeFont.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
-    "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Adds four lazy table getters and public nullable GetHintedPath(gid, ppem), with separately locked lazy hinter creation and per-font serialized glyph execution."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "A Unicode-name lookup can continue to the existing fallback when the font has no Unicode cmap."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/type1/DamagedFontException.java",
@@ -2462,11 +2462,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSDictionary.java",
     "target_path": "src/PdfBox.Net/COS/COSDictionary.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-22T20:29:56Z",
-    "note": "COS dictionary container now tracks update state, child origin propagation, and incremental-save collection behavior alongside typed accessors and serialization."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Ports corrected long/float accessor documentation."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSDocument.java",
@@ -2682,11 +2682,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/ASCIIHexFilter.java",
     "target_path": "src/PdfBox.Net/Filter/ASCIIHexFilter.cs",
     "source_commit": "fee11b453d66725c2b3a28b6f862a8dc24d33177",
-    "sync_commit": "fee11b453d66725c2b3a28b6f862a8dc24d33177",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-08-01T11:13:46Z",
-    "note": "ASCIIHex decode/encode implemented. Reviewed and synchronized with upstream through issue #912; detailed applicability decisions are recorded in reports/issue-912-upstream-sync-assessment.md."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Skips PDF whitespace between the two digits of each byte."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/CCITTFaxFilter.java",
@@ -3092,11 +3092,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDPageTree.java",
     "target_path": "src/PdfBox.Net/PDModel/PDPageTree.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Already equivalent: every Get call allocates a local visited set, so failed lookups cannot leak state to subsequent calls. New failed-then-valid lookup test and no-argument root test pass."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Validates parent/kids before removal and detects repeated ancestors for count updates. The existing nonnegative count floor is retained."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDPatternContentStream.java",
@@ -3402,11 +3402,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/PDFunctionType0.java",
     "target_path": "src/PdfBox.Net/PDModel/Common/Function/PDFunctionType0.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "GetSize already returns an empty COSArray if absent. Existing GetFunctionType retained solely for source compatibility."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Requires a complete encode/decode pair and handles invalid public parameter indexes without overflowing index arithmetic."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/PDFunctionType2.java",
@@ -3422,21 +3422,21 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/PDFunctionType3.java",
     "target_path": "src/PdfBox.Net/PDModel/Common/Function/PDFunctionType3.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Upstream removes GetFunctionType; retained as existing .NET compatibility API."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Verifies encode pairs and available stitched functions before using them."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/PDFunctionType4.java",
     "target_path": "src/PdfBox.Net/PDModel/Common/Function/PDFunctionType4.cs",
     "source_commit": "fee11b453d66725c2b3a28b6f862a8dc24d33177",
-    "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Upstream removes GetFunctionType; retained as existing .NET compatibility API."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Normalizes stack range and invalid operand cast failures during calculator execution to IOException."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/PDFunctionTypeIdentity.java",
@@ -3462,11 +3462,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/type4/BitwiseOperators.java",
     "target_path": "src/PdfBox.Net/PDModel/Common/Function/Type4/BitwiseOperators.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-24T20:48:52Z",
-    "note": "Mechanical Type 4 bitwise/logical operators port."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Complements Type 4 integer not operands while retaining Boolean negation."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/type4/ConditionalOperators.java",
@@ -3542,21 +3542,21 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/type4/RelationalOperators.java",
     "target_path": "src/PdfBox.Net/PDModel/Common/Function/Type4/RelationalOperators.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-24T20:48:52Z",
-    "note": "Mechanical Type 4 relational operators port."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Keeps integer ordering and equality precise by comparing as double. C# uses one base implementation for all four ordering operators."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/type4/StackOperators.java",
     "target_path": "src/PdfBox.Net/PDModel/Common/Function/Type4/StackOperators.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "port_mode": "adapted",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-24T20:48:52Z",
-    "note": "Adapted Type 4 stack operators port using list rotation helpers for .NET."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Normalizes zero-length and oversized rolls while preserving the existing allocation-free implementation."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/logicalstructure/PDAttributeObject.java",
@@ -3582,11 +3582,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/logicalstructure/PDMarkInfo.java",
     "target_path": "src/PdfBox.Net/PDModel/DocumentInterchange/LogicalStructure/PDMarkInfo.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-25T14:10:22Z",
-    "note": "MarkInfo dictionary wrapper for tagged-PDF document metadata (Marked/UserProperties/Suspects)."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "The existing setter already stores the supplied Suspects flag."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/logicalstructure/PDParentTreeValue.java",
@@ -3832,11 +3832,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/PDEncryption.java",
     "target_path": "src/PdfBox.Net/PDModel/Encryption/PDEncryption.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Checked Java throws IOException declarations and their JavaDoc removed upstream; .NET signatures already have no throws declarations and corresponding stale exception docs are absent."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "The existing HasSecurityHandler implementation already checks for a non-null handler."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/ProtectionPolicy.java",
@@ -3882,11 +3882,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/StandardSecurityHandler.java",
     "target_path": "src/PdfBox.Net/PDModel/Encryption/StandardSecurityHandler.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "046747da99a870902217efabf1c41297de157059",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-09-05T21:50:54Z",
-    "note": "Issue #954: Upstream RC4 input wrapper allocations are absent in .NET RC4Apply(byte[],byte[]) and owner/user password loops, which already pass arrays directly. Upstream-test parity: converted: existing standard-security round trips/password vectors."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Matches the upstream minimum decryption key length check and distinguishes missing user/owner keys on both decryption paths."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/fdf/FDFAnnotation.java",
@@ -3952,11 +3952,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/fdf/FDFAnnotationInk.java",
     "target_path": "src/PdfBox.Net/PDModel/Fdf/FDFAnnotationInk.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-28T04:38:47Z",
-    "note": "PDModel FDF milestone closeout parity row for issue #72."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Ports corrected freehand ink path documentation."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/fdf/FDFAnnotationLine.java",
@@ -4282,11 +4282,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/FileSystemFontProvider.java",
     "target_path": "src/PdfBox.Net/PDModel/Font/FileSystemFontProvider.cs",
     "source_commit": "c8f537546342ae624f9db65966afd3fc53f8b851",
-    "sync_commit": "c8f537546342ae624f9db65966afd3fc53f8b851",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-09-05T21:50:54Z",
-    "note": "Issue #954 supplemental implementation dependency. See reports/issue-954-upstream-sync-assessment.md for the owning production class, adapted mechanism and validation. No whole-file source re-sync is claimed for this unchanged upstream dependency; original provenance/sync markers are retained."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "The .NET byte-based GCID parser already combines high and low supplement bytes with shift and OR."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/FontMapper.java",
@@ -4322,11 +4322,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFont.java",
     "target_path": "src/PdfBox.Net/PDModel/Font/PDCIDFont.cs",
     "source_commit": "bf37c60dfa43cb9fb21497b44a667d091d809084",
-    "sync_commit": "5b8f299279455a437488cf47ea67139a85a3b75f",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-11-08T21:21:31Z",
-    "note": "Java computeIfAbsent rewrite is behavior-preserving. Existing adapted CID width dictionary/direct lookup retained; no algorithm change or new parent overload is claimed."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Stores horizontal ranges compactly, prioritizes individual widths and then the first matching range, and computes the upstream weighted average. Hardens vertical metric reading with typed triples."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
@@ -4342,11 +4342,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType2.java",
     "target_path": "src/PdfBox.Net/PDModel/Font/PDCIDFontType2.cs",
     "source_commit": "a9ae066a942c122c9dded9bfa1b08dfae4078ba4",
-    "sync_commit": "a9ae066a942c122c9dded9bfa1b08dfae4078ba4",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-11-01T21:04:48Z",
-    "note": "Different-ROS Identity-ordered CID-keyed substitutes resolve glyphs through Unicode. The existing normalizer now handles CFF outlines with nonmutating UPEM scaling and parent/direct glyph checks use the CFF GID rule, prerequisites exposed by the exact upstream fixture. Explicit PDF DW now takes precedence over substitute advance, a prerequisite exposed by the exact space-width fixture; existing no-W/no-DW TTF fallback adaptation retained."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Uses normalized matching font names before reusing substitute identity or explicit mappings and warns once. The existing adapted Unicode/CFF fallback remains."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType2Embedder.java",
@@ -4442,11 +4442,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType0Font.java",
     "target_path": "src/PdfBox.Net/PDModel/Font/PDType0Font.cs",
     "source_commit": "a9ae066a942c122c9dded9bfa1b08dfae4078ba4",
-    "sync_commit": "5b8f299279455a437488cf47ea67139a85a3b75f",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-11-08T21:21:31Z",
-    "note": "Java-only removal of checked fetchCMapUCS2 exception declaration. The pre-existing documented full-font embedding adaptation remains; actual PDType0 subsetting is not claimed."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "The existing PDCIDFontType2 descendant fallback already decodes supplementary cmap values with ConvertFromUtf32."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1Font.java",
@@ -4982,31 +4982,31 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType6.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Shading/PDShadingType6.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
-    "sync_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-30T09:28:34Z",
-    "note": "Ported shading class and aligned with current rendering abstraction."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "This port has no protected GeneratePatch method at the type boundary. Patch construction is handled by the rendering peer."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType7.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Shading/PDShadingType7.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
-    "sync_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-30T09:28:34Z",
-    "note": "Ported shading class and aligned with current rendering abstraction."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "This port has no protected GeneratePatch method at the type boundary. Patch construction is handled by the rendering peer."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDTriangleBasedShadingType.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Shading/PDTriangleBasedShadingType.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Source ternary inversion is equivalent to existing component-count dispatch."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "The existing decode accessor already requires a complete two-element range."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/Patch.java",
@@ -6202,11 +6202,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/visible/PDFTemplateBuilder.java",
     "target_path": "src/PdfBox.Net/PDModel/Interactive/DigitalSignature/Visible/PDFTemplateBuilder.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-27T20:07:24Z",
-    "note": "Interactive milestone closeout: mapping validated with regression coverage in issue #68."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Documents top-of-template and default-user-space signature coordinate modes."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/visible/PDFTemplateCreator.java",
@@ -6232,11 +6232,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/visible/PDVisibleSigBuilder.java",
     "target_path": "src/PdfBox.Net/PDModel/Interactive/DigitalSignature/Visible/PDVisibleSigBuilder.cs",
     "source_commit": "fee11b453d66725c2b3a28b6f862a8dc24d33177",
-    "sync_commit": "fee11b453d66725c2b3a28b6f862a8dc24d33177",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-08-01T11:13:46Z",
-    "note": "Interactive milestone closeout: mapping validated with regression coverage in issue #68. Reviewed and synchronized with upstream through issue #912; detailed applicability decisions are recorded in reports/issue-912-upstream-sync-assessment.md."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Shares one coordinate calculation between widget creation and the adapted serialized signature template path."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/visible/PDVisibleSigProperties.java",
@@ -6252,11 +6252,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/visible/PDVisibleSignDesigner.java",
     "target_path": "src/PdfBox.Net/PDModel/Interactive/DigitalSignature/Visible/PDVisibleSignDesigner.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-27T20:07:24Z",
-    "note": "Interactive milestone closeout: mapping validated with regression coverage in issue #68."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Ports the opt-in default-page-user-space coordinate API."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/documentnavigation/destination/PDDestination.java",
@@ -6382,11 +6382,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/form/AppearanceGeneratorHelper.java",
     "target_path": "src/PdfBox.Net/PDModel/Interactive/Form/AppearanceGeneratorHelper.cs",
     "source_commit": "fee11b453d66725c2b3a28b6f862a8dc24d33177",
-    "sync_commit": "046747da99a870902217efabf1c41297de157059",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-09-05T21:50:54Z",
-    "note": "Issue #954: Missing rectangle throws IOException in ComputeBBox; MemoryStream.WriteTo replaces ToArray intermediate allocation in both appearance write paths. Upstream-test parity: existing PDAppearanceGenerationTest validates both generated/updated parseable appearance streams."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Uses the already-padded content rectangle width once in the multiline autosizing calculation."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/form/FieldUtils.java",
@@ -6914,9 +6914,9 @@
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
     "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
     "port_mode": "adapted",
-    "status": "in-sync",
-    "last_checked_utc": "2026-05-31T12:00:00Z",
-    "note": "Adapted xUnit tests: covers all upstream TestPDPageTree.java scenarios in-memory (no fixture files required). IndexOfPageFromOutlineDestination added covering outline destination traversal. All page-tree scenarios (single-level, multi-level, insert before/after, node-loop) verified against upstream semantics."
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Existing tests cover valid add, removal, insertion and ancestor counts. No cyclic fixture copied."
   },
   {
     "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/common/PDIntegerNameTreeNode.java",
@@ -7712,11 +7712,11 @@
     "source_path": "xmpbox/src/main/java/org/apache/xmpbox/xml/DomXmpParser.java",
     "target_path": "src/PdfBox.Net.XmpBox/XmpBox/Xml/DomXmpParser.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "5b8f299279455a437488cf47ea67139a85a3b75f",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-11-08T21:21:31Z",
-    "note": "Existing adapted parser constructs and validates XML directly without the renamed Java helpers; no obsolete spelling remains in this parser."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "The existing adapted parser directly checks for a complete end packet before using its value."
   },
   {
     "source_path": "xmpbox/src/main/java/org/apache/xmpbox/xml/PdfaExtensionHelper.java",
@@ -8154,9 +8154,9 @@
     "source_commit": "eeb5d611e0cea8beac3d7025a4dbccbef51d5caf",
     "sync_commit": "eeb5d611e0cea8beac3d7025a4dbccbef51d5caf",
     "port_mode": "adapted",
-    "status": "in-sync",
-    "last_checked_utc": "2026-05-31T23:08:14Z",
-    "note": "Ported debugger module file into PdfBox.Net.Debugger as a .NET mechanical/adapted counterpart."
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "The Java Swing overlay has no headless .NET equivalent; the mapped type stores overlay labels. Bead coordinates are covered in the native text stripper and PDF-writing example."
   },
   {
     "source_path": "debugger/src/main/java/org/apache/pdfbox/debugger/pagepane/PagePane.java",
@@ -8164,9 +8164,9 @@
     "source_commit": "eeb5d611e0cea8beac3d7025a4dbccbef51d5caf",
     "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
     "port_mode": "adapted",
-    "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Java Swing image worker forwards ViewMenu hinting. The .NET PagePane only stores selected PDPage and has no image worker; current headless boundary remains. No dormant renderer/desktop interaction invented."
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "The mapped headless .NET pane stores the selected page and has no mouse-coordinate display or rotation-specific event handling."
   },
   {
     "source_path": "debugger/src/main/java/org/apache/pdfbox/debugger/signaturepane/SignaturePane.java",
@@ -8214,9 +8214,9 @@
     "source_commit": "eeb5d611e0cea8beac3d7025a4dbccbef51d5caf",
     "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
     "port_mode": "adapted",
-    "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "New Java null guard before building Swing StyledDocument is already represented by .NET Stream.GetDecodedText null guard. .NET StreamPane stores CurrentStream and has no Swing document pipeline."
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "The mapped headless pane has no Swing text/hex workers or formatted-content fallback. The existing .NET Stream.GetDecodedText disposes its decoder and reads once."
   },
   {
     "source_path": "debugger/src/main/java/org/apache/pdfbox/debugger/streampane/StreamPaneView.java",
@@ -8742,11 +8742,11 @@
     "source_path": "pdfbox-layout-awt/src/main/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutProcessorAwt.java",
     "target_path": "src/PdfBox.Net/GlyphLayout/Awt/GlyphLayoutProcessorAwt.cs",
     "source_commit": "1187c45f9dcee38ed5ac12bc15df04913b348875",
-    "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Add options constructor forwarding to AbstractGlyphLayoutProcessor; preserve existing Java-shaped loader with optional backend shaping boundary."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "The existing C# constructor already uses the inherited nested options type without qualification."
   },
   {
     "source_path": "pdfbox-layout-awt/src/main/java/org/apache/pdfbox/glyphlayout/examples/GlyphLayoutHelloWorldAWT.java",
@@ -8922,11 +8922,11 @@
     "source_path": "pdfbox-layout-awt/src/test/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutLigaturesAndKerningTest.java",
     "target_path": "tests/PdfBox.Net.Tests/SkiaGlyphLayoutProcessorTest.cs",
     "source_commit": "1187c45f9dcee38ed5ac12bc15df04913b348875",
-    "sync_commit": "1187c45f9dcee38ed5ac12bc15df04913b348875",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "native-test",
     "status": "in-sync",
-    "last_checked_utc": "2026-08-14T19:51:17Z",
-    "note": "Converted the new width behavior into deterministic HarfBuzz coverage that verifies ordinary PDF widths are option-independent while kerning reduces shaped width."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Java test receiver/qualification cleanup. Native shaping and extraction tests retained."
   },
   {
     "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/graphics/image/JPEGFactoryTest.java",
@@ -9042,21 +9042,21 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/FontMapperImpl.java",
     "target_path": "src/PdfBox.Net/PDModel/Font/FontMapperImpl.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "046747da99a870902217efabf1c41297de157059",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-09-05T21:50:54Z",
-    "note": "Issue #954: Implements functional GetCIDFont chain with actual lazy system FontInfo inventory/parsed-font cache, named/Standard14 substitutions, CJK ROS/Panose/weight scoring and licensed bundled fallback. Ports Identity ROS fallback, misleading NotoSans/Malgun codepage masks, regular-weight preference and DroidSans filter. Adopted nullable default interface preserves custom .NET mappers; full dependency/adaptation notes in issue954-font-dependency-notes.md. Upstream-test parity: converted: all six upstream CIDCharSetMatchTest cases plus masks, weight, DroidSans/barcode regression; FileSystemFontMetadataTest validates real TTF/CFF parser metadata/cmap/outlines/cache, installed substitution and bundled fallback; all passed in 906 focused run."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Uses structured logging for the matching font."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/PageDrawer.java",
     "target_path": "src/PdfBox.Net/Rendering/PageDrawer.cs",
     "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
-    "sync_commit": "5b8f299279455a437488cf47ea67139a85a3b75f",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-11-08T21:21:31Z",
-    "note": "Overrides new base form/group hooks and preserves peer forwarding."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "The core forwards to its backend. The Skia rendering peer checks active visibility-expression arrays by identity, allowing repeated visits to a shared acyclic expression."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/SoftMask.java",
@@ -9072,11 +9072,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/text/PDFTextStripper.java",
     "target_path": "src/PdfBox.Net/Text/PDFTextStripper.cs",
     "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
-    "sync_commit": "5b8f299279455a437488cf47ea67139a85a3b75f",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-11-08T21:21:31Z",
-    "note": "Word separator uses singleton identity instead of null text-position state."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Keeps the outermost ActualText, clears marked content at page boundaries, checks empty word positions, transforms bead corners relative to crop and rotation, and preserves surrogate pairs in RTL text."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/text/PDFTextStripperByArea.java",
@@ -9202,11 +9202,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/PageDrawer.java",
     "target_path": "src/PdfBox.Net.SkiaSharp/Rendering/SkiaPageDrawerPeer.cs",
     "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
-    "sync_commit": "5b8f299279455a437488cf47ea67139a85a3b75f",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-11-08T21:21:31Z",
-    "note": "Overrides new form/group hooks; direct base.ShowForm calls avoid virtual redispatch recursion while preserving rendering and annotation/soft-mask paths."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "The core forwards to its backend. The Skia rendering peer checks active visibility-expression arrays by identity, allowing repeated visits to a shared acyclic expression."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/TilingPaint.java",
@@ -9422,11 +9422,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfparser/BaseParser.java",
     "target_path": "src/PdfBox.Net/PdfParser/BaseParser.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Adds six protected source forwarding operations using the established Stream adapter. Escaped closing-parenthesis behavior already matches new PDFBOX-6167 semantics in COSParser and PDFParser; focused literal regression included."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Ports the corrected long-reading summary."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfparser/TrailerParser.java",
@@ -9592,11 +9592,11 @@
     "source_path": "fontbox/src/main/java/org/apache/fontbox/cmap/CMap.java",
     "target_path": "src/PdfBox.Net.FontBox/FontBox/CMap/CMap.cs",
     "source_commit": "746cf4e103f4c5ef3897edd3715088ca43beee42",
-    "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Retains used CMaps instead of flattening CID maps; local cidchars/ranges and nearest parent win, deliberate CID 0 stops fallback and shortest-length probing. Existing Unicode mapping behavior retained."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Preserves 0xFF in reverse mappings inherited from a one-byte CMap parent."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/BytecodeStream.java",
@@ -9762,11 +9762,11 @@
     "source_path": "fontbox/src/test/java/org/apache/fontbox/cmap/CMapStringsTest.java",
     "target_path": "tests/PdfBox.Net.FontBox.Tests/CMapStringsTest.cs",
     "source_commit": "eeb5d611e0cea8beac3d7025a4dbccbef51d5caf",
-    "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Upstream changes only Java array initializer shorthand; existing C# collection expressions and assertions already express the same test."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Added empty-sequence check to the existing cache test suite."
   },
   {
     "source_path": "fontbox/src/test/java/org/apache/fontbox/cmap/TestCMapParser.java",
@@ -9942,51 +9942,51 @@
     "source_path": "pdfbox-layout-awt/src/test/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutBidiTest.java",
     "target_path": "tests/PdfBox.Net.Tests/Issue957RenderingTest.cs",
     "source_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
-    "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Changed ActualText extraction cases converted using the exact Java-generated PDF fixture and Java extraction reference. Layout whitespace is normalized as in upstream tests. Synthetic options/writer tests exercise newly generated marked-content API; Java AWT pixel-golden generation remains a pre-existing backend adaptation (Skia shaping is independently tested)."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Java test receiver/qualification cleanup. Native shaping and extraction tests already exercise the port APIs."
   },
   {
     "source_path": "pdfbox-layout-awt/src/test/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutDin91379FormTest.java",
     "target_path": "tests/PdfBox.Net.Tests/Issue957RenderingTest.cs",
     "source_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
-    "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Changed ActualText extraction cases converted using the exact Java-generated PDF fixture and Java extraction reference. Layout whitespace is normalized as in upstream tests. Synthetic options/writer tests exercise newly generated marked-content API; Java AWT pixel-golden generation remains a pre-existing backend adaptation (Skia shaping is independently tested)."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Java test receiver/qualification cleanup. Native shaping and extraction tests retained."
   },
   {
     "source_path": "pdfbox-layout-awt/src/test/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutDin91379Test.java",
     "target_path": "tests/PdfBox.Net.Tests/Issue957RenderingTest.cs",
     "source_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
-    "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Changed ActualText extraction cases converted using the exact Java-generated PDF fixture and Java extraction reference. Layout whitespace is normalized as in upstream tests. Synthetic options/writer tests exercise newly generated marked-content API; Java AWT pixel-golden generation remains a pre-existing backend adaptation (Skia shaping is independently tested)."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Java test receiver/qualification cleanup. Native shaping and extraction tests retained."
   },
   {
     "source_path": "pdfbox-layout-awt/src/test/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutLigaturesAndKerningTest.java",
     "target_path": "tests/PdfBox.Net.Tests/Issue957RenderingTest.cs",
     "source_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
-    "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Changed ActualText extraction cases converted using the exact Java-generated PDF fixture and Java extraction reference. Layout whitespace is normalized as in upstream tests. Synthetic options/writer tests exercise newly generated marked-content API; Java AWT pixel-golden generation remains a pre-existing backend adaptation (Skia shaping is independently tested)."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Java test receiver/qualification cleanup. Native shaping and extraction tests retained."
   },
   {
     "source_path": "pdfbox-layout-awt/src/test/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutSMPTest.java",
     "target_path": "tests/PdfBox.Net.Tests/Issue957RenderingTest.cs",
     "source_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
-    "sync_commit": "5206dee5bfe0f435609f6506e3fccccbc46a95cc",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Changed ActualText extraction cases converted using the exact Java-generated PDF fixture and Java extraction reference. Layout whitespace is normalized as in upstream tests. Synthetic options/writer tests exercise newly generated marked-content API; Java AWT pixel-golden generation remains a pre-existing backend adaptation (Skia shaping is independently tested)."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Java test receiver/qualification cleanup. Native shaping and extraction tests retained."
   },
   {
     "source_path": "pdfbox-layout-awt/src/test/java/org/apache/pdfbox/glyphlayout/awt/TestBase.java",
@@ -10624,9 +10624,9 @@
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
     "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
     "port_mode": "native-test",
-    "status": "in-sync",
-    "last_checked_utc": "2026-10-28T06:17:46Z",
-    "note": "Java comment typo only; no runtime delta. New native PDF/A choice prefix regressions extend existing XmpRegressionFixturesTest."
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "The native parser already validates the packet length; the existing XMP fixture tests are retained."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/GlyfCompositeComp.java",
@@ -10813,10 +10813,10 @@
     "target_path": "tests/PdfBox.Net.Tests/Issue966UpstreamSyncTest.cs",
     "source_commit": "5b8f299279455a437488cf47ea67139a85a3b75f",
     "port_mode": "adapted",
-    "sync_commit": "5b8f299279455a437488cf47ea67139a85a3b75f",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "status": "in-sync",
-    "last_checked_utc": "2026-11-08T21:21:31Z",
-    "note": "Converts new recursive (StructParent, MCID) ParentTree validation, page-versus-form MCR/Stm identity and form-key checks against exact original and twice-merged octopdf fixture. Older pre-existing merger-suite gaps remain deferred."
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Existing structure-tree merger test verifies explicit nonnegative expected MCIDs and direct kid lookup."
   },
   {
     "source_path": "xmpbox/src/test/java/org/apache/xmpbox/schema/SchemaTester.java",
@@ -10837,5 +10837,255 @@
     "status": "in-sync",
     "last_checked_utc": "2026-11-08T21:21:31Z",
     "note": "Native XmpTypeTest exercises the corrected construction API; the upstream test-local instanciate helper has no C# counterpart. Existing full reflection-driven derived-type matrix remains deferred."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/Type1CharStringParser.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/CFF/Type1CharStringParser.cs",
+    "source_commit": "9b2b9fcc415297547af27699cf1b4e437206ba2e",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "adapted",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Caps active Type 1 subroutine nesting at the upstream threshold. Existing Type 1 sequence parsing and valid-subroutine tests are retained."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/Type2CharStringParser.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/CFF/Type2CharStringParser.cs",
+    "source_commit": "1517eedc66d2a4a4d2f4097b779cb0422edbcdc8",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "adapted",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Retains upstream cumulative Type 2 subroutine accounting per glyph with the distinct upstream limit. Reads signed 16.16 values with the correct fractional divisor."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/cmap/CMapStrings.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/CMap/CMapStrings.cs",
+    "source_commit": "746cf4e103f4c5ef3897edd3715088ca43beee42",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "adapted",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Returns null for an empty or oversized sequence while preserving single- and double-byte caches."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/CmapSubtable.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/CmapSubtable.cs",
+    "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "mechanical",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Limits group counts and skips groups with a non-increasing end. The C# end sentinel starts at -1 so a valid first U+0000 group survives. The format 8 and 13 glyph indexes are bounded before indexing."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/TTFSubsetter.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/TTFSubsetter.cs",
+    "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "mechanical",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Writes OS/2 version zero because the subset writer emits only version zero fields."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/cff/CFFParserMatrixTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/CFFParserMatrixTest.cs",
+    "source_commit": "70f789fba65b16a9321fc7c6c407ac6f6ad1e482",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "mechanical",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Representative identity and affine product cases cover the changed coefficient."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/cff/Type2CharStringParserTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/CharStringParserTest.cs",
+    "source_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "native-test",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Ported signed fixed-point cases. Existing valid subroutine checks retained. Crafted recursion cases were not copied."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java",
+    "target_path": "src/PdfBox.Net/Filter/ASCII85InputStream.cs",
+    "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "adapted",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Recognizes all PDF whitespace and correctly finishes a final tuple at EOF. The established .NET Stream API remains the public entry point, with differences recorded in the API ledger."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/SaslPrep.java",
+    "target_path": "src/PdfBox.Net/PDModel/Encryption/SaslPrep.cs",
+    "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "adapted",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "The .NET predicates already use integer code points without narrowing them to UTF-16 chars."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/encoding/GlyphList.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/Encoding/GlyphList.cs",
+    "source_commit": "09dbd9c68822401be8398f5a497ad767f375c69a",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "adapted",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Maps AGL underscore ligatures by component after handling the suffix."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/util/Matrix.java",
+    "target_path": "src/PdfBox.Net/Util/Matrix.cs",
+    "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "mechanical",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Ports corrected affine-transform initialization documentation."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/filter/ASCII85InputStreamTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/FilterTest.cs",
+    "source_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "native-test",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Native tests verify all PDF whitespace and final partial tuples with or without a terminator."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/filter/ASCIIHexFilterTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/FilterTest.cs",
+    "source_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "native-test",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Native test exercises all PDF whitespace between the encoded digits."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/multipdf/TestLayerUtility.java",
+    "target_path": "tests/PdfBox.Net.Tests/MultiPdfOverlayLayerTest.cs",
+    "source_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "native-test",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "The Java suite removed generated-script test setup. Existing native overlay/layer tests have no equivalent setup."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/common/function/type4/TestOperators.java",
+    "target_path": "tests/PdfBox.Net.Tests/PDFunctionTest.cs",
+    "source_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "native-test",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Native tests cover not, large integer comparisons and normalized roll."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/common/function/type4/TestOperators.java",
+    "target_path": "tests/PdfBox.Net.Tests/Issue902Type4RollTest.cs",
+    "source_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "native-test",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Native tests cover not, large integer comparisons and normalized roll."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/font/PDCIDFontWidthsTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/PDTrueTypeFontAndCIDType2Test.cs",
+    "source_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "native-test",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Native small ranges cover overlap precedence, explicit lookup and average widths. The oversized fixture was not copied."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/font/TestFontEmbedding.java",
+    "target_path": "tests/PdfBox.Net.Tests/Issue422FontSubsettingTest.cs",
+    "source_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "native-test",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Java Devanagari test type qualification cleanup only."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/font/encoding/GlyphListTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/GlyphListTest.cs",
+    "source_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "native-test",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Native tests cover ligatures, Unicode component mappings and invalid component names."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/graphics/optionalcontent/TestOptionalContentGroups.java",
+    "target_path": "tests/PdfBox.Net.Tests/PatternOptionalContentInlineImageTest.cs",
+    "source_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "native-test",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Java now orders two tests sharing a generated file. Native tests generate their own inputs."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/visible/PDVisibleSignDesignerTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/PDModelInteractiveSliceGTest.cs",
+    "source_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "native-test",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Native cases check the legacy and user-space rectangle in a rotated input page and both .NET builder paths."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/interactive/form/HandleDifferentDALevelsTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/PDModelInteractiveTest.cs",
+    "source_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "native-test",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Java removes an obsolete test comment."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/interactive/form/MultilineFieldsTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/PDModelInteractiveTest.cs",
+    "source_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "native-test",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Native test compares the font size in the generated appearance with the expected fit after padding."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/interactive/form/PDFieldTreeTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/PDModelInteractiveTest.cs",
+    "source_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "native-test",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Java now counts fields with a stream. Native traversal test asserts field count and hierarchy."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/text/TestTextStripper.java",
+    "target_path": "tests/PdfBox.Net.Tests/Issue968TextStripperTest.cs",
+    "source_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "port_mode": "adapted",
+    "status": "in-sync",
+    "last_checked_utc": "2026-11-29T11:55:48Z",
+    "note": "Native tests verify nested ActualText, supplementary RTL text, and bead grouping with offset crop boxes at all standard rotations."
   }
 ]

@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-08T21:21:31.535Z",
+  "generated_at_utc": "2026-11-29T11:55:49.669Z",
   "upstream_repository": "apache/pdfbox",
   "upstream_branch": "trunk",
   "excluded_upstream_modules": [
@@ -8,16 +8,16 @@
   "excluded_upstream_module_counts": {
     "pdfbox-layout-fop": 4
   },
-  "upstream_head": "5b8f299279455a437488cf47ea67139a85a3b75f",
-  "tracked_parity_baseline_commit": "5b8f299279455a437488cf47ea67139a85a3b75f",
+  "upstream_head": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+  "tracked_parity_baseline_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
   "canonical_mapping_method": "mapped = provenance(PDFBOX_SOURCE_PATH) UNION traceability(source_path)",
   "total": 1091,
   "mapped": 1091,
   "missing": 0,
   "gap_category_counts": {
     "missing-provenance-marker": 1,
-    "missing-traceability-row": 208,
-    "none": 882
+    "missing-traceability-row": 199,
+    "none": 891
   },
   "rows": [
     {
@@ -4388,16 +4388,19 @@
       "family": "cff",
       "mapped": true,
       "mapping_sources": [
-        "provenance"
+        "provenance",
+        "traceability"
       ],
       "provenance_target_paths": [
         "src/PdfBox.Net.FontBox/FontBox/CFF/Type1CharStringParser.cs"
       ],
-      "traceability_target_paths": [],
+      "traceability_target_paths": [
+        "src/PdfBox.Net.FontBox/FontBox/CFF/Type1CharStringParser.cs"
+      ],
       "target_paths": [
         "src/PdfBox.Net.FontBox/FontBox/CFF/Type1CharStringParser.cs"
       ],
-      "gap_category": "missing-traceability-row"
+      "gap_category": "none"
     },
     {
       "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/Type2CharString.java",
@@ -4425,16 +4428,19 @@
       "family": "cff",
       "mapped": true,
       "mapping_sources": [
-        "provenance"
+        "provenance",
+        "traceability"
       ],
       "provenance_target_paths": [
         "src/PdfBox.Net.FontBox/FontBox/CFF/Type2CharStringParser.cs"
       ],
-      "traceability_target_paths": [],
+      "traceability_target_paths": [
+        "src/PdfBox.Net.FontBox/FontBox/CFF/Type2CharStringParser.cs"
+      ],
       "target_paths": [
         "src/PdfBox.Net.FontBox/FontBox/CFF/Type2CharStringParser.cs"
       ],
-      "gap_category": "missing-traceability-row"
+      "gap_category": "none"
     },
     {
       "source_path": "fontbox/src/main/java/org/apache/fontbox/cmap/CIDRange.java",
@@ -4499,16 +4505,19 @@
       "family": "cmap",
       "mapped": true,
       "mapping_sources": [
-        "provenance"
+        "provenance",
+        "traceability"
       ],
       "provenance_target_paths": [
         "src/PdfBox.Net.FontBox/FontBox/CMap/CMapStrings.cs"
       ],
-      "traceability_target_paths": [],
+      "traceability_target_paths": [
+        "src/PdfBox.Net.FontBox/FontBox/CMap/CMapStrings.cs"
+      ],
       "target_paths": [
         "src/PdfBox.Net.FontBox/FontBox/CMap/CMapStrings.cs"
       ],
-      "gap_category": "missing-traceability-row"
+      "gap_category": "none"
     },
     {
       "source_path": "fontbox/src/main/java/org/apache/fontbox/cmap/CodespaceRange.java",
@@ -4687,16 +4696,19 @@
       "family": "ttf",
       "mapped": true,
       "mapping_sources": [
-        "provenance"
+        "provenance",
+        "traceability"
       ],
       "provenance_target_paths": [
         "src/PdfBox.Net.FontBox/FontBox/TTF/CmapSubtable.cs"
       ],
-      "traceability_target_paths": [],
+      "traceability_target_paths": [
+        "src/PdfBox.Net.FontBox/FontBox/TTF/CmapSubtable.cs"
+      ],
       "target_paths": [
         "src/PdfBox.Net.FontBox/FontBox/TTF/CmapSubtable.cs"
       ],
-      "gap_category": "missing-traceability-row"
+      "gap_category": "none"
     },
     {
       "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/CmapTable.java",
@@ -5525,16 +5537,19 @@
       "family": "ttf",
       "mapped": true,
       "mapping_sources": [
-        "provenance"
+        "provenance",
+        "traceability"
       ],
       "provenance_target_paths": [
         "src/PdfBox.Net.FontBox/FontBox/TTF/TTFSubsetter.cs"
       ],
-      "traceability_target_paths": [],
+      "traceability_target_paths": [
+        "src/PdfBox.Net.FontBox/FontBox/TTF/TTFSubsetter.cs"
+      ],
       "target_paths": [
         "src/PdfBox.Net.FontBox/FontBox/TTF/TTFSubsetter.cs"
       ],
-      "gap_category": "missing-traceability-row"
+      "gap_category": "none"
     },
     {
       "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/TTFTable.java",
@@ -9124,16 +9139,19 @@
       "family": "filter",
       "mapped": true,
       "mapping_sources": [
-        "provenance"
+        "provenance",
+        "traceability"
       ],
       "provenance_target_paths": [
         "src/PdfBox.Net/Filter/ASCII85InputStream.cs"
       ],
-      "traceability_target_paths": [],
+      "traceability_target_paths": [
+        "src/PdfBox.Net/Filter/ASCII85InputStream.cs"
+      ],
       "target_paths": [
         "src/PdfBox.Net/Filter/ASCII85InputStream.cs"
       ],
-      "gap_category": "missing-traceability-row"
+      "gap_category": "none"
     },
     {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85OutputStream.java",
@@ -12175,16 +12193,19 @@
       "family": "pdmodel",
       "mapped": true,
       "mapping_sources": [
-        "provenance"
+        "provenance",
+        "traceability"
       ],
       "provenance_target_paths": [
         "src/PdfBox.Net/PDModel/Encryption/SaslPrep.cs"
       ],
-      "traceability_target_paths": [],
+      "traceability_target_paths": [
+        "src/PdfBox.Net/PDModel/Encryption/SaslPrep.cs"
+      ],
       "target_paths": [
         "src/PdfBox.Net/PDModel/Encryption/SaslPrep.cs"
       ],
-      "gap_category": "missing-traceability-row"
+      "gap_category": "none"
     },
     {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/SecurityHandler.java",
@@ -13902,16 +13923,19 @@
       "family": "pdmodel",
       "mapped": true,
       "mapping_sources": [
-        "provenance"
+        "provenance",
+        "traceability"
       ],
       "provenance_target_paths": [
         "src/PdfBox.Net/PDModel/Font/Encoding/GlyphList.cs"
       ],
-      "traceability_target_paths": [],
+      "traceability_target_paths": [
+        "src/PdfBox.Net/PDModel/Font/Encoding/GlyphList.cs"
+      ],
       "target_paths": [
         "src/PdfBox.Net/PDModel/Font/Encoding/GlyphList.cs"
       ],
-      "gap_category": "missing-traceability-row"
+      "gap_category": "none"
     },
     {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/encoding/MacExpertEncoding.java",
@@ -19163,16 +19187,19 @@
       "family": "util",
       "mapped": true,
       "mapping_sources": [
-        "provenance"
+        "provenance",
+        "traceability"
       ],
       "provenance_target_paths": [
         "src/PdfBox.Net/Util/Matrix.cs"
       ],
-      "traceability_target_paths": [],
+      "traceability_target_paths": [
+        "src/PdfBox.Net/Util/Matrix.cs"
+      ],
       "target_paths": [
         "src/PdfBox.Net/Util/Matrix.cs"
       ],
-      "gap_category": "missing-traceability-row"
+      "gap_category": "none"
     },
     {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/util/NumberFormatUtil.java",

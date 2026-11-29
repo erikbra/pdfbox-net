@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/type4/StackOperators.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -53,13 +53,38 @@ internal static class StackOperators
             ExecutionStack stack = context.GetStack();
             int j = Convert.ToInt32(stack.Pop());
             int n = Convert.ToInt32(stack.Pop());
-            if (j == 0) return;
-            if (n < 0) throw new ArgumentException($"rangecheck: {n}");
+            if (j == 0)
+            {
+                return;
+            }
+
+            if (n < 0)
+            {
+                throw new ArgumentException($"rangecheck: {n}");
+            }
+
+            if (n == 0)
+            {
+                return;
+            }
+
+            // Rolling by j is the same as rolling by j mod n.
             j %= n;
-            if (j < 0) j += n;
+            if (j == 0)
+            {
+                return;
+            }
+
+            if (j < 0)
+            {
+                j += n;
+            }
+
             int start = stack.Count - n;
-            if (start < 0) throw new ArgumentOutOfRangeException("index");
-            if (j == 0) return;
+            if (start < 0)
+            {
+                throw new ArgumentOutOfRangeException("index");
+            }
 
             Span<object> segment = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(stack).Slice(start, n);
             segment.Reverse();

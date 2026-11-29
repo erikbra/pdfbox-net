@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDPageTree.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -175,7 +175,7 @@ public sealed class PDPageTree : COSObjectable, IEnumerable<PDPage>
         COSDictionary pageDictionary = (COSDictionary)page.GetCOSObject();
         pageDictionary.SetItem(COSName.PARENT, _root);
         GetKidsArray().Add(pageDictionary);
-        IncreaseParents(_root);
+        UpdateAncestorCounts(_root, 1);
     }
 
     /// <summary>
@@ -216,7 +216,7 @@ public sealed class PDPageTree : COSObjectable, IEnumerable<PDPage>
                 COSDictionary newPageDict = (COSDictionary)newPage.GetCOSObject();
                 kids.Add(i, newPageDict);
                 newPageDict.SetItem(COSName.PARENT, parentDict);
-                IncreaseParents(parentDict);
+                UpdateAncestorCounts(parentDict, 1);
                 return;
             }
         }
@@ -242,7 +242,7 @@ public sealed class PDPageTree : COSObjectable, IEnumerable<PDPage>
                 COSDictionary newPageDict = (COSDictionary)newPage.GetCOSObject();
                 kids.Add(i + 1, newPageDict);
                 newPageDict.SetItem(COSName.PARENT, parentDict);
-                IncreaseParents(parentDict);
+                UpdateAncestorCounts(parentDict, 1);
                 return;
             }
         }
@@ -435,35 +435,33 @@ public sealed class PDPageTree : COSObjectable, IEnumerable<PDPage>
         return context.Found;
     }
 
-    private static void IncreaseParents(COSDictionary parentDict)
+    private static void UpdateAncestorCounts(COSDictionary parent, int delta)
     {
-        COSDictionary? current = parentDict;
+        HashSet<COSDictionary> visited = new(ReferenceEqualityComparer.Instance);
+        COSDictionary? current = parent;
         while (current is not null)
         {
-            current.SetInt(COSName.COUNT, current.GetInt(COSName.COUNT) + 1);
+            if (!visited.Add(current))
+            {
+                LOG.LogWarning("Aborting page count update because of cycle");
+                break;
+            }
+
+            current.SetInt(COSName.COUNT, Math.Max(0, current.GetInt(COSName.COUNT) + delta));
             current = current.GetCOSDictionary(COSName.PARENT, COSName.P);
         }
     }
 
     private static void Remove(COSDictionary node)
     {
-        COSDictionary? parent = node.GetCOSDictionary(COSName.PARENT, COSName.P);
-        if (parent is null)
-        {
-            return;
-        }
+        COSDictionary parent = node.GetCOSDictionary(COSName.PARENT, COSName.P)
+            ?? throw new ArgumentException("Attempted to remove an orphan page");
+        COSArray kids = parent.GetCOSArray(COSName.KIDS)
+            ?? throw new ArgumentException("Parent node has no kids array");
 
-        COSArray? kids = parent.GetCOSArray(COSName.KIDS);
-        if (kids is null || !kids.RemoveObject(node))
+        if (kids.RemoveObject(node))
         {
-            return;
-        }
-
-        COSDictionary? current = parent;
-        while (current is not null)
-        {
-            current.SetInt(COSName.COUNT, Math.Max(0, current.GetInt(COSName.COUNT) - 1));
-            current = current.GetCOSDictionary(COSName.PARENT, COSName.P);
+            UpdateAncestorCounts(parent, -1);
         }
     }
 

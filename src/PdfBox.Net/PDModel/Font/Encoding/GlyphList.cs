@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/encoding/GlyphList.java
  * PDFBOX_SOURCE_COMMIT: 09dbd9c68822401be8398f5a497ad767f375c69a
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 09dbd9c68822401be8398f5a497ad767f375c69a
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -26,6 +26,8 @@
  */
 
 using System.Reflection;
+
+using System.Text;
 
 namespace PdfBox.Net.PDModel.Font.Encoding;
 
@@ -110,6 +112,12 @@ public class GlyphList
             return ToUnicode(glyphName[..suffixIndex]);
         }
 
+        if (glyphName.Contains('_'))
+        {
+            // AGL maps ligature names component by component, e.g. f_f_i -> f f i.
+            return ToUnicodeComponents(glyphName.Split('_'));
+        }
+
         // Attempt the "uni" + hex codepoint convention: uniXXXX or uXXXXX
         return TryDecodeUniName(glyphName, out string? decoded) ? decoded : null;
     }
@@ -125,6 +133,26 @@ public class GlyphList
     }
 
     // ── private helpers ────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Maps each component of a ligature name. An empty or unknown component has no mapping.
+    /// </summary>
+    private string? ToUnicodeComponents(string[] components)
+    {
+        StringBuilder result = new();
+        foreach (string component in components)
+        {
+            string? value = ToUnicode(component);
+            if (value is null)
+            {
+                return null;
+            }
+
+            result.Append(value);
+        }
+
+        return result.ToString();
+    }
 
     private static GlyphList LoadAdobeGlyphList()
     {

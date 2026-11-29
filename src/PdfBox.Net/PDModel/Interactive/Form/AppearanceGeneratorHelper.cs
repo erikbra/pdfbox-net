@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/form/AppearanceGeneratorHelper.java
  * PDFBOX_SOURCE_COMMIT: fee11b453d66725c2b3a28b6f862a8dc24d33177
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 046747da99a870902217efabf1c41297de157059
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 using PdfBox.Net.ContentStream.Operator;
@@ -374,7 +374,7 @@ internal sealed class AppearanceGeneratorHelper
         if (_field is PDTextField textField && textField.IsMultiline())
         {
             PlainText textContent = new(value);
-            float multilineWidth = contentRect.GetWidth() - contentRect.GetLowerLeftX();
+            float multilineWidth = contentRect.GetWidth();
             float candidate = MinimumFontSize;
             while (candidate <= DefaultFontSize)
             {

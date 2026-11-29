@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/cff/Type1CharStringParser.java
  * PDFBOX_SOURCE_COMMIT: 9b2b9fcc415297547af27699cf1b4e437206ba2e
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 9b2b9fcc415297547af27699cf1b4e437206ba2e
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -42,6 +42,10 @@ public class Type1CharStringParser
     private const int CallOtherSubrOpcode = 16;
     private const int PopOpcode = 17;
 
+    // The format allows 10 nested subroutine calls, but fonts in use exceed that.
+    // This is only a safeguard against endless recursion.
+    protected const int MAX_SUBR_NESTING = 106;
+
     private readonly string _fontName;
     private string _currentGlyph = string.Empty;
 
@@ -56,10 +60,10 @@ public class Type1CharStringParser
     public List<object> Parse(byte[] bytes, IList<byte[]> subrs, string glyphName)
     {
         _currentGlyph = glyphName;
-        return Parse(bytes, subrs, []);
+        return Parse(bytes, subrs, [], 0);
     }
 
-    private List<object> Parse(byte[] bytes, IList<byte[]> subrs, List<object> sequence)
+    private List<object> Parse(byte[] bytes, IList<byte[]> subrs, List<object> sequence, int subrNesting)
     {
         DataInput input = new DataInputByteArray(bytes);
         while (input.HasRemaining())
@@ -67,7 +71,7 @@ public class Type1CharStringParser
             int b0 = input.ReadUnsignedByte();
             if (b0 == CallsubrOpcode)
             {
-                ProcessCallSubr(subrs, sequence);
+                ProcessCallSubr(subrs, sequence, subrNesting);
             }
             else if (b0 == TwoByteOpcode && input.PeekUnsignedByte(0) == CallOtherSubrOpcode)
             {
@@ -90,7 +94,7 @@ public class Type1CharStringParser
         return sequence;
     }
 
-    private void ProcessCallSubr(IList<byte[]> subrs, List<object> sequence)
+    private void ProcessCallSubr(IList<byte[]> subrs, List<object> sequence, int subrNesting)
     {
         object obj = sequence[sequence.Count - 1];
         sequence.RemoveAt(sequence.Count - 1);
@@ -104,8 +108,14 @@ public class Type1CharStringParser
 
         if (operand >= 0 && operand < subrs.Count)
         {
+            if (subrNesting >= MAX_SUBR_NESTING)
+            {
+                throw new IOException(
+                    $"Subroutines are nested more than {MAX_SUBR_NESTING} levels deep in glyph '{_currentGlyph}' of font {_fontName}");
+            }
+
             byte[] subrBytes = subrs[operand];
-            Parse(subrBytes, subrs, sequence);
+            Parse(subrBytes, subrs, sequence, subrNesting + 1);
             if (sequence.Count > 0
                 && sequence[sequence.Count - 1] is CharStringCommand lastCmd
                 && lastCmd.GetType1KeyWord() == Type1KeyWord.RET)

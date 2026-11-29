@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/FontMapperImpl.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 046747da99a870902217efabf1c41297de157059
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -133,6 +133,7 @@ public sealed class FontMapperImpl : FontMapper
                  string.Equals(info.GetPostScriptName().Replace("-", "", StringComparison.Ordinal), name, StringComparison.OrdinalIgnoreCase)));
             if (match is not null)
             {
+                LOG.LogDebug("GetFont('{Format}','{PostScriptName}') returns {FontInfo}", format, postScriptName, match);
                 return match;
             }
         }

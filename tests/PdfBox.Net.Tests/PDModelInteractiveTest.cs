@@ -25,6 +25,7 @@
 using PdfBox.Net.PDModel;
 using PdfBox.Net.COS;
 using PdfBox.Net.PDModel.Common;
+using PdfBox.Net.PDModel.Font;
 using PdfBox.Net.PDModel.Interactive.Action;
 using PdfBox.Net.PDModel.Interactive.Annotation;
 using PdfBox.Net.PDModel.Interactive.Annotation.Handlers;
@@ -961,6 +962,38 @@ public class PDModelInteractiveTest
         Assert.Equal(11f, parsed.FontSize);
         Assert.NotNull(parsed.FontColor);
         Assert.Equal([0.1f, 0.2f, 0.3f], parsed.FontColor!.GetComponents());
+    }
+
+    [Fact]
+    public void MultilineAutosizingUsesTheEntirePaddedContentWidth()
+    {
+        using PDDocument document = new();
+        PDAcroForm acroForm = new(document);
+        PDResources resources = new();
+        PDType1Font font = new(PDType1Font.FontName.HELVETICA);
+        resources.Put(COSName.GetPDFName("Helv"), font);
+        acroForm.SetDefaultResources(resources);
+
+        const string value = "Hello World";
+        const float expectedSize = 12;
+        // With two one-point insets per side, the text fits on one line at 12 pt.
+        float width = font.GetStringWidth(value) * expectedSize / 1000 + 4.25f;
+        float height = font.GetBoundingBox().GetHeight() * expectedSize / 1000 + 4.25f;
+        PDTextField field = new(acroForm);
+        field.SetDefaultAppearance("/Helv 0 Tf 0 g");
+        field.SetMultiline(true);
+        PDAnnotationWidget widget = Assert.Single(field.GetWidgets());
+        widget.SetRectangle(new PDRectangle(width, height));
+
+        field.SetValue(value);
+
+        PDAppearanceStream appearance = Assert.IsType<PDAppearanceStream>(widget.GetNormalAppearanceStream());
+        using Stream input = appearance.GetContentStream().CreateInputStream();
+        IList<object> tokens = PdfParser.PDFStreamParser.Parse(input);
+        int fontOperator = tokens.ToList().FindIndex(token =>
+            token is ContentStream.Operator.Operator op && op.GetName() == "Tf");
+        Assert.True(fontOperator >= 2);
+        Assert.Equal(expectedSize, Assert.IsAssignableFrom<COSNumber>(tokens[fontOperator - 1]).FloatValue());
     }
 
     [Fact]

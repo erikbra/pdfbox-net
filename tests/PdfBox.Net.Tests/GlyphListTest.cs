@@ -34,6 +34,16 @@ public class GlyphListTest
 {
     // ── Adobe Glyph List (AGL) lookups ────────────────────────────────────────
 
+    [Theory]
+    [InlineData("f_f_i", "ffi")]
+    [InlineData("A_uni20AC.alt", "A€")]
+    [InlineData("A__B", null)]
+    [InlineData("A_unknownGlyphName", null)]
+    public void LigatureNamesMapEachComponent(string name, string? expected)
+    {
+        Assert.Equal(expected, GlyphList.GetAdobeGlyphList().ToUnicode(name));
+    }
+
     [Fact]
     public void GetAdobeGlyphList_IsNotNull()
     {

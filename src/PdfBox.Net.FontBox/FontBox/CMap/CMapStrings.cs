@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/cmap/CMapStrings.java
  * PDFBOX_SOURCE_COMMIT: 746cf4e103f4c5ef3897edd3715088ca43beee42
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 746cf4e103f4c5ef3897edd3715088ca43beee42
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -67,16 +67,17 @@ public static class CMapStrings
         }
     }
 
+    /// <summary>
+    /// Gets the mapped string for a one- or two-byte sequence. Other lengths return null.
+    /// </summary>
     public static string? GetMapping(byte[] bytes)
     {
-        if (bytes.Length > 2)
+        return bytes.Length switch
         {
-            return null;
-        }
-
-        return bytes.Length == 1
-            ? OneByteMappings[CMap.ToInt(bytes)]
-            : TwoByteMappings[CMap.ToInt(bytes)];
+            1 => OneByteMappings[CMap.ToInt(bytes)],
+            2 => TwoByteMappings[CMap.ToInt(bytes)],
+            _ => null
+        };
     }
 
     public static int? GetIndexValue(byte[] bytes)

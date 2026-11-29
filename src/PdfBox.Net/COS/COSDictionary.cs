@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/cos/COSDictionary.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -324,31 +324,57 @@ public class COSDictionary : COSBase, COSUpdateInfo
         return GetDictionaryObject(firstKey, secondKey) is COSNumber number ? number.IntValue() : defaultValue;
     }
 
+    /// <summary>
+    /// Gets the dictionary entry as a long, or -1 if there is no numeric value.
+    /// </summary>
+    /// <param name="key">The dictionary key.</param>
     public long GetLong(string key)
     {
         return GetLong(COSName.GetPDFName(key), -1);
     }
 
+    /// <summary>
+    /// Gets the dictionary entry as a long, or -1 if there is no numeric value.
+    /// </summary>
+    /// <param name="key">The dictionary key.</param>
     public long GetLong(COSName key)
     {
         return GetLong(key, -1);
     }
 
+    /// <summary>
+    /// Gets the dictionary entry as a long, or the default if there is no numeric value.
+    /// </summary>
+    /// <param name="key">The dictionary key.</param>
+    /// <param name="defaultValue">The value returned when the dictionary has no numeric entry.</param>
     public long GetLong(COSName key, long defaultValue)
     {
         return GetDictionaryObject(key) is COSNumber number ? number.LongValue() : defaultValue;
     }
 
+    /// <summary>
+    /// Gets the dictionary entry as a float, or -1 if there is no numeric value.
+    /// </summary>
+    /// <param name="key">The dictionary key.</param>
     public float GetFloat(string key)
     {
         return GetFloat(COSName.GetPDFName(key), -1f);
     }
 
+    /// <summary>
+    /// Gets the dictionary entry as a float, or -1 if there is no numeric value.
+    /// </summary>
+    /// <param name="key">The dictionary key.</param>
     public float GetFloat(COSName key)
     {
         return GetFloat(key, -1f);
     }
 
+    /// <summary>
+    /// Gets the dictionary entry as a float, or the default if there is no numeric value.
+    /// </summary>
+    /// <param name="key">The dictionary key.</param>
+    /// <param name="defaultValue">The value returned when the dictionary has no numeric entry.</param>
     public float GetFloat(COSName key, float defaultValue)
     {
         return GetDictionaryObject(key) is COSNumber number ? number.FloatValue() : defaultValue;

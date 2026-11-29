@@ -36,6 +36,29 @@ namespace PdfBox.Net.Tests;
 /// </summary>
 public class PDTrueTypeFontAndCIDType2Test
 {
+    [Fact]
+    public void CidWidthsUseIndividualValuesBeforeTheFirstMatchingRange()
+    {
+        COSDictionary dictionary = new();
+        COSArray widths = COSArray.Of(0, 3, 420, 1);
+        widths.Add(COSArray.Of(500));
+        widths.Add(COSInteger.Get(2));
+        widths.Add(COSInteger.Get(4));
+        widths.Add(COSInteger.Get(680));
+        dictionary.SetItem(COSName.GetPDFName("W"), widths);
+        dictionary.SetInt(COSName.GetPDFName("DW"), 1000);
+        PDCIDFontType2 font = new(dictionary);
+
+        Assert.Equal(420, font.GetWidth(0));
+        Assert.Equal(500, font.GetWidth(1));
+        Assert.Equal(420, font.GetWidth(2));
+        Assert.Equal(680, font.GetWidth(4));
+        Assert.Equal(1000, font.GetWidth(5));
+        Assert.True(font.HasExplicitWidth(4));
+        Assert.False(font.HasExplicitWidth(5));
+        Assert.Equal(527.5f, font.GetAverageFontWidth());
+    }
+
     // ---------------------------------------------------------------------------
     // TrueTypeFont.GetWidth — UPM scaling
     // ---------------------------------------------------------------------------
