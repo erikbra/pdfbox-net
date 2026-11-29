@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdfparser/BaseParser.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -154,6 +154,9 @@ public abstract class BaseParser
         return checked((int)ReadLong());
     }
 
+    /// <summary>
+    /// Reads a long from the stream.
+    /// </summary>
     protected long ReadLong()
     {
         string token = ReadStringNumber();

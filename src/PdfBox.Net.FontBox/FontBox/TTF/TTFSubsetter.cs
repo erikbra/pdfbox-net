@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/ttf/TTFSubsetter.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -345,7 +345,8 @@ public sealed class TTFSubsetter
         }
 
         using MemoryStream ms = new(78);
-        WriteUint16(ms, os2.GetVersion());
+        // Only the version 0 fields are written below.
+        WriteUint16(ms, 0);
         WriteSInt16(ms, os2.GetAverageCharWidth());
         WriteUint16(ms, os2.GetWeightClass());
         WriteUint16(ms, os2.GetWidthClass());

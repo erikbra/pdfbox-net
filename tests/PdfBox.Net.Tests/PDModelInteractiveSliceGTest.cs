@@ -102,6 +102,41 @@ public class PDModelInteractiveSliceGTest
         Assert.Equal("RL", viewport.GetMeasure()!.GetSubtype());
     }
 
+    [Theory]
+    [InlineData(false, 712)]
+    [InlineData(true, 20)]
+    public void VisibleSignatureRectangleUsesConfiguredCoordinates(bool useUserSpace, float lowerLeftY)
+    {
+        using PDDocument document = new();
+        PDPage page = new() { Rotation = 90 };
+        document.AddPage(page);
+        using MemoryStream imageStream = new();
+        PDVisibleSignDesigner designer = new PDVisibleSignDesigner(document, imageStream, 1)
+            .Coordinates(10, 20)
+            .Width(120)
+            .Height(60)
+            .UseUserSpaceCoordinates(useUserSpace);
+        PDVisibleSigBuilder builder = new();
+        PDSignatureField field = new(new PDAcroForm(document));
+
+        builder.CreateSignatureRectangle(field, designer);
+        using Stream template = builder.BuildPDF(designer);
+        using PDDocument templateDocument = PDDocument.Load(template);
+
+        Assert.Equal(useUserSpace, designer.IsUseUserSpaceCoordinates());
+        CheckRectangle(Assert.Single(field.GetWidgets()).GetRectangle());
+        CheckRectangle(Assert.Single(templateDocument.GetPage(0).GetAnnotations()).GetRectangle());
+
+        void CheckRectangle(PDModel.Common.PDRectangle? rectangle)
+        {
+            Assert.NotNull(rectangle);
+            Assert.Equal(10, rectangle.GetLowerLeftX());
+            Assert.Equal(lowerLeftY, rectangle.GetLowerLeftY());
+            Assert.Equal(130, rectangle.GetUpperRightX());
+            Assert.Equal(lowerLeftY + 60, rectangle.GetUpperRightY());
+        }
+    }
+
     [Fact]
     public void VisibleSignatureProperties_BuildsTemplateStream()
     {

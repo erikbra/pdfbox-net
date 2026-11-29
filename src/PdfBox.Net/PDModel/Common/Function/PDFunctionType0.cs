@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/PDFunctionType0.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -56,7 +56,7 @@ public partial class PDFunctionType0 : PDFunction
     public PDRange? GetEncodeForParameter(int paramNum)
     {
         COSArray encodeValues = GetEncodeValues();
-        return encodeValues.Size() >= (paramNum * 2) + 1 ? new PDRange(encodeValues, paramNum) : null;
+        return paramNum >= 0 && paramNum < encodeValues.Size() / 2 ? new PDRange(encodeValues, paramNum) : null;
     }
 
     public void SetEncodeValues(COSArray encodeValues)
@@ -68,7 +68,7 @@ public partial class PDFunctionType0 : PDFunction
     public PDRange? GetDecodeForParameter(int paramNum)
     {
         COSArray decodeValues = GetDecodeValues();
-        return decodeValues.Size() >= (paramNum * 2) + 1 ? new PDRange(decodeValues, paramNum) : null;
+        return paramNum >= 0 && paramNum < decodeValues.Size() / 2 ? new PDRange(decodeValues, paramNum) : null;
     }
 
     public void SetDecodeValues(COSArray decodeValues)

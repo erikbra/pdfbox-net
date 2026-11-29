@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/StandardSecurityHandler.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 046747da99a870902217efabf1c41297de157059
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -91,7 +91,11 @@ public sealed class StandardSecurityHandler : SecurityHandler<ProtectionPolicy>
 
         // Key length in bytes.
         int keyLengthBits = encryption.GetLength();
-        int keyLengthBytes = keyLengthBits / 8;
+        int keyLengthBytes = version == 1 ? 5 : keyLengthBits / 8;
+        if (keyLengthBytes < 5)
+        {
+            throw new IOException($"Invalid encryption dictionary length: {keyLengthBits}");
+        }
 
         if (encryption.GetStdCryptFilterDictionary()?.GetCryptFilterMethod() is COSName cryptFilterMethod)
         {
@@ -121,12 +125,8 @@ public sealed class StandardSecurityHandler : SecurityHandler<ProtectionPolicy>
         bool encryptMetadata = encryption.IsEncryptMetaData();
         int permissions = encryption.GetPermissions();
 
-        byte[]? ownerKey = encryption.GetOwnerKey();
-        byte[]? userKey = encryption.GetUserKey();
-        if (ownerKey is null || userKey is null)
-        {
-            throw new IOException("Encryption dictionary is missing /O or /U entry.");
-        }
+        byte[] userKey = encryption.GetUserKey() ?? throw new IOException("/Encrypt/U entry is missing");
+        byte[] ownerKey = encryption.GetOwnerKey() ?? throw new IOException("/Encrypt/O entry is missing");
 
         bool isUserPassword = false;
         bool isOwnerPassword = false;
@@ -446,12 +446,12 @@ public sealed class StandardSecurityHandler : SecurityHandler<ProtectionPolicy>
     {
         byte[] passwordBytes = Encoding.UTF8.GetBytes(password);
 
-        byte[]? ownerKey = encryption.GetOwnerKey();
-        byte[]? userKey = encryption.GetUserKey();
+        byte[] userKey = encryption.GetUserKey() ?? throw new IOException("/Encrypt/U entry is missing");
+        byte[] ownerKey = encryption.GetOwnerKey() ?? throw new IOException("/Encrypt/O entry is missing");
         byte[]? oeKey = encryption.GetOwnerEncryptionKey();
         byte[]? ueKey = encryption.GetUserEncryptionKey();
 
-        if (ownerKey is null || userKey is null || oeKey is null || ueKey is null)
+        if (oeKey is null || ueKey is null)
         {
             throw new IOException("Encryption dictionary is missing required rev-5/6 entries.");
         }

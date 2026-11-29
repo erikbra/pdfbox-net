@@ -6,7 +6,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/rendering/PageDrawer.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5b8f299279455a437488cf47ea67139a85a3b75f
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -1036,12 +1036,17 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
     private bool IsHiddenOCMD(PDOptionalContentMembershipDictionary ocmd)
     {
         COSArray? visibilityExpression = ocmd.GetVisibilityExpression();
-        if (visibilityExpression is not null)
+        if (visibilityExpression is not null && visibilityExpression.Size() > 0)
         {
-            return IsHiddenVisibilityExpression(visibilityExpression);
+            return IsHiddenVisibilityExpression(visibilityExpression, new HashSet<COSArray>(ReferenceEqualityComparer.Instance));
         }
 
         IReadOnlyList<PDPropertyList> ocgs = ocmd.GetOCGs();
+        if (ocgs.Count == 0)
+        {
+            return false;
+        }
+
         COSName visibilityPolicy = ocmd.GetVisibilityPolicy();
         string policy = visibilityPolicy.GetName();
 
@@ -1055,22 +1060,40 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         };
     }
 
-    private bool IsHiddenVisibilityExpression(COSArray veArray)
+    private bool IsHiddenVisibilityExpression(COSArray veArray, HashSet<COSArray> visited)
     {
-        return veArray.GetObject(0) switch
+        if (veArray.Size() == 0)
         {
-            COSName op when op.GetName() == "And" => IsHiddenAndVisibilityExpression(veArray),
-            COSName op when op.GetName() == "Or" => IsHiddenOrVisibilityExpression(veArray),
-            COSName op when op.GetName() == "Not" => IsHiddenNotVisibilityExpression(veArray),
-            _ => false
-        };
+            return false;
+        }
+
+        if (!visited.Add(veArray))
+        {
+            LOG.LogWarning("Endless recursion detected in visibility expression");
+            return false;
+        }
+
+        try
+        {
+            return veArray.GetObject(0) switch
+            {
+                COSName op when op.GetName() == "And" => IsHiddenAndVisibilityExpression(veArray, visited),
+                COSName op when op.GetName() == "Or" => IsHiddenOrVisibilityExpression(veArray, visited),
+                COSName op when op.GetName() == "Not" => IsHiddenNotVisibilityExpression(veArray, visited),
+                _ => false
+            };
+        }
+        finally
+        {
+            visited.Remove(veArray);
+        }
     }
 
-    private bool IsHiddenAndVisibilityExpression(COSArray veArray)
+    private bool IsHiddenAndVisibilityExpression(COSArray veArray, HashSet<COSArray> visited)
     {
         for (int i = 1; i < veArray.Size(); i++)
         {
-            if (IsVisibilityOperandHidden(veArray.GetObject(i)))
+            if (IsVisibilityOperandHidden(veArray.GetObject(i), visited))
             {
                 return true;
             }
@@ -1079,11 +1102,12 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         return false;
     }
 
-    private bool IsHiddenOrVisibilityExpression(COSArray veArray)
+    private bool IsHiddenOrVisibilityExpression(COSArray veArray, HashSet<COSArray> visited)
     {
         for (int i = 1; i < veArray.Size(); i++)
         {
-            if (!IsVisibilityOperandHidden(veArray.GetObject(i)))
+            COSBase? operand = veArray.GetObject(i);
+            if (operand is COSArray or COSDictionary && !IsVisibilityOperandHidden(operand, visited))
             {
                 return false;
             }
@@ -1092,9 +1116,12 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         return true;
     }
 
-    private bool IsHiddenNotVisibilityExpression(COSArray veArray)
+    private bool IsHiddenNotVisibilityExpression(COSArray veArray, HashSet<COSArray> visited)
     {
-        return veArray.Size() < 2 || !IsVisibilityOperandHidden(veArray.GetObject(1));
+        return veArray.Size() == 2 &&
+            veArray.GetObject(1) is { } operand &&
+            operand is COSArray or COSDictionary &&
+            !IsVisibilityOperandHidden(operand, visited);
     }
 
     private static LookupTable GetInvLookupTable()
@@ -1102,12 +1129,12 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         return new LookupTable();
     }
 
-    private bool IsVisibilityOperandHidden(COSBase? operand)
+    private bool IsVisibilityOperandHidden(COSBase? operand, HashSet<COSArray> visited)
     {
         return operand switch
         {
             COSDictionary dictionary => IsHiddenOCG(PDPropertyList.Create(dictionary)),
-            COSArray expression => IsHiddenVisibilityExpression(expression),
+            COSArray expression => IsHiddenVisibilityExpression(expression, visited),
             _ => false
         };
     }

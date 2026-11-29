@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType2.java
  * PDFBOX_SOURCE_COMMIT: bf37c60dfa43cb9fb21497b44a667d091d809084
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: a9ae066a942c122c9dded9bfa1b08dfae4078ba4
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -50,6 +50,8 @@ public partial class PDCIDFontType2 : PDCIDFont
     // PDFBOX-6293: substitute is CID-keyed with a different ROS: this font's CIDs are meaningless
     // in it; resolve glyphs via Unicode instead (only when ordering is Identity).
     private readonly bool _isForeignCIDSubstitute;
+    private readonly bool _hasEqualName;
+    private int _warnedForNonEmbeddedGid;
 
     public PDCIDFontType2(COSDictionary dictionary, TrueTypeFont? trueTypeFont = null)
         : this(dictionary, trueTypeFont, null)
@@ -78,6 +80,33 @@ public partial class PDCIDFontType2 : PDCIDFont
         _unicodeCmap = _trueTypeFont.GetUnicodeCmapLookup(false);
         _cidToGid = ReadCidToGidMap(dictionary);
         _isForeignCIDSubstitute = !_isEmbedded && IsForeignCIDFont(_trueTypeFont as OpenTypeFont);
+        _hasEqualName = HasEqualName(GetName(), _trueTypeFont.GetName());
+    }
+
+    private bool HasEqualName(string name, string trueTypeName)
+    {
+        if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(trueTypeName))
+        {
+            return false;
+        }
+
+        if (name == trueTypeName)
+        {
+            return true;
+        }
+
+        name = name.Replace(",", "").Replace("-", "");
+        trueTypeName = trueTypeName.Replace(",", "").Replace("-", "");
+        // Arial/ArialMT, Tahoma,Italic/Tahoma, etc.
+        bool equal = name.Length > 0 && trueTypeName.Length > 0 &&
+            (trueTypeName.StartsWith(name, StringComparison.Ordinal) ||
+             name.StartsWith(trueTypeName, StringComparison.Ordinal));
+        if (!_isEmbedded && !equal)
+        {
+            LOG.LogDebug("Name {FontName} and TTF name {TrueTypeName} do not match", name, trueTypeName);
+        }
+
+        return equal;
     }
 
     private bool IsForeignCIDFont(OpenTypeFont? substitute)
@@ -218,13 +247,33 @@ public partial class PDCIDFontType2 : PDCIDFont
     public override bool IsDamaged() => false;
 
     /// <summary>
-    /// Maps a CID to a glyph ID (GID) using the CIDToGIDMap entry.
-    /// When the CIDToGIDMap is "Identity" or absent, returns the CID as the GID.
+    /// Maps a character code to a glyph ID (GID) in the embedded or substitute font.
     /// </summary>
     internal int CodeToGID(int code, PDType0Font parent)
     {
         int cid = parent.CodeToCID(code);
-        if (_isEmbedded || _cidToGid is not null) return CodeToGID(cid);
+        if (_isEmbedded)
+        {
+            return CodeToGID(cid);
+        }
+
+        if (_cidToGid == null && parent.GetCMap()?.Ordering == "Identity" && _hasEqualName)
+        {
+            // Treat CID as GID when the matching font is available as a substitute.
+            if (Interlocked.Exchange(ref _warnedForNonEmbeddedGid, 1) == 0)
+            {
+                LOG.LogWarning("Using non-embedded CID2GID identity for font {FontName} / {TrueTypeName}",
+                    GetName(), _trueTypeFont.GetName());
+            }
+
+            return code >= 0 && code < _trueTypeFont.GetNumberOfGlyphs() ? code : 0;
+        }
+
+        if (_cidToGid != null && !IsDamaged() && _hasEqualName)
+        {
+            return CodeToGID(cid);
+        }
+
         string? unicode = parent.ToUnicode(code);
         if (!string.IsNullOrEmpty(unicode) && _unicodeCmap is not null)
         {
@@ -238,7 +287,7 @@ public partial class PDCIDFontType2 : PDCIDFont
     {
         if (_cidToGid != null)
         {
-            if (!_isEmbedded)
+            if (!_isEmbedded && Interlocked.Exchange(ref _warnedForNonEmbeddedGid, 1) == 0)
             {
                 LOG.LogWarning("Using non-embedded GIDs in font {FontName}", GetName());
             }

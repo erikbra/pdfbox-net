@@ -33,6 +33,22 @@ namespace PdfBox.Net.Tests;
 public class PDFunctionTest
 {
     [Fact]
+    public void Type4OperatorsPreserveLargeIntegerPrecision()
+    {
+        Type4Tester.Create("16777217 16777216 eq").Pop(false).IsEmpty();
+        Type4Tester.Create("16777217 16777216 gt").Pop(true).IsEmpty();
+        Type4Tester.Create("16777216 16777217 ge").Pop(false).IsEmpty();
+        Type4Tester.Create("16777217 16777216 le").Pop(false).IsEmpty();
+        Type4Tester.Create("16777216 16777217 lt").Pop(true).IsEmpty();
+    }
+
+    [Fact]
+    public void Type4NotComplementsIntegersAndNegatesBooleans()
+    {
+        Type4Tester.Create("0 not 7 not true not").Pop(false).Pop(-8).Pop(-1).IsEmpty();
+    }
+
+    [Fact]
     public void Type2EvaluatesKnownInput()
     {
         COSDictionary dictionary = new();

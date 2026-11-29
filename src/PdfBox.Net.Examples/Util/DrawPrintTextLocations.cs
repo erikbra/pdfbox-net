@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: examples/src/main/java/org/apache/pdfbox/examples/util/DrawPrintTextLocations.java
  * PDFBOX_SOURCE_COMMIT: eeb5d611e0cea8beac3d7025a4dbccbef51d5caf
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: eeb5d611e0cea8beac3d7025a4dbccbef51d5caf
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -27,6 +27,8 @@
 
 using PdfBox.Net;
 using PdfBox.Net.PDModel;
+using PdfBox.Net.PDModel.Common;
+using PdfBox.Net.PDModel.Interactive.PageNavigation;
 using PdfBox.Net.Text;
 using System.IO;
 
@@ -57,8 +59,27 @@ public class DrawPrintTextLocations : PDFTextStripper
 
     protected override void EndPage(PDPage page)
     {
-        _contentStream?.Dispose();
-        _contentStream = null;
+        if (_contentStream is not null)
+        {
+            try
+            {
+                // This example writes PDF content. Beads already use the page's user space.
+                foreach (PDThreadBead? bead in page.GetThreadBeads())
+                {
+                    if (bead?.GetRectangle() is PDRectangle rect)
+                    {
+                        _contentStream.SetStrokingColor(0f, 1f, 0f);
+                        _contentStream.AddRect(rect.GetLowerLeftX(), rect.GetLowerLeftY(), rect.GetWidth(), rect.GetHeight());
+                        _contentStream.Stroke();
+                    }
+                }
+            }
+            finally
+            {
+                _contentStream.Dispose();
+                _contentStream = null;
+            }
+        }
         base.EndPage(page);
     }
 

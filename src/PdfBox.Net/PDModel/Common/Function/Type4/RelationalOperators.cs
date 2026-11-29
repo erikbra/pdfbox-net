@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/type4/RelationalOperators.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -41,7 +41,7 @@ internal static class RelationalOperators
         {
             if (op1 is IConvertible num1 && op2 is IConvertible num2 && op1 is not bool && op2 is not bool)
             {
-                return num1.ToSingle(null).Equals(num2.ToSingle(null));
+                return num1.ToDouble(null).Equals(num2.ToDouble(null));
             }
 
             return Equals(op1, op2);
@@ -52,17 +52,17 @@ internal static class RelationalOperators
     {
         public void Execute(ExecutionContext context)
         {
-            float op2 = Convert.ToSingle(context.GetStack().Pop());
-            float op1 = Convert.ToSingle(context.GetStack().Pop());
+            double op2 = Convert.ToDouble(context.GetStack().Pop());
+            double op1 = Convert.ToDouble(context.GetStack().Pop());
             context.GetStack().Push(Compare(op1, op2));
         }
 
-        protected abstract bool Compare(float op1, float op2);
+        protected abstract bool Compare(double op1, double op2);
     }
 
-    internal sealed class Ge : AbstractNumberComparisonOperator { protected override bool Compare(float a, float b) => a >= b; }
-    internal sealed class Gt : AbstractNumberComparisonOperator { protected override bool Compare(float a, float b) => a > b; }
-    internal sealed class Le : AbstractNumberComparisonOperator { protected override bool Compare(float a, float b) => a <= b; }
-    internal sealed class Lt : AbstractNumberComparisonOperator { protected override bool Compare(float a, float b) => a < b; }
+    internal sealed class Ge : AbstractNumberComparisonOperator { protected override bool Compare(double a, double b) => a >= b; }
+    internal sealed class Gt : AbstractNumberComparisonOperator { protected override bool Compare(double a, double b) => a > b; }
+    internal sealed class Le : AbstractNumberComparisonOperator { protected override bool Compare(double a, double b) => a <= b; }
+    internal sealed class Lt : AbstractNumberComparisonOperator { protected override bool Compare(double a, double b) => a < b; }
     internal sealed class Ne : Eq { protected override bool IsEqual(object op1, object op2) => !base.IsEqual(op1, op2); }
 }

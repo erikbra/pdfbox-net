@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/fdf/FDFAnnotationInk.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -75,6 +75,11 @@ public class FDFAnnotationInk : FDFAnnotation
         SetInkList(inkList);
     }
 
+    /// <summary>
+    /// Sets the paths making up the freehand scribble. Each array represents a stroked path of
+    /// alternating horizontal and vertical coordinates in default user space.
+    /// </summary>
+    /// <param name="inkList">The paths that make up the annotation.</param>
     public void SetInkList(IList<float[]> inkList)
     {
         COSArray value = new();

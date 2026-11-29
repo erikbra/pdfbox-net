@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/cff/CFFParser.java
  * PDFBOX_SOURCE_COMMIT: 746cf4e103f4c5ef3897edd3715088ca43beee42
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 746cf4e103f4c5ef3897edd3715088ca43beee42
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -45,32 +45,81 @@ public sealed class CFFParser
     private static readonly HashSet<string> DeltaKeys = ["BlueValues", "OtherBlues", "FamilyBlues", "FamilyOtherBlues", "StemSnapH", "StemSnapV"];
     private string? _debugFontName;
 
+    /// <summary>
+    /// Extracts the Registry, Ordering and Supplement of the first CFF subfont.
+    /// </summary>
+    /// <param name="randomAccessRead">The source to be parsed.</param>
+    /// <param name="outHeaders">The destination for the results.</param>
     public void ParseFirstSubFontROS(RandomAccessRead randomAccessRead, FontHeaders outHeaders)
     {
-        List<CFFFont> fonts = Parse(randomAccessRead);
-        if (fonts.Count == 0 || fonts[0] is not CFFCIDFont cid)
+        byte[] cffBytes = ExtractCffTableIfWrapped(ReadSource(randomAccessRead));
+        Reader input = ReadFontHeader(cffBytes);
+        string[] names = ReadIndexStrings(input);
+        if (names.Length == 0)
         {
+            outHeaders.SetError("Name index missing in CFF font");
             return;
         }
 
-        outHeaders.SetOtfROS(cid.Registry, cid.Ordering, cid.Supplement);
+        byte[][] topDicts = ReadIndexData(input);
+        if (GetTopDictError(names, topDicts) is string error)
+        {
+            outHeaders.SetError(error);
+            return;
+        }
+
+        string[] strings = ReadIndexStrings(input);
+        Dict topDict = ReadDict(topDicts[0], strings);
+        if (topDict.Values.ContainsKey("SyntheticBase"))
+        {
+            outHeaders.SetError("Synthetic Fonts are not supported");
+            return;
+        }
+
+        if (topDict.TryGetArray("ROS", out List<float>? ros) && ros is { Count: >= 3 })
+        {
+            outHeaders.SetOtfROS(ResolveString((int)ros[0], strings),
+                ResolveString((int)ros[1], strings), (int)ros[2]);
+        }
     }
 
-    public List<CFFFont> Parse(RandomAccessRead randomAccessRead)
+    private static byte[] ReadSource(RandomAccessRead randomAccessRead)
     {
         randomAccessRead.Seek(0);
         byte[] bytes = new byte[randomAccessRead.Length()];
         randomAccessRead.ReadFully(bytes);
-        return Parse(bytes);
+        return bytes;
+    }
+
+    private static Reader ReadFontHeader(byte[] cffBytes)
+    {
+        Reader input = new(cffBytes);
+        Header header = ReadHeader(input);
+        input.Seek(header.HeaderSize);
+        return input;
+    }
+
+    private static string? GetTopDictError(string[] names, byte[][] topDicts)
+    {
+        if (topDicts.Length == 0)
+        {
+            return "Top DICT INDEX missing in CFF font";
+        }
+
+        return topDicts.Length < names.Length
+            ? $"Top DICT INDEX has {topDicts.Length} entries for {names.Length} fonts in the Name INDEX"
+            : null;
+    }
+
+    public List<CFFFont> Parse(RandomAccessRead randomAccessRead)
+    {
+        return Parse(ReadSource(randomAccessRead));
     }
 
     public List<CFFFont> Parse(byte[] bytes)
     {
         byte[] cffBytes = ExtractCffTableIfWrapped(bytes);
-        Reader input = new(cffBytes);
-        Header header = ReadHeader(input);
-        input.Seek(header.HeaderSize);
-
+        Reader input = ReadFontHeader(cffBytes);
         string[] names = ReadIndexStrings(input);
         if (names.Length == 0)
         {
@@ -78,9 +127,9 @@ public sealed class CFFParser
         }
 
         byte[][] topDicts = ReadIndexData(input);
-        if (topDicts.Length == 0)
+        if (GetTopDictError(names, topDicts) is string error)
         {
-            throw new IOException("Top DICT INDEX missing in CFF font");
+            throw new IOException(error);
         }
 
         string[] strings = ReadIndexStrings(input);
@@ -145,9 +194,50 @@ public sealed class CFFParser
             cid.Ordering = ResolveString((int)ros[1], strings);
             cid.Supplement = (int)ros[2];
             ParseCIDFontDicts(cffBytes, topDict, strings, charStrings.Length, cid);
+
+            // Some fonts specify FontMatrix in the first Font DICT (PDFBOX-2495).
+            var fontDicts = cid.GetFontDicts();
+            if (fontDicts.Count > 0 &&
+                fontDicts[0]["FontMatrix"] is List<float> { Count: 6 } privateMatrix)
+            {
+                if (topDict.TryGetArray("FontMatrix", out List<float>? matrix) && matrix is { Count: 6 })
+                {
+                    // Both matrices are needed for correct scaling in PDFBOX-3579.
+                    ConcatenateMatrix(matrix, privateMatrix);
+                }
+                else
+                {
+                    cid.AddValueToTopDict("FontMatrix", privateMatrix);
+                }
+            }
         }
 
         return font;
+    }
+
+    internal static void ConcatenateMatrix(IList<float> matrixDest, IList<float> matrixConcat)
+    {
+        // Concatenate matrices laid out as (a b 0), (c d 0), (x y 1).
+        double a1 = matrixDest[0];
+        double b1 = matrixDest[1];
+        double c1 = matrixDest[2];
+        double d1 = matrixDest[3];
+        double x1 = matrixDest[4];
+        double y1 = matrixDest[5];
+
+        double a2 = matrixConcat[0];
+        double b2 = matrixConcat[1];
+        double c2 = matrixConcat[2];
+        double d2 = matrixConcat[3];
+        double x2 = matrixConcat[4];
+        double y2 = matrixConcat[5];
+
+        matrixDest[0] = (float)(a1 * a2 + b1 * c2);
+        matrixDest[1] = (float)(a1 * b2 + b1 * d2);
+        matrixDest[2] = (float)(c1 * a2 + d1 * c2);
+        matrixDest[3] = (float)(c1 * b2 + d1 * d2);
+        matrixDest[4] = (float)(x1 * a2 + y1 * c2 + x2);
+        matrixDest[5] = (float)(x1 * b2 + y1 * d2 + y2);
     }
 
     private static void ParseCIDFontDicts(byte[] cffBytes, Dict topDict, string[] strings, int nGlyphs, CFFCIDFont cid)

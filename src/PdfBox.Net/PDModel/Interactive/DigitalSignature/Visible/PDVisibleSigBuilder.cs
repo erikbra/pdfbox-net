@@ -5,7 +5,24 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/visible/PDVisibleSigBuilder.java
  * PDFBOX_SOURCE_COMMIT: fee11b453d66725c2b3a28b6f862a8dc24d33177
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: fee11b453d66725c2b3a28b6f862a8dc24d33177
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
+ */
+
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 using System.Text;
@@ -106,14 +123,18 @@ public class PDVisibleSigBuilder : PDFTemplateBuilder
         ArgumentNullException.ThrowIfNull(signatureField);
         ArgumentNullException.ThrowIfNull(properties);
 
-        PDRectangle rectangle = new(
-            properties.GetxAxis(),
-            properties.GetTemplateHeight() - properties.GetyAxis() - properties.GetHeight(),
-            properties.GetWidth(),
-            properties.GetHeight());
+        PDRectangle rectangle = GetSignatureRectangle(properties);
         signatureField.GetWidgets()[0].SetRectangle(rectangle);
         _structure.SetSignatureRectangle(rectangle);
         LOG.LogInformation("Signature rectangle has been created");
+    }
+
+    private static PDRectangle GetSignatureRectangle(PDVisibleSignDesigner properties)
+    {
+        float y = properties.IsUseUserSpaceCoordinates()
+            ? properties.GetyAxis()
+            : properties.GetTemplateHeight() - properties.GetyAxis() - properties.GetHeight();
+        return new PDRectangle(properties.GetxAxis(), y, properties.GetWidth(), properties.GetHeight());
     }
 
     public void CreateAffineTransform(AffineTransform affineTransform)
@@ -392,11 +413,7 @@ public class PDVisibleSigBuilder : PDFTemplateBuilder
         PDSignatureField signatureField = new(acroForm);
         signatureField.SetPartialName(properties.GetSignatureFieldName());
 
-        PDRectangle rectangle = new(
-            properties.GetxAxis(),
-            properties.GetTemplateHeight() - properties.GetyAxis() - properties.GetHeight(),
-            properties.GetWidth(),
-            properties.GetHeight());
+        PDRectangle rectangle = GetSignatureRectangle(properties);
 
         PDAnnotationWidget widget = signatureField.GetWidgets().First();
         widget.SetRectangle(rectangle);

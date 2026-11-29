@@ -26,6 +26,7 @@ public class Issue902Type4RollTest
         AssertStack("0 1 2 3 4 5 3 -4 roll", 0, 1, 2, 4, 5, 3);
         AssertStack("0 1 2 3 4 5 3 6 roll", 0, 1, 2, 3, 4, 5);
         AssertStack("0 1 1 37 roll", 0, 1);
+        AssertStack("1 0 1 roll", 1);
     }
 
     [Fact]
@@ -58,7 +59,6 @@ public class Issue902Type4RollTest
     {
         Assert.Throws<ArgumentException>(() => Type4Tester.Create("1 2 -1 1 roll"));
         Assert.Throws<ArgumentOutOfRangeException>(() => Type4Tester.Create("1 2 3 1 roll"));
-        Assert.Throws<DivideByZeroException>(() => Type4Tester.Create("1 0 1 roll"));
 
         AssertStack("1 0 0 roll", 1);
         AssertStack("1 -1 0 roll", 1);

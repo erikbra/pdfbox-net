@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/ttf/TrueTypeFont.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -324,7 +324,10 @@ public class TrueTypeFont : FontBoxFont, IDisposable
         if (uni > -1)
         {
             CmapLookup? cmap = GetUnicodeCmapLookup(false);
-            return cmap?.GetGlyphId(uni) ?? 0;
+            if (cmap != null)
+            {
+                return cmap.GetGlyphId(uni);
+            }
         }
 
         if (name.Length > 1 && name[0] == 'g' && int.TryParse(name[1..], out int parsed))

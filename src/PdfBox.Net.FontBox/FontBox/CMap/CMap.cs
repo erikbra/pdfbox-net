@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/cmap/CMap.java
  * PDFBOX_SOURCE_COMMIT: 746cf4e103f4c5ef3897edd3715088ca43beee42
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -341,7 +341,7 @@ public class CMap
         foreach ((int key, string value) in cmap._charToUnicodeOneByte)
         {
             _charToUnicodeOneByte[key] = value;
-            _unicodeToByteCodes[value] = [(byte)(key % 0xFF)];
+            _unicodeToByteCodes[value] = [(byte)(key & 0xFF)];
         }
 
         foreach ((int key, string value) in cmap._charToUnicodeTwoBytes)

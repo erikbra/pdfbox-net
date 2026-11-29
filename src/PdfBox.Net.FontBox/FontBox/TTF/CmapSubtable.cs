@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/ttf/CmapSubtable.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -38,6 +38,7 @@ public class CmapSubtable : CmapLookup
 {
     private static ILogger<CmapSubtable> LOG => PdfBoxLogging.CreateLogger<CmapSubtable>();
 
+    private const long MaxUcs4Value = 0x0010FFFF;
     private const long LeadOffset = 0xD800L - (0x10000 >> 10);
     private const long SurrogateOffset = 0x10000L - (0xD800 << 10) - 0xDC00;
 
@@ -134,6 +135,7 @@ public class CmapSubtable : CmapLookup
             return;
         }
 
+        long lastEndCode = -1;
         for (long i = 0; i < nbGroups; ++i)
         {
             long firstCode = data.ReadUnsignedInt();
@@ -144,6 +146,13 @@ public class CmapSubtable : CmapLookup
                 throw new IOException("Range invalid");
             }
 
+            if (endCode <= lastEndCode)
+            {
+                LOG.LogWarning("Format 8 cmap unsorted mapping group was skipped");
+                continue;
+            }
+
+            lastEndCode = endCode;
             for (long j = firstCode; j <= endCode; ++j)
             {
                 if (j > int.MaxValue || (int)j / 8 >= is32.Length)
@@ -170,7 +179,7 @@ public class CmapSubtable : CmapLookup
                 }
 
                 long glyphIndex = startGlyph + (j - firstCode);
-                if (glyphIndex > numGlyphs || glyphIndex > int.MaxValue)
+                if (glyphIndex >= numGlyphs)
                 {
                     throw new IOException("CMap contains an invalid glyph index");
                 }
@@ -190,7 +199,7 @@ public class CmapSubtable : CmapLookup
             throw new IOException("Invalid number of Characters");
         }
 
-        if (startCode < 0 || startCode > 0x0010FFFF || (startCode + numChars) > 0x0010FFFF ||
+        if (startCode < 0 || startCode > MaxUcs4Value || (startCode + numChars) > MaxUcs4Value ||
             ((startCode + numChars) >= 0x0000D800 && (startCode + numChars) <= 0x0000DFFF))
         {
             throw new IOException($"Invalid character codes, startCode: 0x{startCode:X}, numChars: {numChars}");
@@ -201,6 +210,11 @@ public class CmapSubtable : CmapLookup
     {
         int maxGlyphId = 0;
         long nbGroups = data.ReadUnsignedInt();
+        if (nbGroups > MaxUcs4Value)
+        {
+            throw new IOException("Format 12 cmap is invalid");
+        }
+
         _glyphIdToCharacterCode = NewGlyphIdToCharacterCode(numGlyphs);
         _characterCodeToGlyphId = new Dictionary<int, int>(numGlyphs);
         if (numGlyphs == 0)
@@ -209,23 +223,31 @@ public class CmapSubtable : CmapLookup
             return;
         }
 
+        long lastEndCode = -1;
         for (long i = 0; i < nbGroups; ++i)
         {
             long firstCode = data.ReadUnsignedInt();
             long endCode = data.ReadUnsignedInt();
             long startGlyph = data.ReadUnsignedInt();
 
-            if (firstCode < 0 || firstCode > 0x0010FFFF || (firstCode >= 0x0000D800 && firstCode <= 0x0000DFFF))
+            if (firstCode < 0 || firstCode > MaxUcs4Value || (firstCode >= 0x0000D800 && firstCode <= 0x0000DFFF))
             {
                 throw new IOException($"Invalid character code 0x{firstCode:X}");
             }
 
-            if ((endCode > 0 && endCode < firstCode) || endCode > 0x0010FFFF ||
+            if ((endCode > 0 && endCode < firstCode) || endCode > MaxUcs4Value ||
                 (endCode >= 0x0000D800 && endCode <= 0x0000DFFF))
             {
                 throw new IOException($"Invalid character code 0x{endCode:X}");
             }
 
+            if (endCode <= lastEndCode)
+            {
+                LOG.LogWarning("Format 12 cmap unsorted mapping group was skipped");
+                continue;
+            }
+
+            lastEndCode = endCode;
             for (long j = 0; j <= endCode - firstCode; ++j)
             {
                 long glyphIndex = startGlyph + j;
@@ -235,7 +257,7 @@ public class CmapSubtable : CmapLookup
                     break;
                 }
 
-                if (firstCode + j > 0x10FFFF)
+                if (firstCode + j > MaxUcs4Value)
                 {
                     LOG.LogWarning("Format 12 cmap contains character beyond UCS-4");
                 }
@@ -251,6 +273,11 @@ public class CmapSubtable : CmapLookup
     internal void ProcessSubtype13(TTFDataStream data, int numGlyphs)
     {
         long nbGroups = data.ReadUnsignedInt();
+        if (nbGroups > MaxUcs4Value)
+        {
+            throw new IOException("Format 13 cmap is invalid");
+        }
+
         _glyphIdToCharacterCode = NewGlyphIdToCharacterCode(numGlyphs);
         _characterCodeToGlyphId = new Dictionary<int, int>(numGlyphs);
         if (numGlyphs == 0)
@@ -259,29 +286,37 @@ public class CmapSubtable : CmapLookup
             return;
         }
 
+        long lastEndCode = -1;
         for (long i = 0; i < nbGroups; ++i)
         {
             long firstCode = data.ReadUnsignedInt();
             long endCode = data.ReadUnsignedInt();
             long glyphId = data.ReadUnsignedInt();
 
-            if (glyphId > numGlyphs)
+            if (glyphId >= numGlyphs)
             {
                 LOG.LogWarning("Format 13 cmap contains an invalid glyph index");
                 break;
             }
 
-            if (firstCode < 0 || firstCode > 0x0010FFFF || (firstCode >= 0x0000D800 && firstCode <= 0x0000DFFF))
+            if (firstCode < 0 || firstCode > MaxUcs4Value || (firstCode >= 0x0000D800 && firstCode <= 0x0000DFFF))
             {
                 throw new IOException($"Invalid character code 0x{firstCode:X}");
             }
 
-            if ((endCode > 0 && endCode < firstCode) || endCode > 0x0010FFFF ||
+            if ((endCode > 0 && endCode < firstCode) || endCode > MaxUcs4Value ||
                 (endCode >= 0x0000D800 && endCode <= 0x0000DFFF))
             {
                 throw new IOException($"Invalid character code 0x{endCode:X}");
             }
 
+            if (endCode <= lastEndCode)
+            {
+                LOG.LogWarning("Format 13 cmap unsorted mapping group was skipped");
+                continue;
+            }
+
+            lastEndCode = endCode;
             for (long j = 0; j <= endCode - firstCode; ++j)
             {
                 if (firstCode + j > int.MaxValue)
@@ -289,7 +324,7 @@ public class CmapSubtable : CmapLookup
                     throw new IOException("Character Code greater than Integer.MAX_VALUE");
                 }
 
-                if (firstCode + j > 0x10FFFF)
+                if (firstCode + j > MaxUcs4Value)
                 {
                     LOG.LogWarning("Format 13 cmap contains character beyond UCS-4");
                 }

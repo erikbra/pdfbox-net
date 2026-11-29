@@ -39,6 +39,19 @@ public class CMapTestCMap
     /// Check whether the mapping is working correctly.
     /// </summary>
     [Fact]
+    public void InheritedSingleByteMappingPreservesMaximumByte()
+    {
+        FontBoxCMap parent = new();
+        parent.AddCharMapping([0xFF], "ÿ");
+        FontBoxCMap child = new();
+
+        child.UseCmap(parent);
+
+        Assert.Equal("ÿ", child.ToUnicode([0xFF]));
+        Assert.Equal(new byte[] { 0xFF }, child.GetCodesFromUnicode("ÿ"));
+    }
+
+    [Fact]
     public void TestLookup()
     {
         byte[] bs = [200];

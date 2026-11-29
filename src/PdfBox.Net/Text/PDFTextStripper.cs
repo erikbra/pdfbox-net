@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/text/PDFTextStripper.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 5b8f299279455a437488cf47ea67139a85a3b75f
+ * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
  */
 
 /*
@@ -87,6 +87,8 @@ public partial class PDFTextStripper : LegacyPDFStreamEngine
     private readonly Stack<PDMarkedContent> _currentMarkedContents = new();
     private bool _firstActualTextPosition;
     private string? _actualText;
+    // Only the end of the marked content that set ActualText resets it.
+    private PDMarkedContent? _actualTextMarkedContent;
     protected List<List<TextPosition>> charactersByArticle = new();
     private readonly Dictionary<string, SortedDictionary<float, SortedSet<float>>> _characterListMapping = new();
     protected PDDocument? document;
@@ -149,10 +151,16 @@ public partial class PDFTextStripper : LegacyPDFStreamEngine
         charactersByArticle.Clear();
         _characterListMapping.Clear();
         _beadRectangles = null;
+        ResetMarkedContent();
+        _inParagraph = false;
+    }
+
+    private void ResetMarkedContent()
+    {
         _currentMarkedContents.Clear();
         _firstActualTextPosition = false;
         _actualText = null;
-        _inParagraph = false;
+        _actualTextMarkedContent = null;
     }
 
     public void WriteText(PDDocument doc, TextWriter outputStream)
@@ -221,6 +229,8 @@ public partial class PDFTextStripper : LegacyPDFStreamEngine
         }
 
         _characterListMapping.Clear();
+        // Marked content cannot span pages. Drop anything left unclosed on a previous page.
+        ResetMarkedContent();
         base.ProcessPage(page);
         WritePage();
         EndPage(page);
@@ -230,6 +240,8 @@ public partial class PDFTextStripper : LegacyPDFStreamEngine
     private void FillBeadRectangles(PDPage page)
     {
         _beadRectangles = new List<PDRectangle?>();
+        PDRectangle cropBox = page.GetCropBox();
+        int rotation = page.GetRotation();
         foreach (PDThreadBead bead in page.GetThreadBeads())
         {
             PDRectangle? rect = bead?.GetRectangle();
@@ -239,22 +251,33 @@ public partial class PDFTextStripper : LegacyPDFStreamEngine
                 continue;
             }
 
-            PDRectangle mediaBox = page.GetMediaBox();
-            float upperRightY = mediaBox.GetUpperRightY() - rect.GetLowerLeftY();
-            float lowerLeftY = mediaBox.GetUpperRightY() - rect.GetUpperRightY();
-            rect.SetLowerLeftY(lowerLeftY);
-            rect.SetUpperRightY(upperRightY);
-            PDRectangle cropBox = page.GetCropBox();
-            if (cropBox.GetLowerLeftX().CompareTo(0f) != 0 || cropBox.GetLowerLeftY().CompareTo(0f) != 0)
-            {
-                rect.SetLowerLeftX(rect.GetLowerLeftX() - cropBox.GetLowerLeftX());
-                rect.SetLowerLeftY(rect.GetLowerLeftY() - cropBox.GetLowerLeftY());
-                rect.SetUpperRightX(rect.GetUpperRightX() - cropBox.GetLowerLeftX());
-                rect.SetUpperRightY(rect.GetUpperRightY() - cropBox.GetLowerLeftY());
-            }
-
+            // Bead rectangles are in PDF coordinates. Glyphs use crop-box-relative, rotated
+            // coordinates with Y increasing downwards, so transform both corners.
+            (float x1, float y1) = ToGlyphCoordinates(rect.GetLowerLeftX(), rect.GetLowerLeftY(), cropBox, rotation);
+            (float x2, float y2) = ToGlyphCoordinates(rect.GetUpperRightX(), rect.GetUpperRightY(), cropBox, rotation);
+            rect.SetLowerLeftX(Math.Min(x1, x2));
+            rect.SetLowerLeftY(Math.Min(y1, y2));
+            rect.SetUpperRightX(Math.Max(x1, x2));
+            rect.SetUpperRightY(Math.Max(y1, y2));
             _beadRectangles.Add(rect);
         }
+    }
+
+    /// <summary>
+    /// Transforms a PDF point into the coordinates of <see cref="TextPosition.GetX"/> and
+    /// <see cref="TextPosition.GetY"/>.
+    /// </summary>
+    private static (float X, float Y) ToGlyphCoordinates(float x, float y, PDRectangle cropBox, int rotation)
+    {
+        float cropX = x - cropBox.GetLowerLeftX();
+        float cropY = y - cropBox.GetLowerLeftY();
+        return rotation switch
+        {
+            90 => (cropY, cropX),
+            180 => (cropBox.GetWidth() - cropX, cropY),
+            270 => (cropBox.GetHeight() - cropY, cropBox.GetWidth() - cropX),
+            _ => (cropX, cropBox.GetHeight() - cropY)
+        };
     }
 
     protected virtual void StartArticle()
@@ -502,18 +525,22 @@ public partial class PDFTextStripper : LegacyPDFStreamEngine
         base.BeginMarkedContentSequence(tag, properties);
         PDMarkedContent markedContent = PDMarkedContent.Create(tag, properties);
         _currentMarkedContents.Push(markedContent);
-        _actualText = markedContent.GetActualText();
-        if (_actualText is not null)
+        // The outermost /ActualText replaces all nested content.
+        if (_actualText is null && markedContent.GetActualText() is string actualText)
         {
+            _actualText = actualText.Replace("\u00ad", "");
+            _actualTextMarkedContent = markedContent;
             _firstActualTextPosition = true;
         }
     }
 
     public override void EndMarkedContentSequence()
     {
-        if (_currentMarkedContents.TryPop(out PDMarkedContent? markedContent) && markedContent.GetActualText() is not null)
+        if (_currentMarkedContents.TryPop(out PDMarkedContent? markedContent) &&
+            ReferenceEquals(markedContent, _actualTextMarkedContent))
         {
             _actualText = null;
+            _actualTextMarkedContent = null;
         }
         base.EndMarkedContentSequence();
     }
@@ -1211,7 +1238,10 @@ public partial class PDFTextStripper : LegacyPDFStreamEngine
 
     private WordWithTextPositions CreateWord(string word, List<TextPosition> wordPositions)
     {
-        return new WordWithTextPositions(wordPositions[0].IsFromActualText() ? word : NormalizeWord(word), wordPositions);
+        // A word separator can start a line, e.g. when a new article continues on the same line.
+        return new WordWithTextPositions(
+            wordPositions.Count > 0 && wordPositions[0].IsFromActualText() ? word : NormalizeWord(word),
+            wordPositions);
     }
 
     private string NormalizeWord(string word)
@@ -1342,8 +1372,9 @@ public partial class PDFTextStripper : LegacyPDFStreamEngine
                 continue;
             }
 
-            clusters.Add(value.Substring(i, 1));
-            i++;
+            // Keep supplementary Unicode characters together when reversing clusters.
+            i += char.IsSurrogatePair(value, i) ? 2 : 1;
+            clusters.Add(value[start..i]);
         }
 
         clusters.Reverse();

@@ -77,6 +77,44 @@ public class FilterTest
     }
 
     [Fact]
+    public void ASCIIHexIgnoresAllPdfWhitespaceBetweenDigits()
+    {
+        byte[] encoded = [(byte)'4', 0, 9, 10, 12, 13, 32, (byte)'1', (byte)'>'];
+
+        byte[] decoded = Decode(new ASCIIHexFilter(), encoded, new COSDictionary());
+
+        Assert.Equal(new byte[] { 0x41 }, decoded);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ASCII85SkipsPdfWhitespaceAndReadsTheFinalTuple(bool includeEndMarker)
+    {
+        byte[] source = "abcde"u8.ToArray();
+        byte[] encoded = Encode(new ASCII85Filter(), source);
+        using MemoryStream spaced = new();
+        foreach (byte digit in encoded.TakeWhile(digit => digit != '~'))
+        {
+            spaced.Write(new byte[] { 0, 9, 10, 12, 13, 32 });
+            spaced.WriteByte(digit);
+        }
+
+        if (includeEndMarker)
+        {
+            spaced.Write("~>"u8);
+        }
+
+        spaced.Position = 0;
+        using ASCII85InputStream input = new(spaced);
+        using MemoryStream output = new();
+        input.CopyTo(output);
+
+        Assert.Equal(source, output.ToArray());
+        Assert.Equal(-1, input.ReadByte());
+    }
+
+    [Fact]
     public void ASCII85RoundTrip()
     {
         ASCII85Filter filter = new();
