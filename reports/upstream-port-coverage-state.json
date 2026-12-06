@@ -7,18 +7,19 @@
   "excluded_upstream_module_counts": {
     "pdfbox-layout-fop": 4
   },
-  "upstream_head_commit": "d1c3d968ec5cf1e49ee3442b73054d13b2cb5363",
+  "upstream_head_commit": "ae22ade4412b4b5e884f0e91c868820e0ce89167",
   "tracked_parity_baseline_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
-  "last_scan_utc": "2026-12-05T16:02:34.425Z",
-  "upstream_java_files_total": 1092,
+  "last_scan_utc": "2026-12-06T16:04:44.923Z",
+  "upstream_java_files_total": 1093,
   "mapped_java_files_total": 1091,
-  "missing_java_files_total": 1,
+  "missing_java_files_total": 2,
   "mapped_java_files_provenance_total": 1090,
   "mapped_java_files_traceability_total": 892,
   "canonical_mapping_method": "mapped = provenance(PDFBOX_SOURCE_PATH) UNION traceability(source_path)",
-  "missing_source_paths_sha256": "c308da161ef73f5abd59450c23c41b59611e6766c012c12ee04e15354ddecedc",
+  "missing_source_paths_sha256": "44f52cb47da52d8101e7917032923a8cf5bcf8d8c5bb0c3e8b591fe23583ad5b",
   "missing_source_paths_sample": [
-    "pdfbox/src/main/java/org/apache/pdfbox/text/OverlappingTextFilter.java"
+    "pdfbox/src/main/java/org/apache/pdfbox/text/OverlappingTextFilter.java",
+    "tools/src/main/java/org/apache/pdfbox/tools/OutputEncryption.java"
   ],
   "missing_source_paths_sample_truncated": false,
   "target_100_percent_parity": {
