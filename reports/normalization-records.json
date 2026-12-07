@@ -5856,7 +5856,7 @@
     "change_categories": [],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Keeps the outermost ActualText, clears marked content at page boundaries, checks empty word positions, transforms bead corners relative to crop and rotation, and preserves surrogate pairs in RTL text."
+    "note": "Keeps the outermost ActualText, clears marked content at page boundaries, checks empty word positions, transforms bead corners relative to crop and rotation, and preserves surrogate pairs in RTL text. PDFBOX-6353. Uses the shared overlap filter and retains the document/page resets and the ActualText bypass."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/text/PDFTextStripperByArea.java",
@@ -8020,9 +8020,9 @@
       "Java syntax/API to C# equivalents",
       "Existing adapted document/stream integration"
     ],
-    "semantic_risk": "low",
+    "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Captures page/form/transparency/annotation/Type3 container keys and restores/reset them as upstream specifies. Adds actual nested form traversal and upstream depth limit, supported by narrow base-engine child-stream hooks and rendering dispatch integration. Annotation/Type3 automatic entry-point traversal remains a pre-existing limitation; their hooks are exercised directly."
+    "note": "Captures page/form/transparency/annotation/Type3 container keys and restores/reset them as upstream specifies. Adds actual nested form traversal and upstream depth limit, supported by narrow base-engine child-stream hooks and rendering dispatch integration. Annotation/Type3 automatic entry-point traversal remains a pre-existing limitation; their hooks are exercised directly. PDFBOX-6353. Uses the shared overlap filter and resets page-local coordinates and unclosed marked content between pages. Existing container tracking and form traversal are preserved."
   },
   {
     "source_path": "pdfbox/src/test/java/org/apache/pdfbox/filter/PredictorTest.java",
@@ -8187,5 +8187,28 @@
     "semantic_risk": "low",
     "compiles_after_change": true,
     "note": "Ports corrected affine-transform initialization documentation."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/text/OverlappingTextFilter.java",
+    "target_path": "src/PdfBox.Net/Text/OverlappingTextFilter.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java ordered map and set range queries to C# sorted set views"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Groups accepted positions by Unicode and indexes both axes. The .NET range views implement the Java half-open bounds. Positions without a usable coordinate or tolerance are kept."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/text/PDFMarkedContentExtractorTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/PDFMarkedContentExtractorTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "JUnit tests to xUnit",
+      "Existing .NET marked-content writer API"
+    ],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Converts both upstream page-scope regressions and checks enabled and disabled same-page suppression."
   }
 ]

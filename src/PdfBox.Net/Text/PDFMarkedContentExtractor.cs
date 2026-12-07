@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/text/PDFMarkedContentExtractor.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5b8f299279455a437488cf47ea67139a85a3b75f
+ * PORT_LAST_SYNC_COMMIT: dc5fbb31a9c3aeba8260a2ae1719ddb547e910e7
  */
 
 /*
@@ -46,7 +46,7 @@ public class PDFMarkedContentExtractor : LegacyPDFStreamEngine
     private int _formLevel;
     private readonly List<PDMarkedContent> _markedContents = new();
     private readonly Stack<PDMarkedContent> _currentMarkedContents = new();
-    private readonly Dictionary<string, List<TextPosition>> _characterListMapping = new();
+    private readonly OverlappingTextFilter _overlappingTextFilter = new();
 
     public PDFMarkedContentExtractor()
         : this(null)
@@ -71,11 +71,6 @@ public class PDFMarkedContentExtractor : LegacyPDFStreamEngine
     public void SetSuppressDuplicateOverlappingText(bool suppressDuplicateOverlappingText)
     {
         _suppressDuplicateOverlappingText = suppressDuplicateOverlappingText;
-    }
-
-    private bool Within(float first, float second, float variance)
-    {
-        return second > first - variance && second < first + variance;
     }
 
     public override void BeginMarkedContentSequence(COSName tag, COSDictionary? properties)
@@ -135,37 +130,7 @@ public class PDFMarkedContentExtractor : LegacyPDFStreamEngine
 
     protected override void ProcessTextPosition(TextPosition text)
     {
-        bool showCharacter = true;
-        if (_suppressDuplicateOverlappingText)
-        {
-            showCharacter = false;
-            string textCharacter = text.GetUnicode();
-            float textX = text.GetX();
-            float textY = text.GetY();
-            if (!_characterListMapping.TryGetValue(textCharacter, out List<TextPosition>? sameTextCharacters))
-            {
-                sameTextCharacters = new List<TextPosition>();
-                _characterListMapping[textCharacter] = sameTextCharacters;
-            }
-
-            bool suppressCharacter = false;
-            float tolerance = textCharacter.Length == 0 ? 0f : (text.GetWidth() / textCharacter.Length) / 3.0f;
-            foreach (TextPosition sameTextCharacter in sameTextCharacters)
-            {
-                if (Within(sameTextCharacter.GetX(), textX, tolerance) && Within(sameTextCharacter.GetY(), textY, tolerance))
-                {
-                    suppressCharacter = true;
-                    break;
-                }
-            }
-
-            if (!suppressCharacter)
-            {
-                sameTextCharacters.Add(text);
-                showCharacter = true;
-            }
-        }
-
+        bool showCharacter = !_suppressDuplicateOverlappingText || _overlappingTextFilter.Accept(text);
         if (showCharacter && _currentMarkedContents.TryPeek(out PDMarkedContent? currentMarkedContent))
         {
             currentMarkedContent.AddText(text);
@@ -208,6 +173,9 @@ public class PDFMarkedContentExtractor : LegacyPDFStreamEngine
     public override void ProcessPage(PDPage page)
     {
         _currentStructParent = page.GetStructParents();
+        // Positions are page coordinates, and marked content cannot span pages.
+        _overlappingTextFilter.Clear();
+        _currentMarkedContents.Clear();
         base.ProcessPage(page);
     }
 

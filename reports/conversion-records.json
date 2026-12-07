@@ -7786,9 +7786,9 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/text/PDFTextStripper.java",
     "target_path": "src/PdfBox.Net/Text/PDFTextStripper.cs",
     "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
-    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+    "sync_commit": "dc5fbb31a9c3aeba8260a2ae1719ddb547e910e7",
     "port_mode": "mechanical",
-    "conversion_notes": "Keeps the outermost ActualText, clears marked content at page boundaries, checks empty word positions, transforms bead corners relative to crop and rotation, and preserves surrogate pairs in RTL text."
+    "conversion_notes": "Keeps the outermost ActualText, clears marked content at page boundaries, checks empty word positions, transforms bead corners relative to crop and rotation, and preserves surrogate pairs in RTL text. PDFBOX-6353. Uses the shared overlap filter and retains the document/page resets and the ActualText bypass."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/text/PDFTextStripperByArea.java",
@@ -9105,10 +9105,10 @@
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/text/PDFMarkedContentExtractor.java",
     "target_path": "src/PdfBox.Net/Text/PDFMarkedContentExtractor.cs",
-    "source_commit": "5b8f299279455a437488cf47ea67139a85a3b75f",
+    "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
     "port_mode": "adapted",
-    "sync_commit": "5b8f299279455a437488cf47ea67139a85a3b75f",
-    "conversion_notes": "Captures page/form/transparency/annotation/Type3 container keys and restores/reset them as upstream specifies. Adds actual nested form traversal and upstream depth limit, supported by narrow base-engine child-stream hooks and rendering dispatch integration. Annotation/Type3 automatic entry-point traversal remains a pre-existing limitation; their hooks are exercised directly."
+    "sync_commit": "dc5fbb31a9c3aeba8260a2ae1719ddb547e910e7",
+    "conversion_notes": "Captures page/form/transparency/annotation/Type3 container keys and restores/reset them as upstream specifies. Adds actual nested form traversal and upstream depth limit, supported by narrow base-engine child-stream hooks and rendering dispatch integration. Annotation/Type3 automatic entry-point traversal remains a pre-existing limitation; their hooks are exercised directly. PDFBOX-6353. Uses the shared overlap filter and resets page-local coordinates and unclosed marked content between pages. Existing container tracking and form traversal are preserved."
   },
   {
     "source_path": "pdfbox/src/test/java/org/apache/pdfbox/filter/PredictorTest.java",
@@ -9349,5 +9349,29 @@
     "port_mode": "adapted",
     "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
     "conversion_notes": "Native tests verify nested ActualText, supplementary RTL text, and bead grouping with offset crop boxes at all standard rotations."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/text/OverlappingTextFilter.java",
+    "target_path": "src/PdfBox.Net/Text/OverlappingTextFilter.cs",
+    "source_commit": "a691def8b22896e8f1da490dc7ea4ab57b3459a4",
+    "sync_commit": "a691def8b22896e8f1da490dc7ea4ab57b3459a4",
+    "port_mode": "adapted",
+    "conversion_notes": "Groups accepted positions by Unicode and indexes both axes. The .NET range views implement the Java half-open bounds. Positions without a usable coordinate or tolerance are kept."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/text/PDFMarkedContentExtractorTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/PDFMarkedContentExtractorTest.cs",
+    "source_commit": "a691def8b22896e8f1da490dc7ea4ab57b3459a4",
+    "sync_commit": "a691def8b22896e8f1da490dc7ea4ab57b3459a4",
+    "port_mode": "adapted",
+    "conversion_notes": "Converts both upstream page-scope regressions and checks enabled and disabled same-page suppression."
+  },
+  {
+    "source_path": null,
+    "target_path": "tests/PdfBox.Net.Tests/OverlappingTextFilterTest.cs",
+    "source_commit": "a691def8b22896e8f1da490dc7ea4ab57b3459a4",
+    "port_mode": "native-test",
+    "sync_commit": "a691def8b22896e8f1da490dc7ea4ab57b3459a4",
+    "conversion_notes": "Native coverage for the C# range-view adaptation and degenerate text widths. No standalone Java test class exists."
   }
 ]

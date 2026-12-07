@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/text/PDFTextStripper.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
+ * PORT_LAST_SYNC_COMMIT: dc5fbb31a9c3aeba8260a2ae1719ddb547e910e7
  */
 
 /*
@@ -90,7 +90,7 @@ public partial class PDFTextStripper : LegacyPDFStreamEngine
     // Only the end of the marked content that set ActualText resets it.
     private PDMarkedContent? _actualTextMarkedContent;
     protected List<List<TextPosition>> charactersByArticle = new();
-    private readonly Dictionary<string, SortedDictionary<float, SortedSet<float>>> _characterListMapping = new();
+    private readonly OverlappingTextFilter _overlappingTextFilter = new();
     protected PDDocument? document;
     protected TextWriter output = TextWriter.Null;
     private bool _inParagraph;
@@ -149,7 +149,7 @@ public partial class PDFTextStripper : LegacyPDFStreamEngine
         _currentPageNo = 1;
         document = null;
         charactersByArticle.Clear();
-        _characterListMapping.Clear();
+        _overlappingTextFilter.Clear();
         _beadRectangles = null;
         ResetMarkedContent();
         _inParagraph = false;
@@ -228,7 +228,7 @@ public partial class PDFTextStripper : LegacyPDFStreamEngine
             article.Clear();
         }
 
-        _characterListMapping.Clear();
+        _overlappingTextFilter.Clear();
         // Marked content cannot span pages. Drop anything left unclosed on a previous page.
         ResetMarkedContent();
         base.ProcessPage(page);
@@ -561,48 +561,8 @@ public partial class PDFTextStripper : LegacyPDFStreamEngine
             }
         }
 
-        bool showCharacter = true;
-        if (_suppressDuplicateOverlappingText && _actualText == null)
-        {
-            showCharacter = false;
-            string textCharacter = text.GetUnicode();
-            float textX = text.GetX();
-            float textY = text.GetY();
-            if (!_characterListMapping.TryGetValue(textCharacter, out SortedDictionary<float, SortedSet<float>>? sameTextCharacters))
-            {
-                sameTextCharacters = new SortedDictionary<float, SortedSet<float>>();
-                _characterListMapping[textCharacter] = sameTextCharacters;
-            }
-
-            bool suppressCharacter = false;
-            float tolerance = textCharacter.Length == 0 ? 0f : text.GetWidth() / textCharacter.Length / 3.0f;
-            foreach ((float x, SortedSet<float> ys) in sameTextCharacters)
-            {
-                if (x < textX - tolerance || x > textX + tolerance)
-                {
-                    continue;
-                }
-
-                if (ys.Any(y => y >= textY - tolerance && y <= textY + tolerance))
-                {
-                    suppressCharacter = true;
-                    break;
-                }
-            }
-
-            if (!suppressCharacter)
-            {
-                if (!sameTextCharacters.TryGetValue(textX, out SortedSet<float>? ySet))
-                {
-                    ySet = new SortedSet<float>();
-                    sameTextCharacters[textX] = ySet;
-                }
-
-                ySet.Add(textY);
-                showCharacter = true;
-            }
-        }
-
+        bool showCharacter = !_suppressDuplicateOverlappingText || _actualText != null
+            || _overlappingTextFilter.Accept(text);
         if (!showCharacter)
         {
             return;
