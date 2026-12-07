@@ -40,14 +40,14 @@ jobs:
 
           checks = [
               {
-                  "label": "trunk",
+                  "upstream_branch": "trunk",
                   "port_branch": os.environ.get("GITHUB_REF_NAME", "main"),
                   "state_path": "reports/upstream-sync-state.json",
                   "state_ref": None,
                   "issue_title": "Upstream PDFBox has new commits to sync",
               },
               {
-                  "label": "3.0",
+                  "upstream_branch": "3.0",
                   "port_branch": "release/3.0",
                   "state_path": "reports/upstream-sync-state.json",
                   "state_ref": "release/3.0",
@@ -60,12 +60,6 @@ jobs:
               req = urllib.request.Request(url, data=data, headers=headers, method=method)
               with urllib.request.urlopen(req) as resp:
                   return json.load(resp)
-
-          def normalize_upstream_ref(upstream_branch):
-              for prefix in ("origin/", "refs/heads/"):
-                  if upstream_branch.startswith(prefix):
-                      return upstream_branch[len(prefix):]
-              return upstream_branch
 
           def load_state(check):
               state_ref = check["state_ref"]
@@ -94,14 +88,15 @@ jobs:
           for check in checks:
               state = load_state(check)
               upstream_repo = state["upstream_repository"]
-              upstream_ref = normalize_upstream_ref(state["upstream_branch"])
+              upstream_branch = check["upstream_branch"]
               tracked_commit = state["tracked_commit"]
 
-              upstream_url = f"https://api.github.com/repos/{upstream_repo}/commits/{upstream_ref}"
+              quoted_branch = urllib.parse.quote(upstream_branch, safe="")
+              upstream_url = f"https://api.github.com/repos/{upstream_repo}/commits/{quoted_branch}"
               upstream_commit = request_json(upstream_url)["sha"]
 
               if upstream_commit == tracked_commit:
-                  print(f"Tracked commit already matches upstream {check['label']}.")
+                  print(f"Tracked commit already matches upstream {upstream_branch}.")
                   continue
 
               drift_found = True
@@ -110,9 +105,9 @@ jobs:
               if check["state_ref"] is not None:
                   state_location = f"{state_location} on `{check['state_ref']}`"
               issue_body = (
-                  f"Upstream PDFBox `{check['label']}` has moved beyond our tracked commit.\n\n"
+                  f"Upstream PDFBox `{upstream_branch}` has moved beyond our tracked commit.\n\n"
                   f"- Port branch: `{check['port_branch']}`\n"
-                  f"- Upstream branch: `{upstream_ref}`\n"
+                  f"- Upstream branch: `{upstream_branch}`\n"
                   f"- Tracked commit: `{tracked_commit}`\n"
                   f"- Latest upstream commit: `{upstream_commit}`\n\n"
                   f"Compare: https://github.com/{upstream_repo}/compare/{tracked_commit}...{upstream_commit}\n\n"
@@ -137,7 +132,7 @@ jobs:
                           "labels": issue_labels,
                       },
                   )
-                  print(f"Created upstream-sync issue #{created['number']} for {check['label']}.")
+                  print(f"Created upstream-sync issue #{created['number']} for {upstream_branch}.")
               else:
                   update_url = f"https://api.github.com/repos/{owner}/{repo}/issues/{existing['number']}"
                   existing_labels = [label["name"] for label in existing.get("labels", [])]
@@ -149,7 +144,7 @@ jobs:
                           "labels": sorted(set(existing_labels + issue_labels)),
                       },
                   )
-                  print(f"Updated upstream-sync issue #{updated['number']} for {check['label']}.")
+                  print(f"Updated upstream-sync issue #{updated['number']} for {upstream_branch}.")
 
           if not drift_found:
               print("All tracked upstream commits are current.")
