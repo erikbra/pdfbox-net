@@ -1,9 +1,9 @@
 # PDFBox Upstream Java Gap Analysis (All Modules)
 
-Datetime (UTC): 2026-12-07T20:26:34.713Z
+Datetime (UTC): 2026-12-08T19:14:59.091Z
 Reference upstream Java repository: Apache PDFBox `trunk`
 Tracked parity baseline commit: `90275c4c8adc779dca4cde73c1fd50fbd288d48e`
-Latest upstream head scanned: `2e8474a0ef9e5c7ea3f641f52208e5d82af5ebec`
+Latest upstream head scanned: `78b2bdb164a11acfa821a7c3557867d0fb0344b3`
 
 ## Scope and method
 
@@ -24,18 +24,18 @@ Excluded upstream modules:
 | `examples` | 93 | 93 | 0 | 100.0% |
 | `fontbox` | 158 | 158 | 0 | 100.0% |
 | `io` | 18 | 18 | 0 | 100.0% |
-| `pdfbox` | 625 | 624 | 1 | 99.8% |
+| `pdfbox` | 625 | 625 | 0 | 100.0% |
 | `pdfbox-layout-awt` | 3 | 3 | 0 | 100.0% |
 | `tools` | 27 | 26 | 1 | 96.3% |
 | `xmpbox` | 74 | 74 | 0 | 100.0% |
-| **TOTAL** | **1093** | **1091** | **2** | **99.8%** |
+| **TOTAL** | **1093** | **1092** | **1** | **99.9%** |
 
-Library-core subset (`pdfbox` + `fontbox` + `xmpbox` + `io`) coverage: **874 / 875 = 99.9%**.
+Library-core subset (`pdfbox` + `fontbox` + `xmpbox` + `io`) coverage: **875 / 875 = 100.0%**.
 
 ## Traceability status for mapped upstream source rows
 
-Among **922** rows with scoped upstream `source_path`:
-- `in-sync`: **919**
+Among **923** rows with scoped upstream `source_path`:
+- `in-sync`: **920**
 - `partially-in-sync`: **0**
 - `partial`: **0**
 
@@ -51,14 +51,13 @@ The generated `reports/upstream-file-comparison.json` contains one row for each 
 
 | Gap category | Files |
 |---|---:|
-| `missing-port` | 2 |
+| `missing-port` | 1 |
 | `missing-provenance-marker` | 1 |
 | `missing-traceability-row` | 199 |
-| `none` | 891 |
+| `none` | 892 |
 
 | Gap category | Module | Files |
 |---|---|---:|
-| `missing-port` | `pdfbox` | 1 |
 | `missing-port` | `tools` | 1 |
 | `missing-provenance-marker` | `pdfbox` | 1 |
 | `missing-traceability-row` | `benchmark` | 3 |
