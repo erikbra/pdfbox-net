@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "generated_at_utc": "2026-08-14T20:18:21Z",
-  "upstream_root": "/private/tmp/apache-pdfbox-3.0-issue950-20260814",
-  "upstream_commit": "2902dd4e5fcca22bda75327a5570c0ea9936a904",
-  "pdfbox_net_commit": "cc8a7b55a174ba4aaf92722e446e5a116ef4334d",
+  "generated_at_utc": "2026-12-11T15:31:38Z",
+  "upstream_root": "/private/tmp/pdfbox-974-audit.2FcyHJ/apache",
+  "upstream_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+  "pdfbox_net_commit": "8b9ddc66df3212198c636a8da0dd024b9c90dcdc",
   "scope": {
     "modules": [
       "io",
@@ -16,27 +16,27 @@
     "matching": "case-normalized method matching, JavaBean accessor-to-property matching, arity drift tracked separately"
   },
   "totals": {
-    "java_types": 582,
-    "matched_types": 580,
-    "same_name_matched_types": 574,
-    "java_members": 6255,
-    "matched_members": 5344,
-    "arity_drift_members": 44,
-    "missing_members": 867,
-    "csharp_extra_members": 1700,
+    "java_types": 587,
+    "matched_types": 585,
+    "same_name_matched_types": 579,
+    "java_members": 6309,
+    "matched_members": 5425,
+    "arity_drift_members": 41,
+    "missing_members": 843,
+    "csharp_extra_members": 1718,
     "nonpublic_or_replacement_types": 2,
     "renamed_public_types": 6,
     "missing_types": 0
   },
   "by_module": {
     "fontbox": {
-      "java_types": 109,
-      "same_name_matched_types": 104,
-      "matched_types": 108,
-      "java_members": 976,
-      "matched_members": 945,
-      "arity_drift_members": 4,
-      "missing_members": 27,
+      "java_types": 113,
+      "same_name_matched_types": 108,
+      "matched_types": 112,
+      "java_members": 1008,
+      "matched_members": 983,
+      "arity_drift_members": 3,
+      "missing_members": 22,
       "csharp_extra_members": 366,
       "nonpublic_or_replacement_types": 1,
       "renamed_public_types": 4,
@@ -56,14 +56,14 @@
       "missing_types": 0
     },
     "pdfbox": {
-      "java_types": 393,
-      "same_name_matched_types": 392,
-      "matched_types": 392,
-      "java_members": 4203,
-      "matched_members": 3684,
-      "arity_drift_members": 36,
-      "missing_members": 483,
-      "csharp_extra_members": 1162,
+      "java_types": 394,
+      "same_name_matched_types": 393,
+      "matched_types": 393,
+      "java_members": 4225,
+      "matched_members": 3725,
+      "arity_drift_members": 34,
+      "missing_members": 466,
+      "csharp_extra_members": 1180,
       "nonpublic_or_replacement_types": 1,
       "renamed_public_types": 0,
       "missing_types": 0
@@ -73,9 +73,9 @@
       "same_name_matched_types": 63,
       "matched_types": 65,
       "java_members": 945,
-      "matched_members": 589,
+      "matched_members": 591,
       "arity_drift_members": 4,
-      "missing_members": 352,
+      "missing_members": 350,
       "csharp_extra_members": 135,
       "renamed_public_types": 2,
       "nonpublic_or_replacement_types": 0,
@@ -113,11 +113,11 @@
       "java_types": 14,
       "same_name_matched_types": 14,
       "matched_types": 14,
-      "java_members": 97,
-      "matched_members": 72,
-      "arity_drift_members": 4,
-      "missing_members": 21,
-      "csharp_extra_members": 79,
+      "java_members": 101,
+      "matched_members": 82,
+      "arity_drift_members": 3,
+      "missing_members": 16,
+      "csharp_extra_members": 80,
       "renamed_public_types": 0,
       "nonpublic_or_replacement_types": 0,
       "missing_types": 0
@@ -162,14 +162,14 @@
       "missing_types": 0
     },
     "fontbox:ttf": {
-      "java_types": 68,
-      "same_name_matched_types": 63,
-      "matched_types": 67,
-      "java_members": 608,
-      "matched_members": 603,
+      "java_types": 72,
+      "same_name_matched_types": 67,
+      "matched_types": 71,
+      "java_members": 636,
+      "matched_members": 631,
       "arity_drift_members": 0,
       "missing_members": 5,
-      "csharp_extra_members": 218,
+      "csharp_extra_members": 217,
       "nonpublic_or_replacement_types": 1,
       "renamed_public_types": 4,
       "missing_types": 0
@@ -243,8 +243,8 @@
       "java_types": 12,
       "same_name_matched_types": 12,
       "matched_types": 12,
-      "java_members": 248,
-      "matched_members": 248,
+      "java_members": 250,
+      "matched_members": 250,
       "arity_drift_members": 0,
       "missing_members": 0,
       "csharp_extra_members": 54,
@@ -286,7 +286,7 @@
       "matched_members": 56,
       "arity_drift_members": 9,
       "missing_members": 39,
-      "csharp_extra_members": 28,
+      "csharp_extra_members": 29,
       "renamed_public_types": 0,
       "nonpublic_or_replacement_types": 0,
       "missing_types": 0
@@ -295,24 +295,24 @@
       "java_types": 7,
       "same_name_matched_types": 7,
       "matched_types": 7,
-      "java_members": 94,
+      "java_members": 95,
       "matched_members": 58,
       "arity_drift_members": 4,
-      "missing_members": 32,
+      "missing_members": 33,
       "csharp_extra_members": 31,
       "renamed_public_types": 0,
       "nonpublic_or_replacement_types": 0,
       "missing_types": 0
     },
     "pdfbox:pdmodel": {
-      "java_types": 282,
-      "same_name_matched_types": 281,
-      "matched_types": 281,
-      "java_members": 3297,
-      "matched_members": 2878,
-      "arity_drift_members": 21,
-      "missing_members": 398,
-      "csharp_extra_members": 948,
+      "java_types": 283,
+      "same_name_matched_types": 282,
+      "matched_types": 282,
+      "java_members": 3309,
+      "matched_members": 2910,
+      "arity_drift_members": 19,
+      "missing_members": 380,
+      "csharp_extra_members": 965,
       "nonpublic_or_replacement_types": 1,
       "renamed_public_types": 0,
       "missing_types": 0
@@ -334,8 +334,8 @@
       "java_types": 4,
       "same_name_matched_types": 4,
       "matched_types": 4,
-      "java_members": 65,
-      "matched_members": 64,
+      "java_members": 67,
+      "matched_members": 66,
       "arity_drift_members": 0,
       "missing_members": 1,
       "csharp_extra_members": 11,
@@ -347,8 +347,8 @@
       "java_types": 4,
       "same_name_matched_types": 4,
       "matched_types": 4,
-      "java_members": 97,
-      "matched_members": 96,
+      "java_members": 102,
+      "matched_members": 101,
       "arity_drift_members": 0,
       "missing_members": 1,
       "csharp_extra_members": 24,
@@ -387,9 +387,9 @@
       "same_name_matched_types": 15,
       "matched_types": 15,
       "java_members": 602,
-      "matched_members": 265,
+      "matched_members": 267,
       "arity_drift_members": 3,
-      "missing_members": 334,
+      "missing_members": 332,
       "csharp_extra_members": 33,
       "renamed_public_types": 0,
       "nonpublic_or_replacement_types": 0,
@@ -3700,20 +3700,27 @@
       "java_type": "org.apache.fontbox.cff.Type1CharString",
       "java_type_name": "Type1CharString",
       "type_name_status": "same-name",
-      "status": "same-name-type/partial-member-match",
+      "status": "same-name-type/full-member-match",
       "java_member_count": 10,
-      "missing_member_count": 5,
-      "matched_member_count": 4,
-      "arity_drift_count": 1,
+      "missing_member_count": 0,
+      "matched_member_count": 10,
+      "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.FontBox.CFF.Type1CharString",
-      "csharp_member_count": 7,
-      "csharp_extra_member_count": 3,
+      "csharp_member_count": 14,
+      "csharp_extra_member_count": 4,
       "csharp_targets": [
         {
           "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java",
           "target_path": "src/PdfBox.Net.FontBox/FontBox/CFF/Type1CharString.cs",
           "namespace": "PdfBox.Net.FontBox.CFF",
           "name": "Type1CharString",
+          "kind": "class"
+        },
+        {
+          "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java",
+          "target_path": "src/PdfBox.Net.FontBox/FontBox/CFF/Type1CharString.cs",
+          "namespace": "PdfBox.Net.FontBox.CFF",
+          "name": "Type1Point",
           "kind": "class"
         }
       ],
@@ -3723,18 +3730,9 @@
           "java_name": "Type1CharString",
           "java_arity": 4,
           "java_visibility": "public",
-          "status": "arity-drift",
+          "status": "matched",
           "matched_via": "constructor",
-          "signature": "public Type1CharString(Type1CharStringReader font, String fontName, String glyphName, List<Object> sequence)",
-          "api_review": {
-            "key": "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|constructor|Type1CharString|4|arity-drift",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "Java Type1CharString diagnostic/constructor shape is adapted to the simplified .NET byte/GeneralPath model.",
-            "issue": 503,
-            "reviewed_at_utc": "2026-06-26T23:22:00Z",
-            "reviewed_by": "Codex"
-          }
+          "signature": "public Type1CharString(Type1CharStringReader font, String fontName, String glyphName, List<Object> sequence)"
         },
         {
           "java_kind": "constructor",
@@ -3759,18 +3757,9 @@
           "java_name": "getBounds",
           "java_arity": 0,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public Rectangle2D getBounds()",
-          "api_review": {
-            "key": "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|method|getBounds|0|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "Java AWT Rectangle2D bounds API is not exposed by the FontBox-only geometry layer; callers use rendered GeneralPath data.",
-            "issue": 503,
-            "reviewed_at_utc": "2026-06-26T23:22:00Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public Rectangle2D getBounds()"
         },
         {
           "java_kind": "method",
@@ -3795,72 +3784,36 @@
           "java_name": "addCommand",
           "java_arity": 2,
           "java_visibility": "protected",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "protected void addCommand(List<Number> numbers, CharStringCommand command)",
-          "api_review": {
-            "key": "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|method|addCommand|2|missing",
-            "state": "reviewed",
-            "disposition": "internal-by-design",
-            "note": "Java protected charstring interpreter hooks are internal to the .NET renderer implementation.",
-            "issue": 503,
-            "reviewed_at_utc": "2026-06-26T23:22:00Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "protected void addCommand(List<Number> numbers, CharStringCommand command)"
         },
         {
           "java_kind": "method",
           "java_name": "isSequenceEmpty",
           "java_arity": 0,
           "java_visibility": "protected",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "protected boolean isSequenceEmpty()",
-          "api_review": {
-            "key": "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|method|isSequenceEmpty|0|missing",
-            "state": "reviewed",
-            "disposition": "internal-by-design",
-            "note": "Java protected charstring interpreter hooks are internal to the .NET renderer implementation.",
-            "issue": 503,
-            "reviewed_at_utc": "2026-06-26T23:22:00Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "protected boolean isSequenceEmpty()"
         },
         {
           "java_kind": "method",
           "java_name": "getLastSequenceEntry",
           "java_arity": 0,
           "java_visibility": "protected",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "protected Object getLastSequenceEntry()",
-          "api_review": {
-            "key": "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|method|getLastSequenceEntry|0|missing",
-            "state": "reviewed",
-            "disposition": "internal-by-design",
-            "note": "Java protected charstring interpreter hooks are internal to the .NET renderer implementation.",
-            "issue": 503,
-            "reviewed_at_utc": "2026-06-26T23:22:00Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "protected Object getLastSequenceEntry()"
         },
         {
           "java_kind": "method",
           "java_name": "toString",
           "java_arity": 0,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public String toString()",
-          "api_review": {
-            "key": "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|method|toString|0|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "Java Type1CharString diagnostic/constructor shape is adapted to the simplified .NET byte/GeneralPath model.",
-            "issue": 503,
-            "reviewed_at_utc": "2026-06-26T23:22:00Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public String toString()"
         }
       ]
     },
@@ -3872,12 +3825,12 @@
       "java_type_name": "Type1CharStringParser",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 2,
+      "java_member_count": 4,
       "missing_member_count": 0,
-      "matched_member_count": 2,
+      "matched_member_count": 4,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.FontBox.CFF.Type1CharStringParser",
-      "csharp_member_count": 2,
+      "csharp_member_count": 4,
       "csharp_extra_member_count": 0,
       "csharp_targets": [
         {
@@ -3889,6 +3842,24 @@
         }
       ],
       "members": [
+        {
+          "java_kind": "field",
+          "java_name": "MAX_SUBR_NESTING",
+          "java_arity": 0,
+          "java_visibility": "protected",
+          "status": "matched",
+          "matched_via": "field",
+          "signature": "protected static final int MAX_SUBR_NESTING = 106"
+        },
+        {
+          "java_kind": "field",
+          "java_name": "MAX_SUBR_BYTES",
+          "java_arity": 0,
+          "java_visibility": "protected",
+          "status": "matched",
+          "matched_via": "field",
+          "signature": "protected static final long MAX_SUBR_BYTES = 1L << 20"
+        },
         {
           "java_kind": "constructor",
           "java_name": "Type1CharStringParser",
@@ -3971,12 +3942,12 @@
       "java_type_name": "Type2CharStringParser",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 3,
+      "java_member_count": 5,
       "missing_member_count": 0,
-      "matched_member_count": 3,
+      "matched_member_count": 5,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.FontBox.CFF.Type2CharStringParser",
-      "csharp_member_count": 4,
+      "csharp_member_count": 6,
       "csharp_extra_member_count": 1,
       "csharp_targets": [
         {
@@ -3995,6 +3966,24 @@
         }
       ],
       "members": [
+        {
+          "java_kind": "field",
+          "java_name": "MAX_SUBR_NESTING",
+          "java_arity": 0,
+          "java_visibility": "protected",
+          "status": "matched",
+          "matched_via": "field",
+          "signature": "protected static final int MAX_SUBR_NESTING = 50"
+        },
+        {
+          "java_kind": "field",
+          "java_name": "MAX_SUBR_BYTES",
+          "java_arity": 0,
+          "java_visibility": "protected",
+          "status": "matched",
+          "matched_via": "field",
+          "signature": "protected static final long MAX_SUBR_BYTES = 1L << 20"
+        },
         {
           "java_kind": "constructor",
           "java_name": "Type2CharStringParser",
@@ -4306,6 +4295,13 @@
           "target_path": "src/PdfBox.Net.FontBox/FontBox/CMap/CMapParser.cs",
           "namespace": "PdfBox.Net.FontBox.CMap",
           "name": "CMapParser",
+          "kind": "class"
+        },
+        {
+          "source_path": "fontbox/src/main/java/org/apache/fontbox/cmap/CMapParser.java",
+          "target_path": "src/PdfBox.Net.FontBox/FontBox/CMap/CMapParser.cs",
+          "namespace": "PdfBox.Net.FontBox.CMap",
+          "name": "MappingCounter",
           "kind": "class"
         },
         {
@@ -5108,6 +5104,105 @@
       ]
     },
     {
+      "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/ControlValueProgramTable.java",
+      "module": "fontbox",
+      "family": "ttf",
+      "java_type": "org.apache.fontbox.ttf.ControlValueProgramTable",
+      "java_type_name": "ControlValueProgramTable",
+      "type_name_status": "same-name",
+      "status": "same-name-type/full-member-match",
+      "java_member_count": 2,
+      "missing_member_count": 0,
+      "matched_member_count": 2,
+      "arity_drift_count": 0,
+      "csharp_type": "PdfBox.Net.FontBox.TTF.ControlValueProgramTable",
+      "csharp_member_count": 2,
+      "csharp_extra_member_count": 0,
+      "csharp_targets": [
+        {
+          "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/ControlValueProgramTable.java",
+          "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/ControlValueProgramTable.cs",
+          "namespace": "PdfBox.Net.FontBox.TTF",
+          "name": "ControlValueProgramTable",
+          "kind": "class"
+        }
+      ],
+      "members": [
+        {
+          "java_kind": "field",
+          "java_name": "TAG",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "field",
+          "signature": "public static final String TAG ="
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getProgram",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public byte[] getProgram()"
+        }
+      ]
+    },
+    {
+      "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/ControlValueTable.java",
+      "module": "fontbox",
+      "family": "ttf",
+      "java_type": "org.apache.fontbox.ttf.ControlValueTable",
+      "java_type_name": "ControlValueTable",
+      "type_name_status": "same-name",
+      "status": "same-name-type/full-member-match",
+      "java_member_count": 3,
+      "missing_member_count": 0,
+      "matched_member_count": 3,
+      "arity_drift_count": 0,
+      "csharp_type": "PdfBox.Net.FontBox.TTF.ControlValueTable",
+      "csharp_member_count": 3,
+      "csharp_extra_member_count": 0,
+      "csharp_targets": [
+        {
+          "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/ControlValueTable.java",
+          "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/ControlValueTable.cs",
+          "namespace": "PdfBox.Net.FontBox.TTF",
+          "name": "ControlValueTable",
+          "kind": "class"
+        }
+      ],
+      "members": [
+        {
+          "java_kind": "field",
+          "java_name": "TAG",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "field",
+          "signature": "public static final String TAG ="
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getValues",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int[] getValues()"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getValueCount",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int getValueCount()"
+        }
+      ]
+    },
+    {
       "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/DigitalSignatureTable.java",
       "module": "fontbox",
       "family": "ttf",
@@ -5140,6 +5235,168 @@
           "status": "matched",
           "matched_via": "field",
           "signature": "public static final String TAG ="
+        }
+      ]
+    },
+    {
+      "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/FontProgramTable.java",
+      "module": "fontbox",
+      "family": "ttf",
+      "java_type": "org.apache.fontbox.ttf.FontProgramTable",
+      "java_type_name": "FontProgramTable",
+      "type_name_status": "same-name",
+      "status": "same-name-type/full-member-match",
+      "java_member_count": 2,
+      "missing_member_count": 0,
+      "matched_member_count": 2,
+      "arity_drift_count": 0,
+      "csharp_type": "PdfBox.Net.FontBox.TTF.FontProgramTable",
+      "csharp_member_count": 2,
+      "csharp_extra_member_count": 0,
+      "csharp_targets": [
+        {
+          "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/FontProgramTable.java",
+          "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/FontProgramTable.cs",
+          "namespace": "PdfBox.Net.FontBox.TTF",
+          "name": "FontProgramTable",
+          "kind": "class"
+        }
+      ],
+      "members": [
+        {
+          "java_kind": "field",
+          "java_name": "TAG",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "field",
+          "signature": "public static final String TAG ="
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getProgram",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public byte[] getProgram()"
+        }
+      ]
+    },
+    {
+      "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/GaspTable.java",
+      "module": "fontbox",
+      "family": "ttf",
+      "java_type": "org.apache.fontbox.ttf.GaspTable",
+      "java_type_name": "GaspTable",
+      "type_name_status": "same-name",
+      "status": "same-name-type/full-member-match",
+      "java_member_count": 10,
+      "missing_member_count": 0,
+      "matched_member_count": 10,
+      "arity_drift_count": 0,
+      "csharp_type": "PdfBox.Net.FontBox.TTF.GaspTable",
+      "csharp_member_count": 10,
+      "csharp_extra_member_count": 0,
+      "csharp_targets": [
+        {
+          "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/GaspTable.java",
+          "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/GaspTable.cs",
+          "namespace": "PdfBox.Net.FontBox.TTF",
+          "name": "GaspTable",
+          "kind": "class"
+        }
+      ],
+      "members": [
+        {
+          "java_kind": "field",
+          "java_name": "TAG",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "field",
+          "signature": "public static final String TAG ="
+        },
+        {
+          "java_kind": "field",
+          "java_name": "GASP_GRIDFIT",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "field",
+          "signature": "public static final int GASP_GRIDFIT = 0x0001"
+        },
+        {
+          "java_kind": "field",
+          "java_name": "GASP_DOGRAY",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "field",
+          "signature": "public static final int GASP_DOGRAY = 0x0002"
+        },
+        {
+          "java_kind": "field",
+          "java_name": "GASP_SYMMETRIC_GRIDFIT",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "field",
+          "signature": "public static final int GASP_SYMMETRIC_GRIDFIT = 0x0004"
+        },
+        {
+          "java_kind": "field",
+          "java_name": "GASP_SYMMETRIC_SMOOTHING",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "field",
+          "signature": "public static final int GASP_SYMMETRIC_SMOOTHING = 0x0008"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getVersion",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int getVersion()"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getRangeMaxPPEM",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int[] getRangeMaxPPEM()"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getRangeFlags",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int[] getRangeFlags()"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getFlags",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int getFlags(int ppem)"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "isGridFit",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public boolean isGridFit(int ppem)"
         }
       ]
     },
@@ -5813,6 +6070,13 @@
           "namespace": "PdfBox.Net.FontBox.TTF",
           "name": "GlyphSubstitutionTable",
           "kind": "class"
+        },
+        {
+          "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/GlyphSubstitutionTable.java",
+          "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/GlyphSubstitutionTable.cs",
+          "namespace": "PdfBox.Net.FontBox.TTF",
+          "name": "EntryLimitException",
+          "kind": "class"
         }
       ],
       "members": [
@@ -5850,7 +6114,7 @@
           "java_visibility": "public",
           "status": "matched",
           "matched_via": "method",
-          "signature": "public GsubData getGsubData()"
+          "signature": "public synchronized GsubData getGsubData()"
         },
         {
           "java_kind": "method",
@@ -9269,12 +9533,12 @@
       "java_type_name": "TrueTypeFont",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 44,
+      "java_member_count": 49,
       "missing_member_count": 0,
-      "matched_member_count": 44,
+      "matched_member_count": 49,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.FontBox.TTF.TrueTypeFont",
-      "csharp_member_count": 51,
+      "csharp_member_count": 56,
       "csharp_extra_member_count": 7,
       "csharp_targets": [
         {
@@ -9504,6 +9768,42 @@
         },
         {
           "java_kind": "method",
+          "java_name": "getControlValues",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public ControlValueTable getControlValues() throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getFontProgram",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public FontProgramTable getFontProgram() throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getControlValueProgram",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public ControlValueProgramTable getControlValueProgram() throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getGasp",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public GaspTable getGasp() throws IOException"
+        },
+        {
+          "java_kind": "method",
           "java_name": "getOriginalData",
           "java_arity": 0,
           "java_visibility": "public",
@@ -9618,6 +9918,15 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public float getWidth(String name) throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getHintedPath",
+          "java_arity": 2,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public GeneralPath getHintedPath(int gid, int ppem)"
         },
         {
           "java_kind": "method",
@@ -10133,13 +10442,13 @@
       "java_type_name": "GlyphSubstitutionDataExtractor",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 2,
+      "java_member_count": 4,
       "missing_member_count": 0,
-      "matched_member_count": 2,
+      "matched_member_count": 4,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.FontBox.TTF.GSub.GlyphSubstitutionDataExtractor",
-      "csharp_member_count": 3,
-      "csharp_extra_member_count": 1,
+      "csharp_member_count": 4,
+      "csharp_extra_member_count": 0,
       "csharp_targets": [
         {
           "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/gsub/GlyphSubstitutionDataExtractor.java",
@@ -10152,11 +10461,36 @@
           "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/gsub/GlyphSubstitutionDataExtractor.java",
           "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/GSub/GlyphSubstitutionDataExtractor.cs",
           "namespace": "PdfBox.Net.FontBox.TTF.GSub",
+          "name": "EntryLimitException",
+          "kind": "class"
+        },
+        {
+          "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/gsub/GlyphSubstitutionDataExtractor.java",
+          "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/GSub/GlyphSubstitutionDataExtractor.cs",
+          "namespace": "PdfBox.Net.FontBox.TTF.GSub",
           "name": "ScriptTableDetails",
           "kind": "class"
         }
       ],
       "members": [
+        {
+          "java_kind": "constructor",
+          "java_name": "GlyphSubstitutionDataExtractor",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "constructor",
+          "signature": "public GlyphSubstitutionDataExtractor()"
+        },
+        {
+          "java_kind": "constructor",
+          "java_name": "GlyphSubstitutionDataExtractor",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "constructor",
+          "signature": "public GlyphSubstitutionDataExtractor(long maxEntries)"
+        },
         {
           "java_kind": "method",
           "java_name": "getGsubData",
@@ -10996,12 +11330,12 @@
       "java_type_name": "CoverageTableFormat2",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 3,
+      "java_member_count": 7,
       "missing_member_count": 0,
-      "matched_member_count": 3,
+      "matched_member_count": 7,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.FontBox.TTF.Table.Common.CoverageTableFormat2",
-      "csharp_member_count": 4,
+      "csharp_member_count": 8,
       "csharp_extra_member_count": 1,
       "csharp_targets": [
         {
@@ -11030,6 +11364,42 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public RangeRecord[] getRangeRecords()"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getCoverageIndex",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int getCoverageIndex(int gid)"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getGlyphId",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int getGlyphId(int index)"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getSize",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int getSize()"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getGlyphArray",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "accessor-property",
+          "signature": "public int[] getGlyphArray()"
         },
         {
           "java_kind": "method",
@@ -18872,12 +19242,12 @@
       "java_type_name": "COSDocument",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 35,
+      "java_member_count": 36,
       "missing_member_count": 0,
-      "matched_member_count": 35,
+      "matched_member_count": 36,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.COS.COSDocument",
-      "csharp_member_count": 41,
+      "csharp_member_count": 42,
       "csharp_extra_member_count": 7,
       "csharp_targets": [
         {
@@ -18885,6 +19255,13 @@
           "target_path": "src/PdfBox.Net/COS/COSDocument.cs",
           "namespace": "PdfBox.Net.COS",
           "name": "COSDocument",
+          "kind": "class"
+        },
+        {
+          "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSDocument.java",
+          "target_path": "src/PdfBox.Net/COS/COSDocument.cs",
+          "namespace": "PdfBox.Net.COS",
+          "name": "XrefKeyComparer",
           "kind": "class"
         }
       ],
@@ -19140,6 +19517,15 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public Map<COSObjectKey, Long> getXrefTable()"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getXrefKey",
+          "java_arity": 2,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public COSObjectKey getXrefKey(long num, int gen)"
         },
         {
           "java_kind": "method",
@@ -19610,12 +19996,12 @@
       "java_type_name": "COSStream",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 16,
+      "java_member_count": 17,
       "missing_member_count": 0,
-      "matched_member_count": 16,
+      "matched_member_count": 17,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.COS.COSStream",
-      "csharp_member_count": 16,
+      "csharp_member_count": 17,
       "csharp_extra_member_count": 0,
       "csharp_targets": [
         {
@@ -19630,13 +20016,6 @@
           "target_path": "src/PdfBox.Net/COS/COSStream.cs",
           "namespace": "PdfBox.Net.COS",
           "name": "COSStreamWriteWrapper",
-          "kind": "class"
-        },
-        {
-          "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSStream.java",
-          "target_path": "src/PdfBox.Net/COS/COSStream.cs",
-          "namespace": "PdfBox.Net.COS",
-          "name": "InMemoryStreamCache",
           "kind": "class"
         }
       ],
@@ -19703,6 +20082,15 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public RandomAccessRead createView() throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "createView",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public RandomAccessRead createView(List<Filter> filterList) throws IOException"
         },
         {
           "java_kind": "method",
@@ -21469,8 +21857,8 @@
       "matched_member_count": 1,
       "arity_drift_count": 2,
       "csharp_type": "PdfBox.Net.PdfParser.COSParser",
-      "csharp_member_count": 18,
-      "csharp_extra_member_count": 17,
+      "csharp_member_count": 19,
+      "csharp_extra_member_count": 18,
       "csharp_targets": [
         {
           "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfparser/COSParser.java",
@@ -23248,8 +23636,8 @@
       "java_type_name": "COSWriter",
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
-      "java_member_count": 52,
-      "missing_member_count": 32,
+      "java_member_count": 53,
+      "missing_member_count": 33,
       "matched_member_count": 16,
       "arity_drift_count": 4,
       "csharp_type": "PdfBox.Net.PdfWriter.COSWriter",
@@ -24014,6 +24402,24 @@
         },
         {
           "java_kind": "method",
+          "java_name": "setSignatureDictionary",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "missing",
+          "matched_via": null,
+          "signature": "public void setSignatureDictionary(COSDictionary signatureDictionary)",
+          "api_review": {
+            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdfwriter/COSWriter.java|org.apache.pdfbox.pdfwriter.COSWriter|method|setSignatureDictionary|1|missing",
+            "state": "reviewed",
+            "disposition": "intentional-dotnet-adaptation",
+            "note": "PDDocument owns incremental signing and selects the pending signature dictionary by identity. The .NET COSWriter is a value serializer and does not manage signing state.",
+            "issue": 974,
+            "reviewed_at_utc": "2026-12-11T15:28:00Z",
+            "reviewed_by": "Codex"
+          }
+        },
+        {
+          "java_kind": "method",
           "java_name": "write",
           "java_arity": 2,
           "java_visibility": "public",
@@ -24490,12 +24896,12 @@
       "java_type_name": "ContentStreamForGlyphLayoutInterface",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 3,
+      "java_member_count": 5,
       "missing_member_count": 0,
-      "matched_member_count": 3,
+      "matched_member_count": 5,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.ContentStreamForGlyphLayoutInterface",
-      "csharp_member_count": 3,
+      "csharp_member_count": 5,
       "csharp_extra_member_count": 0,
       "csharp_targets": [
         {
@@ -24533,6 +24939,24 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "void setTextRise(float rise) throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "beginMarkedContent",
+          "java_arity": 2,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "void beginMarkedContent(COSName tag, PDPropertyList propertyList) throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "endMarkedContent",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "void endMarkedContent() throws IOException"
         }
       ]
     },
@@ -24549,8 +24973,8 @@
       "matched_member_count": 23,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.DefaultResourceCache",
-      "csharp_member_count": 23,
-      "csharp_extra_member_count": 6,
+      "csharp_member_count": 29,
+      "csharp_extra_member_count": 12,
       "csharp_targets": [
         {
           "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/DefaultResourceCache.java",
@@ -25028,12 +25452,12 @@
       "java_type_name": "PDDocument",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 47,
+      "java_member_count": 48,
       "missing_member_count": 0,
-      "matched_member_count": 47,
+      "matched_member_count": 48,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.PDDocument",
-      "csharp_member_count": 52,
+      "csharp_member_count": 53,
       "csharp_extra_member_count": 12,
       "csharp_targets": [
         {
@@ -25267,6 +25691,15 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public void registerTrueTypeFontForClosing(TrueTypeFont ttf)"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "addFontForSubsetting",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public void addFontForSubsetting(PDFont font)"
         },
         {
           "java_kind": "method",
@@ -27401,8 +27834,8 @@
       "matched_member_count": 21,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.ResourceCache",
-      "csharp_member_count": 21,
-      "csharp_extra_member_count": 6,
+      "csharp_member_count": 27,
+      "csharp_extra_member_count": 12,
       "csharp_targets": [
         {
           "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/ResourceCache.java",
@@ -28737,12 +29170,12 @@
       "java_type_name": "PDNumberTreeNode",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 12,
+      "java_member_count": 13,
       "missing_member_count": 0,
-      "matched_member_count": 12,
+      "matched_member_count": 13,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.Common.PDNumberTreeNode",
-      "csharp_member_count": 13,
+      "csharp_member_count": 14,
       "csharp_extra_member_count": 1,
       "csharp_targets": [
         {
@@ -28861,6 +29294,15 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public Integer getLowerLimit()"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getTreeAsMap",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public Map<Integer,COSObjectable> getTreeAsMap() throws IOException"
         }
       ]
     },
@@ -32730,12 +33172,12 @@
       "java_type_name": "PDMarkedContent",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 14,
+      "java_member_count": 16,
       "missing_member_count": 0,
-      "matched_member_count": 14,
+      "matched_member_count": 16,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.DocumentInterchange.MarkedContent.PDMarkedContent",
-      "csharp_member_count": 17,
+      "csharp_member_count": 19,
       "csharp_extra_member_count": 3,
       "csharp_targets": [
         {
@@ -32863,6 +33305,24 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public void addXObject(PDXObject xobject)"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getStructParent",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int getStructParent()"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "setStructParent",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public void setStructParent(int structParent)"
         },
         {
           "java_kind": "method",
@@ -33208,11 +33668,11 @@
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
       "java_member_count": 22,
-      "missing_member_count": 18,
-      "matched_member_count": 4,
+      "missing_member_count": 16,
+      "matched_member_count": 6,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.DocumentInterchange.LogicalStructure.PDExportFormatAttributeObject",
-      "csharp_member_count": 12,
+      "csharp_member_count": 14,
       "csharp_extra_member_count": 9,
       "csharp_targets": [
         {
@@ -33463,36 +33923,18 @@
           "java_name": "getHeaders",
           "java_arity": 0,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public String[] getHeaders()",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf/PDExportFormatAttributeObject.java|org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.PDExportFormatAttributeObject|method|getHeaders|0|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "Export-format attributes keep .NET PascalCase owner constants and list-numbering helpers; Java table/layout convenience helpers remain available through raw attribute access or the dedicated layout/table attribute types.",
-            "issue": 511,
-            "reviewed_at_utc": "2026-06-27T03:47:07Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public String[] getHeaders()"
         },
         {
           "java_kind": "method",
           "java_name": "setHeaders",
           "java_arity": 1,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public void setHeaders(String[] headers)",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf/PDExportFormatAttributeObject.java|org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.PDExportFormatAttributeObject|method|setHeaders|1|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "Export-format attributes keep .NET PascalCase owner constants and list-numbering helpers; Java table/layout convenience helpers remain available through raw attribute access or the dedicated layout/table attribute types.",
-            "issue": 511,
-            "reviewed_at_utc": "2026-06-27T03:47:07Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public void setHeaders(String[] headers)"
         },
         {
           "java_kind": "method",
@@ -36965,8 +37407,8 @@
       "matched_member_count": 42,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.DocumentInterchange.TaggedPdf.StandardStructureTypes",
-      "csharp_member_count": 50,
-      "csharp_extra_member_count": 8,
+      "csharp_member_count": 51,
+      "csharp_extra_member_count": 9,
       "csharp_targets": [
         {
           "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf/StandardStructureTypes.java",
@@ -37456,12 +37898,12 @@
         },
         {
           "java_kind": "field",
-          "java_name": "Figure",
+          "java_name": "FIGURE",
           "java_arity": 0,
           "java_visibility": "public",
           "status": "matched",
           "matched_via": "field",
-          "signature": "public static final String Figure ="
+          "signature": "public static final String FIGURE ="
         },
         {
           "java_kind": "field",
@@ -42010,6 +42452,32 @@
       ]
     },
     {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/fdf/FDFUtils.java",
+      "module": "pdfbox",
+      "family": "pdmodel",
+      "java_type": "org.apache.pdfbox.pdmodel.fdf.FDFUtils",
+      "java_type_name": "FDFUtils",
+      "type_name_status": "same-name",
+      "status": "same-name-type/full-member-match",
+      "java_member_count": 0,
+      "missing_member_count": 0,
+      "matched_member_count": 0,
+      "arity_drift_count": 0,
+      "csharp_type": "PdfBox.Net.PDModel.Fdf.FDFUtils",
+      "csharp_member_count": 0,
+      "csharp_extra_member_count": 0,
+      "csharp_targets": [
+        {
+          "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/fdf/FDFUtils.java",
+          "target_path": "src/PdfBox.Net/PDModel/Fdf/FDFUtils.cs",
+          "namespace": "PdfBox.Net.PDModel.Fdf",
+          "name": "FDFUtils",
+          "kind": "class"
+        }
+      ],
+      "members": []
+    },
+    {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/fixup/AcroFormDefaultFixup.java",
       "module": "pdfbox",
       "family": "pdmodel",
@@ -42296,11 +42764,11 @@
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
       "java_member_count": 3,
-      "missing_member_count": 3,
-      "matched_member_count": 0,
+      "missing_member_count": 2,
+      "matched_member_count": 1,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.Font.FontMapper",
-      "csharp_member_count": 1,
+      "csharp_member_count": 2,
       "csharp_extra_member_count": 1,
       "csharp_targets": [
         {
@@ -42353,18 +42821,9 @@
           "java_name": "getCIDFont",
           "java_arity": 3,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "CIDFontMapping getCIDFont(String baseFont, PDFontDescriptor fontDescriptor, PDCIDSystemInfo cidSystemInfo)",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/FontMapper.java|org.apache.pdfbox.pdmodel.font.FontMapper|method|getCIDFont|3|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "The .NET FontMapper surface intentionally exposes the narrow FindFontFile contract instead of Java FontMapping/CIDFontMapping objects, avoiding FontBox implementation types in the public mapper API.",
-            "issue": 508,
-            "reviewed_at_utc": "2026-06-27T02:17:45Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "CIDFontMapping getCIDFont(String baseFont, PDFontDescriptor fontDescriptor, PDCIDSystemInfo cidSystemInfo)"
         }
       ]
     },
@@ -42431,12 +42890,12 @@
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
       "java_member_count": 18,
-      "missing_member_count": 17,
-      "matched_member_count": 0,
-      "arity_drift_count": 1,
+      "missing_member_count": 10,
+      "matched_member_count": 8,
+      "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.Font.PDCIDFontType0",
-      "csharp_member_count": 1,
-      "csharp_extra_member_count": 0,
+      "csharp_member_count": 10,
+      "csharp_extra_member_count": 2,
       "csharp_targets": [
         {
           "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
@@ -42452,108 +42911,54 @@
           "java_name": "PDCIDFontType0",
           "java_arity": 2,
           "java_visibility": "public",
-          "status": "arity-drift",
+          "status": "matched",
           "matched_via": "constructor",
-          "signature": "public PDCIDFontType0(COSDictionary fontDictionary, PDType0Font parent) throws IOException",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|constructor|PDCIDFontType0|2|arity-drift",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "Full CFF CIDFontType0 font-program integration is not implemented in this port yet; exposing the Java CFF glyph/path/encoding APIs or parent-bound constructor would imply unsupported behavior.",
-            "issue": 508,
-            "reviewed_at_utc": "2026-06-27T02:17:45Z",
-            "reviewed_by": "Codex"
-          }
+          "signature": "public PDCIDFontType0(COSDictionary fontDictionary, PDType0Font parent) throws IOException"
         },
         {
           "java_kind": "method",
           "java_name": "getFontMatrix",
           "java_arity": 0,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public final Matrix getFontMatrix()",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|getFontMatrix|0|missing",
-            "state": "reviewed",
-            "disposition": "behavior-covered",
-            "note": "PDCIDFontType0 inherits the dictionary-level CID font behavior from PDCIDFont/PDFont; the report only counts members declared directly on the concrete class.",
-            "issue": 508,
-            "reviewed_at_utc": "2026-06-27T02:17:45Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public final Matrix getFontMatrix()"
         },
         {
           "java_kind": "method",
           "java_name": "getBoundingBox",
           "java_arity": 0,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public BoundingBox getBoundingBox()",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|getBoundingBox|0|missing",
-            "state": "reviewed",
-            "disposition": "behavior-covered",
-            "note": "PDCIDFontType0 inherits the dictionary-level CID font behavior from PDCIDFont/PDFont; the report only counts members declared directly on the concrete class.",
-            "issue": 508,
-            "reviewed_at_utc": "2026-06-27T02:17:45Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public BoundingBox getBoundingBox()"
         },
         {
           "java_kind": "method",
           "java_name": "getCFFFont",
           "java_arity": 0,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public CFFFont getCFFFont()",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|getCFFFont|0|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "Full CFF CIDFontType0 font-program integration is not implemented in this port yet; exposing the Java CFF glyph/path/encoding APIs or parent-bound constructor would imply unsupported behavior.",
-            "issue": 508,
-            "reviewed_at_utc": "2026-06-27T02:17:45Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public CFFFont getCFFFont()"
         },
         {
           "java_kind": "method",
           "java_name": "getFontBoxFont",
           "java_arity": 0,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public FontBoxFont getFontBoxFont()",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|getFontBoxFont|0|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "Full CFF CIDFontType0 font-program integration is not implemented in this port yet; exposing the Java CFF glyph/path/encoding APIs or parent-bound constructor would imply unsupported behavior.",
-            "issue": 508,
-            "reviewed_at_utc": "2026-06-27T02:17:45Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public FontBoxFont getFontBoxFont()"
         },
         {
           "java_kind": "method",
           "java_name": "getType2CharString",
           "java_arity": 1,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public Type2CharString getType2CharString(int cid) throws IOException",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|getType2CharString|1|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "Full CFF CIDFontType0 font-program integration is not implemented in this port yet; exposing the Java CFF glyph/path/encoding APIs or parent-bound constructor would imply unsupported behavior.",
-            "issue": 508,
-            "reviewed_at_utc": "2026-06-27T02:17:45Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public Type2CharString getType2CharString(int cid) throws IOException"
         },
         {
           "java_kind": "method",
@@ -42704,36 +43109,18 @@
           "java_name": "isEmbedded",
           "java_arity": 0,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public boolean isEmbedded()",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|isEmbedded|0|missing",
-            "state": "reviewed",
-            "disposition": "behavior-covered",
-            "note": "PDCIDFontType0 inherits the dictionary-level CID font behavior from PDCIDFont/PDFont; the report only counts members declared directly on the concrete class.",
-            "issue": 508,
-            "reviewed_at_utc": "2026-06-27T02:17:45Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public boolean isEmbedded()"
         },
         {
           "java_kind": "method",
           "java_name": "isDamaged",
           "java_arity": 0,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public boolean isDamaged()",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|isDamaged|0|missing",
-            "state": "reviewed",
-            "disposition": "behavior-covered",
-            "note": "PDCIDFontType0 inherits the dictionary-level CID font behavior from PDCIDFont/PDFont; the report only counts members declared directly on the concrete class.",
-            "issue": 508,
-            "reviewed_at_utc": "2026-06-27T02:17:45Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public boolean isDamaged()"
         },
         {
           "java_kind": "method",
@@ -42781,13 +43168,13 @@
       "java_type_name": "PDCIDFontType2",
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
-      "java_member_count": 16,
+      "java_member_count": 17,
       "missing_member_count": 4,
-      "matched_member_count": 11,
-      "arity_drift_count": 1,
+      "matched_member_count": 13,
+      "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.Font.PDCIDFontType2",
-      "csharp_member_count": 14,
-      "csharp_extra_member_count": 3,
+      "csharp_member_count": 17,
+      "csharp_extra_member_count": 4,
       "csharp_targets": [
         {
           "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType2.java",
@@ -42819,18 +43206,9 @@
           "java_name": "PDCIDFontType2",
           "java_arity": 3,
           "java_visibility": "public",
-          "status": "arity-drift",
+          "status": "matched",
           "matched_via": "constructor",
-          "signature": "public PDCIDFontType2(COSDictionary fontDictionary, PDType0Font parent, TrueTypeFont trueTypeFont) throws IOException",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType2.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType2|constructor|PDCIDFontType2|3|arity-drift",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "The C# constructor accepts the optional TrueTypeFont directly and keeps parent Type0 CMap behavior in PDType0Font instead of storing the Java parent reference.",
-            "issue": 508,
-            "reviewed_at_utc": "2026-06-27T02:17:45Z",
-            "reviewed_by": "Codex"
-          }
+          "signature": "public PDCIDFontType2(COSDictionary fontDictionary, PDType0Font parent, TrueTypeFont trueTypeFont) throws IOException"
         },
         {
           "java_kind": "method",
@@ -42975,6 +43353,15 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public GeneralPath getPath(int code) throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getHintedNormalizedPath",
+          "java_arity": 2,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public GeneralPath getHintedNormalizedPath(int code, int ppem) throws IOException"
         },
         {
           "java_kind": "method",
@@ -43392,12 +43779,12 @@
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
       "java_member_count": 24,
-      "missing_member_count": 11,
-      "matched_member_count": 13,
+      "missing_member_count": 10,
+      "matched_member_count": 14,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.Font.PDTrueTypeFont",
-      "csharp_member_count": 17,
-      "csharp_extra_member_count": 6,
+      "csharp_member_count": 19,
+      "csharp_extra_member_count": 7,
       "csharp_targets": [
         {
           "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDTrueTypeFont.java",
@@ -43511,24 +43898,6 @@
             "state": "reviewed",
             "disposition": "internal-by-design",
             "note": "Java protected TrueType encoding internals are not public .NET API; current glyph lookup behavior is exposed through CodeToGID/GetPath and covered by #508 tests.",
-            "issue": 508,
-            "reviewed_at_utc": "2026-06-27T02:17:45Z",
-            "reviewed_by": "Codex"
-          }
-        },
-        {
-          "java_kind": "method",
-          "java_name": "readCode",
-          "java_arity": 1,
-          "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public int readCode(InputStream in) throws IOException",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDTrueTypeFont.java|org.apache.pdfbox.pdmodel.font.PDTrueTypeFont|method|readCode|1|missing",
-            "state": "reviewed",
-            "disposition": "behavior-covered",
-            "note": "PDTrueTypeFont inherits this public PDFont/PDSimpleFont behavior; #508 tests cover the callable font-like contract while the report counts declared concrete members only.",
             "issue": 508,
             "reviewed_at_utc": "2026-06-27T02:17:45Z",
             "reviewed_by": "Codex"
@@ -43689,6 +44058,15 @@
         },
         {
           "java_kind": "method",
+          "java_name": "getHintedNormalizedPath",
+          "java_arity": 2,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public GeneralPath getHintedNormalizedPath(int code, int ppem) throws IOException"
+        },
+        {
+          "java_kind": "method",
           "java_name": "hasGlyph",
           "java_arity": 1,
           "java_visibility": "public",
@@ -43733,13 +44111,13 @@
       "java_type_name": "PDType0Font",
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
-      "java_member_count": 46,
-      "missing_member_count": 13,
-      "matched_member_count": 31,
+      "java_member_count": 51,
+      "missing_member_count": 12,
+      "matched_member_count": 37,
       "arity_drift_count": 2,
       "csharp_type": "PdfBox.Net.PDModel.Font.PDType0Font",
-      "csharp_member_count": 33,
-      "csharp_extra_member_count": 3,
+      "csharp_member_count": 38,
+      "csharp_extra_member_count": 2,
       "csharp_targets": [
         {
           "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType0Font.java",
@@ -43767,6 +44145,24 @@
             "reviewed_at_utc": "2026-06-30T16:12:31Z",
             "reviewed_by": "Codex"
           }
+        },
+        {
+          "java_kind": "constructor",
+          "java_name": "PDType0Font",
+          "java_arity": 4,
+          "java_visibility": "protected",
+          "status": "matched",
+          "matched_via": "constructor",
+          "signature": "protected PDType0Font(PDDocument doc, byte[] fontBytes, boolean embedSubset, boolean vertical) throws IOException"
+        },
+        {
+          "java_kind": "constructor",
+          "java_name": "PDType0Font",
+          "java_arity": 5,
+          "java_visibility": "protected",
+          "status": "matched",
+          "matched_via": "constructor",
+          "signature": "protected PDType0Font(PDDocument document, TrueTypeFont ttf, boolean embedSubset, boolean closeTTF, boolean vertical) throws IOException"
         },
         {
           "java_kind": "method",
@@ -44043,18 +44439,9 @@
           "java_name": "encode",
           "java_arity": 1,
           "java_visibility": "protected",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "protected byte[] encode(int unicode) throws IOException",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType0Font.java|org.apache.pdfbox.pdmodel.font.PDType0Font|method|encode|1|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "This row depends on Java Type0 font-program internals such as protected encoding, GSUB data, cmap lookup, or descendant EncodeGlyphId delegation; the port only exposes implemented glyph/path behavior.",
-            "issue": 508,
-            "reviewed_at_utc": "2026-06-27T02:17:45Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "protected byte[] encode(int unicode) throws IOException"
         },
         {
           "java_kind": "method",
@@ -44130,6 +44517,15 @@
         },
         {
           "java_kind": "method",
+          "java_name": "isEncodedViaSubstitute",
+          "java_arity": 0,
+          "java_visibility": "protected",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "protected boolean isEncodedViaSubstitute()"
+        },
+        {
+          "java_kind": "method",
           "java_name": "isEmbedded",
           "java_arity": 0,
           "java_visibility": "public",
@@ -44163,6 +44559,15 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public BoundingBox getBoundingBox() throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getStringWidth",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public float getStringWidth(String text) throws IOException"
         },
         {
           "java_kind": "method",
@@ -44238,6 +44643,15 @@
         },
         {
           "java_kind": "method",
+          "java_name": "getHintedNormalizedPath",
+          "java_arity": 2,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public GeneralPath getHintedNormalizedPath(int code, int ppem) throws IOException"
+        },
+        {
+          "java_kind": "method",
           "java_name": "hasGlyph",
           "java_arity": 1,
           "java_visibility": "public",
@@ -44309,12 +44723,12 @@
       "java_type_name": "PDType1CFont",
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
-      "java_member_count": 22,
-      "missing_member_count": 14,
-      "matched_member_count": 7,
+      "java_member_count": 21,
+      "missing_member_count": 12,
+      "matched_member_count": 8,
       "arity_drift_count": 1,
       "csharp_type": "PdfBox.Net.PDModel.Font.PDType1CFont",
-      "csharp_member_count": 9,
+      "csharp_member_count": 10,
       "csharp_extra_member_count": 2,
       "csharp_targets": [
         {
@@ -44508,24 +44922,6 @@
         },
         {
           "java_kind": "method",
-          "java_name": "readCode",
-          "java_arity": 1,
-          "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public int readCode(InputStream in) throws IOException",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1CFont.java|org.apache.pdfbox.pdmodel.font.PDType1CFont|method|readCode|1|missing",
-            "state": "reviewed",
-            "disposition": "behavior-covered",
-            "note": "PDType1CFont gets this public simple-font behavior through PDSimpleFont/PDFont; #508 tests cover the callable font-like and glyph-name helpers while the report counts declared members only.",
-            "issue": 508,
-            "reviewed_at_utc": "2026-06-27T02:17:45Z",
-            "reviewed_by": "Codex"
-          }
-        },
-        {
-          "java_kind": "method",
           "java_name": "getFontMatrix",
           "java_arity": 0,
           "java_visibility": "public",
@@ -44619,18 +45015,9 @@
           "java_name": "getStringWidth",
           "java_arity": 1,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public float getStringWidth(String string) throws IOException",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1CFont.java|org.apache.pdfbox.pdmodel.font.PDType1CFont|method|getStringWidth|1|missing",
-            "state": "reviewed",
-            "disposition": "behavior-covered",
-            "note": "PDType1CFont gets this public simple-font behavior through PDSimpleFont/PDFont; #508 tests cover the callable font-like and glyph-name helpers while the report counts declared members only.",
-            "issue": 508,
-            "reviewed_at_utc": "2026-06-27T02:17:45Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public float getStringWidth(String string) throws IOException"
         },
         {
           "java_kind": "method",
@@ -44669,8 +45056,8 @@
       "java_type_name": "PDType1Font",
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
-      "java_member_count": 24,
-      "missing_member_count": 13,
+      "java_member_count": 23,
+      "missing_member_count": 12,
       "matched_member_count": 11,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.Font.PDType1Font",
@@ -44818,24 +45205,6 @@
           "signature": "public float getAverageFontWidth()",
           "api_review": {
             "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1Font.java|org.apache.pdfbox.pdmodel.font.PDType1Font|method|getAverageFontWidth|0|missing",
-            "state": "reviewed",
-            "disposition": "behavior-covered",
-            "note": "PDType1Font gets this public simple-font behavior through PDSimpleFont/PDFont; #508 tests cover the callable font-like and glyph-name helpers while the report counts declared members only.",
-            "issue": 508,
-            "reviewed_at_utc": "2026-06-27T02:17:45Z",
-            "reviewed_by": "Codex"
-          }
-        },
-        {
-          "java_kind": "method",
-          "java_name": "readCode",
-          "java_arity": 1,
-          "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public int readCode(InputStream in) throws IOException",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1Font.java|org.apache.pdfbox.pdmodel.font.PDType1Font|method|readCode|1|missing",
             "state": "reviewed",
             "disposition": "behavior-covered",
             "note": "PDType1Font gets this public simple-font behavior through PDSimpleFont/PDFont; #508 tests cover the callable font-like and glyph-name helpers while the report counts declared members only.",
@@ -45043,13 +45412,13 @@
       "java_type_name": "PDType3Font",
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
-      "java_member_count": 24,
-      "missing_member_count": 6,
+      "java_member_count": 23,
+      "missing_member_count": 5,
       "matched_member_count": 17,
       "arity_drift_count": 1,
       "csharp_type": "PdfBox.Net.PDModel.Font.PDType3Font",
-      "csharp_member_count": 19,
-      "csharp_extra_member_count": 2,
+      "csharp_member_count": 20,
+      "csharp_extra_member_count": 3,
       "csharp_targets": [
         {
           "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType3Font.java",
@@ -45251,24 +45620,6 @@
         },
         {
           "java_kind": "method",
-          "java_name": "readCode",
-          "java_arity": 1,
-          "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public int readCode(InputStream in) throws IOException",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType3Font.java|org.apache.pdfbox.pdmodel.font.PDType3Font|method|readCode|1|missing",
-            "state": "reviewed",
-            "disposition": "behavior-covered",
-            "note": "PDType3Font inherits this public PDFont behavior; existing Type3 tests cover width/metrics while the report counts declared concrete members only.",
-            "issue": 508,
-            "reviewed_at_utc": "2026-06-27T02:17:45Z",
-            "reviewed_by": "Codex"
-          }
-        },
-        {
-          "java_kind": "method",
           "java_name": "getFontMatrix",
           "java_arity": 0,
           "java_visibility": "public",
@@ -45349,12 +45700,12 @@
       "java_type_name": "PDVectorFont",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 3,
+      "java_member_count": 4,
       "missing_member_count": 0,
-      "matched_member_count": 3,
+      "matched_member_count": 4,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.Font.PDVectorFont",
-      "csharp_member_count": 4,
+      "csharp_member_count": 5,
       "csharp_extra_member_count": 1,
       "csharp_targets": [
         {
@@ -45383,6 +45734,15 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "GeneralPath getNormalizedPath(int code) throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getHintedNormalizedPath",
+          "java_arity": 2,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "default GeneralPath getHintedNormalizedPath(int code, int ppem) throws IOException"
         },
         {
           "java_kind": "method",
@@ -49546,8 +49906,8 @@
       "java_type_name": "PDShadingType6",
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
-      "java_member_count": 5,
-      "missing_member_count": 2,
+      "java_member_count": 4,
+      "missing_member_count": 1,
       "matched_member_count": 3,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.Graphics.Shading.PDShadingType6",
@@ -49592,24 +49952,6 @@
         },
         {
           "java_kind": "method",
-          "java_name": "generatePatch",
-          "java_arity": 2,
-          "java_visibility": "protected",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "protected Patch generatePatch(Point2D[] points, float[][] color)",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType6.java|org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType6|method|generatePatch|2|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "Patch generation and Java2D bounds helpers are protected Java rendering internals; the .NET shading model keeps these implementation details internal to its renderer.",
-            "issue": 509,
-            "reviewed_at_utc": "2026-06-27T03:22:00Z",
-            "reviewed_by": "Codex"
-          }
-        },
-        {
-          "java_kind": "method",
           "java_name": "getBounds",
           "java_arity": 2,
           "java_visibility": "public",
@@ -49636,8 +49978,8 @@
       "java_type_name": "PDShadingType7",
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
-      "java_member_count": 5,
-      "missing_member_count": 2,
+      "java_member_count": 4,
+      "missing_member_count": 1,
       "matched_member_count": 3,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.Graphics.Shading.PDShadingType7",
@@ -49679,24 +50021,6 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public Paint toPaint(Matrix matrix)"
-        },
-        {
-          "java_kind": "method",
-          "java_name": "generatePatch",
-          "java_arity": 2,
-          "java_visibility": "protected",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "protected Patch generatePatch(Point2D[] points, float[][] color)",
-          "api_review": {
-            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType7.java|org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType7|method|generatePatch|2|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "Patch generation and Java2D bounds helpers are protected Java rendering internals; the .NET shading model keeps these implementation details internal to its renderer.",
-            "issue": 509,
-            "reviewed_at_utc": "2026-06-27T03:22:00Z",
-            "reviewed_by": "Codex"
-          }
         },
         {
           "java_kind": "method",
@@ -60888,12 +61212,12 @@
       "java_type_name": "PDSignature",
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
-      "java_member_count": 36,
+      "java_member_count": 38,
       "missing_member_count": 1,
-      "matched_member_count": 35,
+      "matched_member_count": 37,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.Interactive.DigitalSignature.PDSignature",
-      "csharp_member_count": 43,
+      "csharp_member_count": 45,
       "csharp_extra_member_count": 10,
       "csharp_targets": [
         {
@@ -61219,6 +61543,24 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public byte[] getSignedContent(byte[] pdfFile) throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "isByteRangeValid",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public boolean isByteRangeValid(RandomAccessRead pdfFile) throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "coversWholeDocument",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public boolean coversWholeDocument(RandomAccessRead pdfFile) throws IOException"
         },
         {
           "java_kind": "method",
@@ -62823,12 +63165,12 @@
       "java_type_name": "PDVisibleSignDesigner",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 34,
+      "java_member_count": 36,
       "missing_member_count": 0,
-      "matched_member_count": 34,
+      "matched_member_count": 36,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.Interactive.DigitalSignature.Visible.PDVisibleSignDesigner",
-      "csharp_member_count": 30,
+      "csharp_member_count": 32,
       "csharp_extra_member_count": 1,
       "csharp_targets": [
         {
@@ -62974,6 +63316,24 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public PDVisibleSignDesigner yAxis(float yAxis)"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "isUseUserSpaceCoordinates",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public boolean isUseUserSpaceCoordinates()"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "useUserSpaceCoordinates",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public PDVisibleSignDesigner useUserSpaceCoordinates(boolean useUserSpaceCoordinates)"
         },
         {
           "java_kind": "method",
@@ -65909,12 +66269,12 @@
       "java_type_name": "PDFRenderer",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 24,
+      "java_member_count": 26,
       "missing_member_count": 0,
-      "matched_member_count": 24,
+      "matched_member_count": 26,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.Rendering.PDFRenderer",
-      "csharp_member_count": 27,
+      "csharp_member_count": 29,
       "csharp_extra_member_count": 3,
       "csharp_targets": [
         {
@@ -65979,6 +66339,24 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public void setSubsamplingAllowed(boolean subsamplingAllowed)"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "isHintingEnabled",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public boolean isHintingEnabled()"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "setHintingEnabled",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public void setHintingEnabled(boolean hintingEnabled)"
         },
         {
           "java_kind": "method",
@@ -66520,12 +66898,12 @@
       "java_type_name": "PDFMarkedContentExtractor",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 10,
+      "java_member_count": 15,
       "missing_member_count": 0,
-      "matched_member_count": 10,
+      "matched_member_count": 15,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.Text.PDFMarkedContentExtractor",
-      "csharp_member_count": 10,
+      "csharp_member_count": 15,
       "csharp_extra_member_count": 0,
       "csharp_targets": [
         {
@@ -66626,6 +67004,51 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public List<PDMarkedContent> getMarkedContents()"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "showForm",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public void showForm(PDFormXObject form) throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "showTransparencyGroup",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public void showTransparencyGroup(PDTransparencyGroup form) throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "processPage",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public void processPage(PDPage page) throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "processAnnotation",
+          "java_arity": 2,
+          "java_visibility": "protected",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "protected void processAnnotation(PDAnnotation annotation, PDAppearanceStream appearance) throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "processType3Stream",
+          "java_arity": 2,
+          "java_visibility": "protected",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "protected void processType3Stream(PDType3CharProc charProc, Matrix textRenderingMatrix) throws IOException"
         }
       ]
     },
@@ -72506,11 +72929,11 @@
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
       "java_member_count": 40,
-      "missing_member_count": 14,
-      "matched_member_count": 26,
+      "missing_member_count": 13,
+      "matched_member_count": 27,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.XmpBox.Schema.TiffSchema",
-      "csharp_member_count": 28,
+      "csharp_member_count": 29,
       "csharp_extra_member_count": 2,
       "csharp_targets": [
         {
@@ -72815,18 +73238,9 @@
           "java_name": "setArtist",
           "java_arity": 1,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public void setArtist(String text)",
-          "api_review": {
-            "key": "member|xmpbox/src/main/java/org/apache/xmpbox/schema/TiffSchema.java|org.apache.xmpbox.schema.TiffSchema|method|setArtist|1|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "XmpBox schema JavaBean accessors and property-object overloads are represented by the C# schema property/helper surface and XML round-trip storage instead of one-for-one Java method names.",
-            "issue": 502,
-            "reviewed_at_utc": "2026-06-26T22:54:12Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public void setArtist(String text)"
         },
         {
           "java_kind": "method",
@@ -74027,11 +74441,11 @@
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
       "java_member_count": 82,
-      "missing_member_count": 62,
-      "matched_member_count": 20,
+      "missing_member_count": 61,
+      "matched_member_count": 21,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.XmpBox.Schema.XMPMediaManagementSchema",
-      "csharp_member_count": 22,
+      "csharp_member_count": 23,
       "csharp_extra_member_count": 2,
       "csharp_targets": [
         {
@@ -75164,18 +75578,9 @@
           "java_name": "addVersions",
           "java_arity": 1,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public void addVersions(String value)",
-          "api_review": {
-            "key": "member|xmpbox/src/main/java/org/apache/xmpbox/schema/XMPMediaManagementSchema.java|org.apache.xmpbox.schema.XMPMediaManagementSchema|method|addVersions|1|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "XmpBox schema JavaBean accessors and property-object overloads are represented by the C# schema property/helper surface and XML round-trip storage instead of one-for-one Java method names.",
-            "issue": 502,
-            "reviewed_at_utc": "2026-06-26T22:54:12Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public void addVersions(String value)"
         },
         {
           "java_kind": "method",
@@ -81300,8 +81705,8 @@
       "java_type": "org.apache.xmpbox.schema.XMPMediaManagementSchema",
       "csharp_type": "PdfBox.Net.XmpBox.Schema.XMPMediaManagementSchema",
       "java_member_count": 82,
-      "missing_member_count": 62,
-      "matched_member_count": 20,
+      "missing_member_count": 61,
+      "matched_member_count": 21,
       "arity_drift_count": 0
     },
     {
@@ -81343,8 +81748,8 @@
       "family": "pdfwriter",
       "java_type": "org.apache.pdfbox.pdfwriter.COSWriter",
       "csharp_type": "PdfBox.Net.PdfWriter.COSWriter",
-      "java_member_count": 52,
-      "missing_member_count": 32,
+      "java_member_count": 53,
+      "missing_member_count": 33,
       "matched_member_count": 16,
       "arity_drift_count": 4
     },
@@ -81410,20 +81815,9 @@
       "java_type": "org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.PDExportFormatAttributeObject",
       "csharp_type": "PdfBox.Net.PDModel.DocumentInterchange.LogicalStructure.PDExportFormatAttributeObject",
       "java_member_count": 22,
-      "missing_member_count": 18,
-      "matched_member_count": 4,
+      "missing_member_count": 16,
+      "matched_member_count": 6,
       "arity_drift_count": 0
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDCIDFontType0",
-      "csharp_type": "PdfBox.Net.PDModel.Font.PDCIDFontType0",
-      "java_member_count": 18,
-      "missing_member_count": 17,
-      "matched_member_count": 0,
-      "arity_drift_count": 1
     },
     {
       "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/CharStringCommand.java",
@@ -81443,20 +81837,9 @@
       "java_type": "org.apache.xmpbox.schema.TiffSchema",
       "csharp_type": "PdfBox.Net.XmpBox.Schema.TiffSchema",
       "java_member_count": 40,
-      "missing_member_count": 14,
-      "matched_member_count": 26,
+      "missing_member_count": 13,
+      "matched_member_count": 27,
       "arity_drift_count": 0
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1CFont.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDType1CFont",
-      "csharp_type": "PdfBox.Net.PDModel.Font.PDType1CFont",
-      "java_member_count": 22,
-      "missing_member_count": 14,
-      "matched_member_count": 7,
-      "arity_drift_count": 1
     },
     {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType0Font.java",
@@ -81464,9 +81847,9 @@
       "family": "pdmodel",
       "java_type": "org.apache.pdfbox.pdmodel.font.PDType0Font",
       "csharp_type": "PdfBox.Net.PDModel.Font.PDType0Font",
-      "java_member_count": 46,
-      "missing_member_count": 13,
-      "matched_member_count": 31,
+      "java_member_count": 51,
+      "missing_member_count": 12,
+      "matched_member_count": 37,
       "arity_drift_count": 2
     },
     {
@@ -81475,10 +81858,21 @@
       "family": "pdmodel",
       "java_type": "org.apache.pdfbox.pdmodel.font.PDType1Font",
       "csharp_type": "PdfBox.Net.PDModel.Font.PDType1Font",
-      "java_member_count": 24,
-      "missing_member_count": 13,
+      "java_member_count": 23,
+      "missing_member_count": 12,
       "matched_member_count": 11,
       "arity_drift_count": 0
+    },
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1CFont.java",
+      "module": "pdfbox",
+      "family": "pdmodel",
+      "java_type": "org.apache.pdfbox.pdmodel.font.PDType1CFont",
+      "csharp_type": "PdfBox.Net.PDModel.Font.PDType1CFont",
+      "java_member_count": 21,
+      "missing_member_count": 12,
+      "matched_member_count": 8,
+      "arity_drift_count": 1
     },
     {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf/PDListAttributeObject.java",
@@ -81492,17 +81886,6 @@
       "arity_drift_count": 0
     },
     {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDTrueTypeFont.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDTrueTypeFont",
-      "csharp_type": "PdfBox.Net.PDModel.Font.PDTrueTypeFont",
-      "java_member_count": 24,
-      "missing_member_count": 11,
-      "matched_member_count": 13,
-      "arity_drift_count": 0
-    },
-    {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/PDRectangle.java",
       "module": "pdfbox",
       "family": "pdmodel",
@@ -81511,6 +81894,28 @@
       "java_member_count": 32,
       "missing_member_count": 10,
       "matched_member_count": 22,
+      "arity_drift_count": 0
+    },
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDTrueTypeFont.java",
+      "module": "pdfbox",
+      "family": "pdmodel",
+      "java_type": "org.apache.pdfbox.pdmodel.font.PDTrueTypeFont",
+      "csharp_type": "PdfBox.Net.PDModel.Font.PDTrueTypeFont",
+      "java_member_count": 24,
+      "missing_member_count": 10,
+      "matched_member_count": 14,
+      "arity_drift_count": 0
+    },
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
+      "module": "pdfbox",
+      "family": "pdmodel",
+      "java_type": "org.apache.pdfbox.pdmodel.font.PDCIDFontType0",
+      "csharp_type": "PdfBox.Net.PDModel.Font.PDCIDFontType0",
+      "java_member_count": 18,
+      "missing_member_count": 10,
+      "matched_member_count": 8,
       "arity_drift_count": 0
     },
     {
@@ -81580,17 +81985,6 @@
       "arity_drift_count": 0
     },
     {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType3Font.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDType3Font",
-      "csharp_type": "PdfBox.Net.PDModel.Font.PDType3Font",
-      "java_member_count": 24,
-      "missing_member_count": 6,
-      "matched_member_count": 17,
-      "arity_drift_count": 1
-    },
-    {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDDeviceCMYK.java",
       "module": "pdfbox",
       "family": "pdmodel",
@@ -81657,6 +82051,17 @@
       "arity_drift_count": 0
     },
     {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType3Font.java",
+      "module": "pdfbox",
+      "family": "pdmodel",
+      "java_type": "org.apache.pdfbox.pdmodel.font.PDType3Font",
+      "csharp_type": "PdfBox.Net.PDModel.Font.PDType3Font",
+      "java_member_count": 23,
+      "missing_member_count": 5,
+      "matched_member_count": 17,
+      "arity_drift_count": 1
+    },
+    {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/state/RenderingMode.java",
       "module": "pdfbox",
       "family": "pdmodel",
@@ -81666,17 +82071,6 @@
       "missing_member_count": 5,
       "matched_member_count": 8,
       "arity_drift_count": 0
-    },
-    {
-      "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java",
-      "module": "fontbox",
-      "family": "cff",
-      "java_type": "org.apache.fontbox.cff.Type1CharString",
-      "csharp_type": "PdfBox.Net.FontBox.CFF.Type1CharString",
-      "java_member_count": 10,
-      "missing_member_count": 5,
-      "matched_member_count": 4,
-      "arity_drift_count": 1
     },
     {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfparser/BruteForceParser.java",
@@ -81717,10 +82111,10 @@
       "family": "pdmodel",
       "java_type": "org.apache.pdfbox.pdmodel.font.PDCIDFontType2",
       "csharp_type": "PdfBox.Net.PDModel.Font.PDCIDFontType2",
-      "java_member_count": 16,
+      "java_member_count": 17,
       "missing_member_count": 4,
-      "matched_member_count": 11,
-      "arity_drift_count": 1
+      "matched_member_count": 13,
+      "arity_drift_count": 0
     },
     {
       "source_path": "xmpbox/src/main/java/org/apache/xmpbox/schema/XMPBasicJobTicketSchema.java",
@@ -81800,17 +82194,6 @@
       "arity_drift_count": 0
     },
     {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/FontMapper.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.FontMapper",
-      "csharp_type": "PdfBox.Net.PDModel.Font.FontMapper",
-      "java_member_count": 3,
-      "missing_member_count": 3,
-      "matched_member_count": 0,
-      "arity_drift_count": 0
-    },
-    {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDDocumentCatalog.java",
       "module": "pdfbox",
       "family": "pdmodel",
@@ -81819,6 +82202,28 @@
       "java_member_count": 44,
       "missing_member_count": 2,
       "matched_member_count": 42,
+      "arity_drift_count": 0
+    },
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDDeviceN.java",
+      "module": "pdfbox",
+      "family": "pdmodel",
+      "java_type": "org.apache.pdfbox.pdmodel.graphics.color.PDDeviceN",
+      "csharp_type": "PdfBox.Net.PDModel.Graphics.Color.PDDeviceN",
+      "java_member_count": 20,
+      "missing_member_count": 2,
+      "matched_member_count": 18,
+      "arity_drift_count": 0
+    },
+    {
+      "source_path": "xmpbox/src/main/java/org/apache/xmpbox/type/VersionType.java",
+      "module": "xmpbox",
+      "family": "type",
+      "java_type": "org.apache.xmpbox.type.VersionType",
+      "csharp_type": "PdfBox.Net.XmpBox.Type.VersionType",
+      "java_member_count": 16,
+      "missing_member_count": 2,
+      "matched_member_count": 14,
       "arity_drift_count": 0
     }
   ],
@@ -82170,116 +82575,6 @@
         "state": "reviewed",
         "disposition": "behavior-covered",
         "note": "CharStringCommand helper behavior is exposed through C# extension methods; extension methods are not reflected as members on the enum type.",
-        "issue": 503,
-        "reviewed_at_utc": "2026-06-26T23:22:00Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java",
-      "module": "fontbox",
-      "family": "cff",
-      "java_type": "org.apache.fontbox.cff.Type1CharString",
-      "java_kind": "method",
-      "java_name": "addCommand",
-      "java_arity": 2,
-      "java_visibility": "protected",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "protected void addCommand(List<Number> numbers, CharStringCommand command)",
-      "api_review": {
-        "key": "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|method|addCommand|2|missing",
-        "state": "reviewed",
-        "disposition": "internal-by-design",
-        "note": "Java protected charstring interpreter hooks are internal to the .NET renderer implementation.",
-        "issue": 503,
-        "reviewed_at_utc": "2026-06-26T23:22:00Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java",
-      "module": "fontbox",
-      "family": "cff",
-      "java_type": "org.apache.fontbox.cff.Type1CharString",
-      "java_kind": "method",
-      "java_name": "getBounds",
-      "java_arity": 0,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public Rectangle2D getBounds()",
-      "api_review": {
-        "key": "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|method|getBounds|0|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "Java AWT Rectangle2D bounds API is not exposed by the FontBox-only geometry layer; callers use rendered GeneralPath data.",
-        "issue": 503,
-        "reviewed_at_utc": "2026-06-26T23:22:00Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java",
-      "module": "fontbox",
-      "family": "cff",
-      "java_type": "org.apache.fontbox.cff.Type1CharString",
-      "java_kind": "method",
-      "java_name": "getLastSequenceEntry",
-      "java_arity": 0,
-      "java_visibility": "protected",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "protected Object getLastSequenceEntry()",
-      "api_review": {
-        "key": "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|method|getLastSequenceEntry|0|missing",
-        "state": "reviewed",
-        "disposition": "internal-by-design",
-        "note": "Java protected charstring interpreter hooks are internal to the .NET renderer implementation.",
-        "issue": 503,
-        "reviewed_at_utc": "2026-06-26T23:22:00Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java",
-      "module": "fontbox",
-      "family": "cff",
-      "java_type": "org.apache.fontbox.cff.Type1CharString",
-      "java_kind": "method",
-      "java_name": "isSequenceEmpty",
-      "java_arity": 0,
-      "java_visibility": "protected",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "protected boolean isSequenceEmpty()",
-      "api_review": {
-        "key": "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|method|isSequenceEmpty|0|missing",
-        "state": "reviewed",
-        "disposition": "internal-by-design",
-        "note": "Java protected charstring interpreter hooks are internal to the .NET renderer implementation.",
-        "issue": 503,
-        "reviewed_at_utc": "2026-06-26T23:22:00Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java",
-      "module": "fontbox",
-      "family": "cff",
-      "java_type": "org.apache.fontbox.cff.Type1CharString",
-      "java_kind": "method",
-      "java_name": "toString",
-      "java_arity": 0,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public String toString()",
-      "api_review": {
-        "key": "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|method|toString|0|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "Java Type1CharString diagnostic/constructor shape is adapted to the simplified .NET byte/GeneralPath model.",
         "issue": 503,
         "reviewed_at_utc": "2026-06-26T23:22:00Z",
         "reviewed_by": "Codex"
@@ -84227,6 +84522,28 @@
       "family": "pdfwriter",
       "java_type": "org.apache.pdfbox.pdfwriter.COSWriter",
       "java_kind": "method",
+      "java_name": "setSignatureDictionary",
+      "java_arity": 1,
+      "java_visibility": "public",
+      "status": "missing",
+      "matched_via": null,
+      "signature": "public void setSignatureDictionary(COSDictionary signatureDictionary)",
+      "api_review": {
+        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdfwriter/COSWriter.java|org.apache.pdfbox.pdfwriter.COSWriter|method|setSignatureDictionary|1|missing",
+        "state": "reviewed",
+        "disposition": "intentional-dotnet-adaptation",
+        "note": "PDDocument owns incremental signing and selects the pending signature dictionary by identity. The .NET COSWriter is a value serializer and does not manage signing state.",
+        "issue": 974,
+        "reviewed_at_utc": "2026-12-11T15:28:00Z",
+        "reviewed_by": "Codex"
+      }
+    },
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfwriter/COSWriter.java",
+      "module": "pdfbox",
+      "family": "pdfwriter",
+      "java_type": "org.apache.pdfbox.pdfwriter.COSWriter",
+      "java_kind": "method",
       "java_name": "setStartxref",
       "java_arity": 1,
       "java_visibility": "protected",
@@ -85723,28 +86040,6 @@
       "family": "pdmodel",
       "java_type": "org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.PDExportFormatAttributeObject",
       "java_kind": "method",
-      "java_name": "getHeaders",
-      "java_arity": 0,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public String[] getHeaders()",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf/PDExportFormatAttributeObject.java|org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.PDExportFormatAttributeObject|method|getHeaders|0|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "Export-format attributes keep .NET PascalCase owner constants and list-numbering helpers; Java table/layout convenience helpers remain available through raw attribute access or the dedicated layout/table attribute types.",
-        "issue": 511,
-        "reviewed_at_utc": "2026-06-27T03:47:07Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf/PDExportFormatAttributeObject.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.PDExportFormatAttributeObject",
-      "java_kind": "method",
       "java_name": "getRowSpan",
       "java_arity": 0,
       "java_visibility": "public",
@@ -85819,28 +86114,6 @@
       "signature": "public void setColSpan(int colSpan)",
       "api_review": {
         "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf/PDExportFormatAttributeObject.java|org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.PDExportFormatAttributeObject|method|setColSpan|1|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "Export-format attributes keep .NET PascalCase owner constants and list-numbering helpers; Java table/layout convenience helpers remain available through raw attribute access or the dedicated layout/table attribute types.",
-        "issue": 511,
-        "reviewed_at_utc": "2026-06-27T03:47:07Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf/PDExportFormatAttributeObject.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.PDExportFormatAttributeObject",
-      "java_kind": "method",
-      "java_name": "setHeaders",
-      "java_arity": 1,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public void setHeaders(String[] headers)",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf/PDExportFormatAttributeObject.java|org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.PDExportFormatAttributeObject|method|setHeaders|1|missing",
         "state": "reviewed",
         "disposition": "intentional-dotnet-adaptation",
         "note": "Export-format attributes keep .NET PascalCase owner constants and list-numbering helpers; Java table/layout convenience helpers remain available through raw attribute access or the dedicated layout/table attribute types.",
@@ -89265,28 +89538,6 @@
       "family": "pdmodel",
       "java_type": "org.apache.pdfbox.pdmodel.font.FontMapper",
       "java_kind": "method",
-      "java_name": "getCIDFont",
-      "java_arity": 3,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "CIDFontMapping getCIDFont(String baseFont, PDFontDescriptor fontDescriptor, PDCIDSystemInfo cidSystemInfo)",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/FontMapper.java|org.apache.pdfbox.pdmodel.font.FontMapper|method|getCIDFont|3|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "The .NET FontMapper surface intentionally exposes the narrow FindFontFile contract instead of Java FontMapping/CIDFontMapping objects, avoiding FontBox implementation types in the public mapper API.",
-        "issue": 508,
-        "reviewed_at_utc": "2026-06-27T02:17:45Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/FontMapper.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.FontMapper",
-      "java_kind": "method",
       "java_name": "getFontBoxFont",
       "java_arity": 2,
       "java_visibility": "public",
@@ -89441,94 +89692,6 @@
       "family": "pdmodel",
       "java_type": "org.apache.pdfbox.pdmodel.font.PDCIDFontType0",
       "java_kind": "method",
-      "java_name": "getBoundingBox",
-      "java_arity": 0,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public BoundingBox getBoundingBox()",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|getBoundingBox|0|missing",
-        "state": "reviewed",
-        "disposition": "behavior-covered",
-        "note": "PDCIDFontType0 inherits the dictionary-level CID font behavior from PDCIDFont/PDFont; the report only counts members declared directly on the concrete class.",
-        "issue": 508,
-        "reviewed_at_utc": "2026-06-27T02:17:45Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDCIDFontType0",
-      "java_kind": "method",
-      "java_name": "getCFFFont",
-      "java_arity": 0,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public CFFFont getCFFFont()",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|getCFFFont|0|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "Full CFF CIDFontType0 font-program integration is not implemented in this port yet; exposing the Java CFF glyph/path/encoding APIs or parent-bound constructor would imply unsupported behavior.",
-        "issue": 508,
-        "reviewed_at_utc": "2026-06-27T02:17:45Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDCIDFontType0",
-      "java_kind": "method",
-      "java_name": "getFontBoxFont",
-      "java_arity": 0,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public FontBoxFont getFontBoxFont()",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|getFontBoxFont|0|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "Full CFF CIDFontType0 font-program integration is not implemented in this port yet; exposing the Java CFF glyph/path/encoding APIs or parent-bound constructor would imply unsupported behavior.",
-        "issue": 508,
-        "reviewed_at_utc": "2026-06-27T02:17:45Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDCIDFontType0",
-      "java_kind": "method",
-      "java_name": "getFontMatrix",
-      "java_arity": 0,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public final Matrix getFontMatrix()",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|getFontMatrix|0|missing",
-        "state": "reviewed",
-        "disposition": "behavior-covered",
-        "note": "PDCIDFontType0 inherits the dictionary-level CID font behavior from PDCIDFont/PDFont; the report only counts members declared directly on the concrete class.",
-        "issue": 508,
-        "reviewed_at_utc": "2026-06-27T02:17:45Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDCIDFontType0",
-      "java_kind": "method",
       "java_name": "getHeight",
       "java_arity": 1,
       "java_visibility": "public",
@@ -89595,28 +89758,6 @@
       "family": "pdmodel",
       "java_type": "org.apache.pdfbox.pdmodel.font.PDCIDFontType0",
       "java_kind": "method",
-      "java_name": "getType2CharString",
-      "java_arity": 1,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public Type2CharString getType2CharString(int cid) throws IOException",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|getType2CharString|1|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "Full CFF CIDFontType0 font-program integration is not implemented in this port yet; exposing the Java CFF glyph/path/encoding APIs or parent-bound constructor would imply unsupported behavior.",
-        "issue": 508,
-        "reviewed_at_utc": "2026-06-27T02:17:45Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDCIDFontType0",
-      "java_kind": "method",
       "java_name": "getWidthFromFont",
       "java_arity": 1,
       "java_visibility": "public",
@@ -89650,50 +89791,6 @@
         "state": "reviewed",
         "disposition": "intentional-dotnet-adaptation",
         "note": "Full CFF CIDFontType0 font-program integration is not implemented in this port yet; exposing the Java CFF glyph/path/encoding APIs or parent-bound constructor would imply unsupported behavior.",
-        "issue": 508,
-        "reviewed_at_utc": "2026-06-27T02:17:45Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDCIDFontType0",
-      "java_kind": "method",
-      "java_name": "isDamaged",
-      "java_arity": 0,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public boolean isDamaged()",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|isDamaged|0|missing",
-        "state": "reviewed",
-        "disposition": "behavior-covered",
-        "note": "PDCIDFontType0 inherits the dictionary-level CID font behavior from PDCIDFont/PDFont; the report only counts members declared directly on the concrete class.",
-        "issue": 508,
-        "reviewed_at_utc": "2026-06-27T02:17:45Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDCIDFontType0",
-      "java_kind": "method",
-      "java_name": "isEmbedded",
-      "java_arity": 0,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public boolean isEmbedded()",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|isEmbedded|0|missing",
-        "state": "reviewed",
-        "disposition": "behavior-covered",
-        "note": "PDCIDFontType0 inherits the dictionary-level CID font behavior from PDCIDFont/PDFont; the report only counts members declared directly on the concrete class.",
         "issue": 508,
         "reviewed_at_utc": "2026-06-27T02:17:45Z",
         "reviewed_by": "Codex"
@@ -89991,28 +90088,6 @@
       "family": "pdmodel",
       "java_type": "org.apache.pdfbox.pdmodel.font.PDTrueTypeFont",
       "java_kind": "method",
-      "java_name": "readCode",
-      "java_arity": 1,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public int readCode(InputStream in) throws IOException",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDTrueTypeFont.java|org.apache.pdfbox.pdmodel.font.PDTrueTypeFont|method|readCode|1|missing",
-        "state": "reviewed",
-        "disposition": "behavior-covered",
-        "note": "PDTrueTypeFont inherits this public PDFont/PDSimpleFont behavior; #508 tests cover the callable font-like contract while the report counts declared concrete members only.",
-        "issue": 508,
-        "reviewed_at_utc": "2026-06-27T02:17:45Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDTrueTypeFont.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDTrueTypeFont",
-      "java_kind": "method",
       "java_name": "readEncodingFromFont",
       "java_arity": 0,
       "java_visibility": "protected",
@@ -90068,28 +90143,6 @@
         "state": "reviewed",
         "disposition": "intentional-dotnet-adaptation",
         "note": "Type0 subsetting is intentionally not exposed until the embedder can subset and rewrite the PDF font program consistently.",
-        "issue": 508,
-        "reviewed_at_utc": "2026-06-27T02:17:45Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType0Font.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDType0Font",
-      "java_kind": "method",
-      "java_name": "encode",
-      "java_arity": 1,
-      "java_visibility": "protected",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "protected byte[] encode(int unicode) throws IOException",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType0Font.java|org.apache.pdfbox.pdmodel.font.PDType0Font|method|encode|1|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "This row depends on Java Type0 font-program internals such as protected encoding, GSUB data, cmap lookup, or descendant EncodeGlyphId delegation; the port only exposes implemented glyph/path behavior.",
         "issue": 508,
         "reviewed_at_utc": "2026-06-27T02:17:45Z",
         "reviewed_by": "Codex"
@@ -90497,28 +90550,6 @@
       "family": "pdmodel",
       "java_type": "org.apache.pdfbox.pdmodel.font.PDType1CFont",
       "java_kind": "method",
-      "java_name": "getStringWidth",
-      "java_arity": 1,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public float getStringWidth(String string) throws IOException",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1CFont.java|org.apache.pdfbox.pdmodel.font.PDType1CFont|method|getStringWidth|1|missing",
-        "state": "reviewed",
-        "disposition": "behavior-covered",
-        "note": "PDType1CFont gets this public simple-font behavior through PDSimpleFont/PDFont; #508 tests cover the callable font-like and glyph-name helpers while the report counts declared members only.",
-        "issue": 508,
-        "reviewed_at_utc": "2026-06-27T02:17:45Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1CFont.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDType1CFont",
-      "java_kind": "method",
       "java_name": "getWidthFromFont",
       "java_arity": 1,
       "java_visibility": "public",
@@ -90571,28 +90602,6 @@
       "signature": "public boolean hasGlyph(String name) throws IOException",
       "api_review": {
         "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1CFont.java|org.apache.pdfbox.pdmodel.font.PDType1CFont|method|hasGlyph|1|missing",
-        "state": "reviewed",
-        "disposition": "behavior-covered",
-        "note": "PDType1CFont gets this public simple-font behavior through PDSimpleFont/PDFont; #508 tests cover the callable font-like and glyph-name helpers while the report counts declared members only.",
-        "issue": 508,
-        "reviewed_at_utc": "2026-06-27T02:17:45Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1CFont.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDType1CFont",
-      "java_kind": "method",
-      "java_name": "readCode",
-      "java_arity": 1,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public int readCode(InputStream in) throws IOException",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1CFont.java|org.apache.pdfbox.pdmodel.font.PDType1CFont|method|readCode|1|missing",
         "state": "reviewed",
         "disposition": "behavior-covered",
         "note": "PDType1CFont gets this public simple-font behavior through PDSimpleFont/PDFont; #508 tests cover the callable font-like and glyph-name helpers while the report counts declared members only.",
@@ -90871,28 +90880,6 @@
       "family": "pdmodel",
       "java_type": "org.apache.pdfbox.pdmodel.font.PDType1Font",
       "java_kind": "method",
-      "java_name": "readCode",
-      "java_arity": 1,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public int readCode(InputStream in) throws IOException",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1Font.java|org.apache.pdfbox.pdmodel.font.PDType1Font|method|readCode|1|missing",
-        "state": "reviewed",
-        "disposition": "behavior-covered",
-        "note": "PDType1Font gets this public simple-font behavior through PDSimpleFont/PDFont; #508 tests cover the callable font-like and glyph-name helpers while the report counts declared members only.",
-        "issue": 508,
-        "reviewed_at_utc": "2026-06-27T02:17:45Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1Font.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDType1Font",
-      "java_kind": "method",
       "java_name": "readEncodingFromFont",
       "java_arity": 0,
       "java_visibility": "protected",
@@ -90970,28 +90957,6 @@
         "state": "reviewed",
         "disposition": "internal-by-design",
         "note": "Java protected Type3 encoding and symbolic-state helpers are internal implementation details in the current .NET Type3 font surface.",
-        "issue": 508,
-        "reviewed_at_utc": "2026-06-27T02:17:45Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType3Font.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.font.PDType3Font",
-      "java_kind": "method",
-      "java_name": "readCode",
-      "java_arity": 1,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public int readCode(InputStream in) throws IOException",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType3Font.java|org.apache.pdfbox.pdmodel.font.PDType3Font|method|readCode|1|missing",
-        "state": "reviewed",
-        "disposition": "behavior-covered",
-        "note": "PDType3Font inherits this public PDFont behavior; existing Type3 tests cover width/metrics while the report counts declared concrete members only.",
         "issue": 508,
         "reviewed_at_utc": "2026-06-27T02:17:45Z",
         "reviewed_by": "Codex"
@@ -92345,28 +92310,6 @@
       "family": "pdmodel",
       "java_type": "org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType6",
       "java_kind": "method",
-      "java_name": "generatePatch",
-      "java_arity": 2,
-      "java_visibility": "protected",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "protected Patch generatePatch(Point2D[] points, float[][] color)",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType6.java|org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType6|method|generatePatch|2|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "Patch generation and Java2D bounds helpers are protected Java rendering internals; the .NET shading model keeps these implementation details internal to its renderer.",
-        "issue": 509,
-        "reviewed_at_utc": "2026-06-27T03:22:00Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType6.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType6",
-      "java_kind": "method",
       "java_name": "getBounds",
       "java_arity": 2,
       "java_visibility": "public",
@@ -92375,28 +92318,6 @@
       "signature": "public Rectangle2D getBounds(AffineTransform xform, Matrix matrix) throws IOException",
       "api_review": {
         "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType6.java|org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType6|method|getBounds|2|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "Patch generation and Java2D bounds helpers are protected Java rendering internals; the .NET shading model keeps these implementation details internal to its renderer.",
-        "issue": 509,
-        "reviewed_at_utc": "2026-06-27T03:22:00Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType7.java",
-      "module": "pdfbox",
-      "family": "pdmodel",
-      "java_type": "org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType7",
-      "java_kind": "method",
-      "java_name": "generatePatch",
-      "java_arity": 2,
-      "java_visibility": "protected",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "protected Patch generatePatch(Point2D[] points, float[][] color)",
-      "api_review": {
-        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType7.java|org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType7|method|generatePatch|2|missing",
         "state": "reviewed",
         "disposition": "intentional-dotnet-adaptation",
         "note": "Patch generation and Java2D bounds helpers are protected Java rendering internals; the .NET shading model keeps these implementation details internal to its renderer.",
@@ -96674,28 +96595,6 @@
       }
     },
     {
-      "source_path": "xmpbox/src/main/java/org/apache/xmpbox/schema/TiffSchema.java",
-      "module": "xmpbox",
-      "family": "schema",
-      "java_type": "org.apache.xmpbox.schema.TiffSchema",
-      "java_kind": "method",
-      "java_name": "setArtist",
-      "java_arity": 1,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public void setArtist(String text)",
-      "api_review": {
-        "key": "member|xmpbox/src/main/java/org/apache/xmpbox/schema/TiffSchema.java|org.apache.xmpbox.schema.TiffSchema|method|setArtist|1|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "XmpBox schema JavaBean accessors and property-object overloads are represented by the C# schema property/helper surface and XML round-trip storage instead of one-for-one Java method names.",
-        "issue": 502,
-        "reviewed_at_utc": "2026-06-26T22:54:12Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
       "source_path": "xmpbox/src/main/java/org/apache/xmpbox/schema/XMPBasicJobTicketSchema.java",
       "module": "xmpbox",
       "family": "schema",
@@ -97589,28 +97488,6 @@
       "signature": "public void addIngredients(String ingredients)",
       "api_review": {
         "key": "member|xmpbox/src/main/java/org/apache/xmpbox/schema/XMPMediaManagementSchema.java|org.apache.xmpbox.schema.XMPMediaManagementSchema|method|addIngredients|1|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "XmpBox schema JavaBean accessors and property-object overloads are represented by the C# schema property/helper surface and XML round-trip storage instead of one-for-one Java method names.",
-        "issue": 502,
-        "reviewed_at_utc": "2026-06-26T22:54:12Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "xmpbox/src/main/java/org/apache/xmpbox/schema/XMPMediaManagementSchema.java",
-      "module": "xmpbox",
-      "family": "schema",
-      "java_type": "org.apache.xmpbox.schema.XMPMediaManagementSchema",
-      "java_kind": "method",
-      "java_name": "addVersions",
-      "java_arity": 1,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public void addVersions(String value)",
-      "api_review": {
-        "key": "member|xmpbox/src/main/java/org/apache/xmpbox/schema/XMPMediaManagementSchema.java|org.apache.xmpbox.schema.XMPMediaManagementSchema|method|addVersions|1|missing",
         "state": "reviewed",
         "disposition": "intentional-dotnet-adaptation",
         "note": "XmpBox schema JavaBean accessors and property-object overloads are represented by the C# schema property/helper surface and XML round-trip storage instead of one-for-one Java method names.",
@@ -100822,16 +100699,16 @@
       "not-applicable"
     ],
     "raw": {
-      "missing_members": 867,
-      "arity_drift_members": 44,
+      "missing_members": 843,
+      "arity_drift_members": 41,
       "type_name_or_visibility_gaps": 8,
-      "total": 919
+      "total": 892
     },
     "reviewed": {
-      "missing_members": 867,
-      "arity_drift_members": 44,
+      "missing_members": 843,
+      "arity_drift_members": 41,
       "type_name_or_visibility_gaps": 8,
-      "total": 919
+      "total": 892
     },
     "unreviewed": {
       "missing_members": 0,
@@ -100840,14 +100717,20 @@
       "total": 0
     },
     "disposition_counts": {
-      "behavior-covered": 116,
-      "intentional-dotnet-adaptation": 709,
-      "internal-by-design": 69,
+      "behavior-covered": 107,
+      "intentional-dotnet-adaptation": 694,
+      "internal-by-design": 66,
       "not-applicable": 25
     },
     "invalid_entries": [],
     "unused_disposition_keys": [
       "member|fontbox/src/main/java/org/apache/fontbox/cff/CharStringCommand.java|org.apache.fontbox.cff.CharStringCommand|method|getValue|0|missing",
+      "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|constructor|Type1CharString|4|arity-drift",
+      "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|method|addCommand|2|missing",
+      "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|method|getBounds|0|missing",
+      "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|method|getLastSequenceEntry|0|missing",
+      "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|method|isSequenceEmpty|0|missing",
+      "member|fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java|org.apache.fontbox.cff.Type1CharString|method|toString|0|missing",
       "member|pdfbox/src/main/java/org/apache/pdfbox/pdfparser/BruteForceParser.java|org.apache.pdfbox.pdfparser.BruteForceParser|method|bfSearchForObjStreams|1|missing",
       "member|pdfbox/src/main/java/org/apache/pdfbox/pdfparser/BruteForceParser.java|org.apache.pdfbox.pdfparser.BruteForceParser|method|rebuildTrailer|1|missing",
       "member|pdfbox/src/main/java/org/apache/pdfbox/pdfparser/COSParser.java|org.apache.pdfbox.pdfparser.COSParser|field|document|0|missing",
@@ -100866,8 +100749,30 @@
       "member|pdfbox/src/main/java/org/apache/pdfbox/pdfparser/COSParser.java|org.apache.pdfbox.pdfparser.COSParser|method|readObjectNumber|0|missing",
       "member|pdfbox/src/main/java/org/apache/pdfbox/pdfparser/XrefParser.java|org.apache.pdfbox.pdfparser.XrefParser|method|getXrefTable|0|missing",
       "member|pdfbox/src/main/java/org/apache/pdfbox/pdfparser/XrefParser.java|org.apache.pdfbox.pdfparser.XrefParser|method|parseXref|2|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf/PDExportFormatAttributeObject.java|org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.PDExportFormatAttributeObject|method|getHeaders|0|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf/PDExportFormatAttributeObject.java|org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.PDExportFormatAttributeObject|method|setHeaders|1|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/FontMapper.java|org.apache.pdfbox.pdmodel.font.FontMapper|method|getCIDFont|3|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|constructor|PDCIDFontType0|2|arity-drift",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|getBoundingBox|0|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|getCFFFont|0|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|getFontBoxFont|0|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|getFontMatrix|0|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|getType2CharString|1|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|isDamaged|0|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType0|method|isEmbedded|0|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType2.java|org.apache.pdfbox.pdmodel.font.PDCIDFontType2|constructor|PDCIDFontType2|3|arity-drift",
       "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDMMType1Font.java|org.apache.pdfbox.pdmodel.font.PDMMType1Font|constructor|PDMMType1Font|2|arity-drift",
-      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/TextAlign.java|org.apache.pdfbox.pdmodel.interactive.TextAlign|method|valueOf|1|missing"
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDTrueTypeFont.java|org.apache.pdfbox.pdmodel.font.PDTrueTypeFont|method|readCode|1|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType0Font.java|org.apache.pdfbox.pdmodel.font.PDType0Font|method|encode|1|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1CFont.java|org.apache.pdfbox.pdmodel.font.PDType1CFont|method|getStringWidth|1|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1CFont.java|org.apache.pdfbox.pdmodel.font.PDType1CFont|method|readCode|1|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1Font.java|org.apache.pdfbox.pdmodel.font.PDType1Font|method|readCode|1|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType3Font.java|org.apache.pdfbox.pdmodel.font.PDType3Font|method|readCode|1|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType6.java|org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType6|method|generatePatch|2|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType7.java|org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType7|method|generatePatch|2|missing",
+      "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/TextAlign.java|org.apache.pdfbox.pdmodel.interactive.TextAlign|method|valueOf|1|missing",
+      "member|xmpbox/src/main/java/org/apache/xmpbox/schema/TiffSchema.java|org.apache.xmpbox.schema.TiffSchema|method|setArtist|1|missing",
+      "member|xmpbox/src/main/java/org/apache/xmpbox/schema/XMPMediaManagementSchema.java|org.apache.xmpbox.schema.XMPMediaManagementSchema|method|addVersions|1|missing"
     ]
   }
 }
