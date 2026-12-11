@@ -8,7 +8,12 @@
     "apachePdfBoxCommit": "ea68b6feae80e671b3d26565b12eccc79e74d967",
     "manifest": "tools/parity/runtime/corpus-manifest.txt",
     "knownFailures": "tools/parity/runtime/known-failures.json",
-    "report": "reports/pdfbox-3.0-runtime-parity.json"
+    "report": "reports/pdfbox-3.0-runtime-parity.json",
+    "reviewedCategoryMigration": {
+      "issue": 974,
+      "apachePdfBoxCommit": "ef2191b0a027c49f663ac266609e041b39e43889",
+      "report": "reports/issue-974-upstream-sync-assessment.md"
+    }
   },
   "maxStatus": {
     "known": 0,
@@ -16,12 +21,12 @@
   },
   "maxCategories": {
     "merge-structural-match": 72,
-    "render-foreground-shape-equivalence-match": 37,
+    "render-foreground-shape-equivalence-match": 39,
     "render-form-widget-bbox-clipping-equivalence-match": 1,
     "render-form-widget-raster-equivalence-match": 3,
     "render-global-resource-text-raster-equivalence-match": 4,
     "render-glyph-layout-equivalence-match": 2,
-    "render-glyph-raster-equivalence-match": 5,
+    "render-glyph-raster-equivalence-match": 3,
     "render-image-mask-shape-equivalence-match": 2,
     "render-java-optional-jpx-reader-missing-match": 3,
     "render-jbig2-decoder-raster-equivalence-match": 1,
