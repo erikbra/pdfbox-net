@@ -73,7 +73,6 @@ public class COSStream : COSDictionary, IDisposable
         {
             if (_randomAccessReadView is not null)
             {
-                _randomAccessReadView.Seek(0);
                 return new RandomAccessInputStream(_randomAccessReadView);
             }
 

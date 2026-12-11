@@ -68,6 +68,7 @@ public sealed partial class PDDocument : IDisposable
     private SecurityHandler<ProtectionPolicy>? _incrementalSecurityHandler;
     private ResourceCache? _resourceCache = ResourceCacheFactory.CreateResourceCache();
     private byte[]? _sourceBytes;
+    private readonly bool _loadedReadOnly;
     private HashSet<COSObjectKey>? _originalXrefKeys;
     private AccessPermission? _accessPermission;
     private long? _documentId;
@@ -107,6 +108,12 @@ public sealed partial class PDDocument : IDisposable
         _accessPermission = permission;
         _sourceBytes = source is null ? null : CopyRandomAccessRead(source);
         EnsureIndirectRootObjects();
+    }
+
+    internal PDDocument(ParsedPDFDocument parsed)
+        : this(parsed.Document, source: null, permission: parsed.AccessPermission)
+    {
+        _loadedReadOnly = true;
     }
 
     /// <summary>
@@ -284,6 +291,7 @@ public sealed partial class PDDocument : IDisposable
     {
         ArgumentNullException.ThrowIfNull(output);
         EnsureNotDisposed();
+        EnsureCanSave();
         foreach (PDFont font in _fontsToSubset)
         {
             font.Subset();
@@ -869,6 +877,7 @@ public sealed partial class PDDocument : IDisposable
     {
         ArgumentNullException.ThrowIfNull(filePath);
         EnsureNotDisposed();
+        EnsureCanSave();
         FileInfo file = new(filePath);
         if (file.Exists && file.Length > 0)
         {
@@ -1139,6 +1148,7 @@ public sealed partial class PDDocument : IDisposable
     {
         ArgumentNullException.ThrowIfNull(output);
         EnsureNotDisposed();
+        EnsureCanSave();
 
         if (_sourceBytes == null)
         {
@@ -1198,6 +1208,7 @@ public sealed partial class PDDocument : IDisposable
     {
         ArgumentNullException.ThrowIfNull(output);
         EnsureNotDisposed();
+        EnsureCanSave();
 
         if (_sourceBytes == null)
         {
@@ -1836,6 +1847,14 @@ public sealed partial class PDDocument : IDisposable
             throw new ArgumentException($"The font {font.GetName()} doesn't support subsetting", nameof(font));
         }
         _fontsToSubset.Add(font);
+    }
+
+    private void EnsureCanSave()
+    {
+        if (_loadedReadOnly)
+        {
+            throw new InvalidOperationException("A document loaded with LoadPDFReadOnly cannot be saved.");
+        }
     }
 
     private void EnsureNotDisposed()

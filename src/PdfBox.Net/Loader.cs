@@ -25,10 +25,14 @@
  * limitations under the License.
  */
 
+using Microsoft.Extensions.Logging;
+using PdfBox.Net.COS;
 using PdfBox.Net.IO;
+using PdfBox.Net.Logging;
 using PdfBox.Net.PDModel;
 using PdfBox.Net.PDModel.Encryption;
 using PdfBox.Net.PDModel.Fdf;
+using PdfBox.Net.PdfParser;
 
 namespace PdfBox.Net;
 
@@ -252,6 +256,55 @@ public static class Loader
         _ = streamCacheCreateFunction ?? throw new ArgumentNullException(nameof(streamCacheCreateFunction));
         ArgumentNullException.ThrowIfNull(randomAccessRead);
         return LoadPDFWithKeyStore(ReadAllBytes(randomAccessRead), password, keyStore, alias);
+    }
+
+    /// <summary>
+    /// Loads a PDF for reading from a seekable source without buffering the entire file.
+    /// </summary>
+    /// <param name="source">The stable, seekable input. Ownership transfers to this method,
+    /// which closes it on failure or cancellation. On success the returned document closes it
+    /// on disposal. Keep the underlying bytes unchanged and use the source exclusively through
+    /// the document until disposal. Closing a source view must leave the source open.</param>
+    /// <param name="password">Password for decryption, if required.</param>
+    /// <param name="streamCacheCreateFunction">Optional factory for decoded stream scratch storage.
+    /// The document owns the cache. The default is an in-memory cache.</param>
+    /// <param name="cancellationToken">Checked during loading at parser checkpoints and between
+    /// source reads for PDF syntax. A synchronous source call or filter cannot be interrupted by the token.
+    /// Later reads from the document are outside the scope of this token.</param>
+    /// <returns>A document for extraction or inspection. Its save methods are disabled.</returns>
+    /// <remarks>Raw streams can be backed by source views that are released with the document.
+    /// Dispose opened streams or decoded views before disposing the document. Use the document
+    /// from one thread at a time. Cross-reference data, compressed objects and decoded or
+    /// decrypted stream data may still need to be materialized.</remarks>
+    public static PDDocument LoadPDFReadOnly(RandomAccessRead source, string? password = null,
+        RandomAccessStreamCache.StreamCacheCreateFunction? streamCacheCreateFunction = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        COSDocument? document = null;
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            document = new COSDocument(source, streamCacheCreateFunction);
+            PDFParser parser = new(source, document, password, cancellationToken);
+            PDDocument result = new(parser.Parse());
+            cancellationToken.ThrowIfCancellationRequested();
+            return result;
+        }
+        catch
+        {
+            try
+            {
+                ((IDisposable?)document ?? source).Dispose();
+            }
+            catch (Exception cleanupException)
+            {
+                PdfBoxLogging.CreateLogger<PDDocument>().LogWarning(cleanupException,
+                    "Error closing the PDF source after an unsuccessful read-only load");
+            }
+
+            throw;
+        }
     }
 
     /// <summary>

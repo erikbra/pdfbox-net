@@ -34,7 +34,7 @@ using PdfBox.Net.Logging;
 namespace PdfBox.Net.PdfParser;
 
 /// <summary>Reads the trailing EOF and startxref information of a PDF.</summary>
-/// <remarks>The Stream/byte-array parser adapter resolves xref sections in PDFParser.</remarks>
+/// <remarks>PDFParser resolves xref sections.</remarks>
 public class TrailerParser
 {
     private static ILogger<TrailerParser> LOG => PdfBoxLogging.CreateLogger<TrailerParser>();
@@ -69,31 +69,31 @@ public class TrailerParser
 
     internal COSDictionary RetrieveTrailerValues() => RetrieveTrailer();
 
-    internal static (long startXrefOffset, long startXrefKeywordOffset) FindStartXref(byte[] data)
+    internal static (long startXrefOffset, long startXrefKeywordOffset) FindStartXref(PDFSource data)
     {
-        int trailingByteCount = Math.Min(data.Length, DefaultTrailByteCount);
-        int trailingStart = data.Length - trailingByteCount;
+        long trailingByteCount = Math.Min(data.Length, DefaultTrailByteCount);
+        long trailingStart = data.Length - trailingByteCount;
 
-        int eofInTrailing = LastIndexOf(data, EofMarkerBytes, trailingStart, data.Length);
+        long eofInTrailing = LastIndexOf(data, EofMarkerBytes, trailingStart, data.Length);
         if (eofInTrailing < 0)
         {
             LOG.LogDebug("Missing end of file marker '{EndOfFileMarker}'", Encoding.ASCII.GetString(EofMarkerBytes));
         }
-        int searchEndExclusive = eofInTrailing >= 0 ? eofInTrailing : data.Length;
+        long searchEndExclusive = eofInTrailing >= 0 ? eofInTrailing : data.Length;
 
-        int startXrefIndex = LastIndexOf(data, StartXrefBytes, trailingStart, searchEndExclusive);
+        long startXrefIndex = LastIndexOf(data, StartXrefBytes, trailingStart, searchEndExclusive);
         if (startXrefIndex < 0)
         {
             throw new IOException("startxref marker not found.");
         }
 
-        int cursor = startXrefIndex + StartXrefBytes.Length;
+        long cursor = startXrefIndex + StartXrefBytes.Length;
         while (cursor < data.Length && IsWhiteSpace(data[cursor]))
         {
             cursor++;
         }
 
-        int offsetStart = cursor;
+        long offsetStart = cursor;
         while (cursor < data.Length && data[cursor] is >= (byte)'0' and <= (byte)'9')
         {
             cursor++;
@@ -104,7 +104,7 @@ public class TrailerParser
             throw new IOException("startxref marker does not contain an offset.");
         }
 
-        string token = Encoding.ASCII.GetString(data, offsetStart, cursor - offsetStart);
+        string token = data.GetAsciiString(offsetStart, cursor - offsetStart);
         if (!long.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out long startXrefOffset))
         {
             throw new IOException("Invalid startxref value.");
@@ -113,21 +113,11 @@ public class TrailerParser
         return (startXrefOffset, startXrefIndex);
     }
 
-    private static int LastIndexOf(byte[] source, byte[] pattern, int startInclusive, int endExclusive)
+    private static long LastIndexOf(PDFSource source, byte[] pattern, long startInclusive, long endExclusive)
     {
-        for (int i = endExclusive - pattern.Length; i >= startInclusive; i--)
+        for (long i = endExclusive - pattern.Length; i >= startInclusive; i--)
         {
-            bool matched = true;
-            for (int j = 0; j < pattern.Length; j++)
-            {
-                if (source[i + j] != pattern[j])
-                {
-                    matched = false;
-                    break;
-                }
-            }
-
-            if (matched)
+            if (source.Matches(i, pattern))
             {
                 return i;
             }
