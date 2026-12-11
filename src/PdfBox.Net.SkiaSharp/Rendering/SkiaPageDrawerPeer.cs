@@ -723,14 +723,14 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         return form is PDTransparencyGroup || form.GetCOSObject()?.GetCOSDictionary(COSName.GetPDFName("Group")) is not null;
     }
 
-    public void ShowForm(PDFormXObject form)
+    public override void ShowForm(PDFormXObject form)
     {
         if (!IsContentRendered())
         {
             return;
         }
 
-        base.XObject(form);
+        base.ShowForm(form);
     }
 
     private void ShowAnnotationAppearance(PDAnnotation annotation, PDAppearanceStream appearance)
@@ -752,7 +752,7 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         try
         {
             GetGraphicsState().SetCurrentTransformationMatrix(placement);
-            base.XObject(appearance);
+            base.ShowForm(appearance);
         }
         finally
         {
@@ -800,7 +800,7 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         return (minX, minY, maxX - minX, maxY - minY);
     }
 
-    public void ShowTransparencyGroup(PDTransparencyGroup form)
+    public override void ShowTransparencyGroup(PDTransparencyGroup form)
     {
         if (form.GetBBox() is null)
         {
