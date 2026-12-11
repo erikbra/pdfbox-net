@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/rendering/PDFRenderer.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -43,6 +43,14 @@ public partial class PDFRenderer
 {
     protected readonly PDDocument document;
 
+    private bool _hintingEnabled;
+
+    /// <summary>Returns whether TrueType glyph outlines are grid-fitted. Disabled by default.</summary>
+    public bool IsHintingEnabled() => _hintingEnabled;
+
+    /// <summary>Enables grid-fitting for embedded TrueType outlines at their rendered size.</summary>
+    public void SetHintingEnabled(bool hintingEnabled) => _hintingEnabled = hintingEnabled;
+
     private AnnotationFilter _annotationFilter = _ => true;
     private bool _subsamplingAllowed;
     private RenderDestination? _defaultDestination;
@@ -60,6 +68,8 @@ public partial class PDFRenderer
         this.document = document ?? throw new ArgumentNullException(nameof(document));
         _pageTree = document.GetPages();
     }
+
+    internal PDDocument GetDocument() => document;
 
     public AnnotationFilter GetAnnotationsFilter() => _annotationFilter;
 
@@ -154,7 +164,7 @@ public partial class PDFRenderer
 
             RenderingHints actualRenderingHints = _renderingHints ?? CreateDefaultRenderingHints(graphics);
             PageDrawerParameters parameters = new(this, page, _subsamplingAllowed, destination, actualRenderingHints, _imageDownscalingOptimizationThreshold);
-            PageDrawer drawer = CreatePageDrawer(parameters);
+            using PageDrawer drawer = CreatePageDrawer(parameters);
             drawer.DrawPage(graphics, cropBox);
         }
         finally
@@ -201,7 +211,7 @@ public partial class PDFRenderer
 
         RenderingHints actualRenderingHints = _renderingHints ?? CreateDefaultRenderingHints(graphics);
         PageDrawerParameters parameters = new(this, page, _subsamplingAllowed, destination, actualRenderingHints, _imageDownscalingOptimizationThreshold);
-        PageDrawer drawer = CreatePageDrawer(parameters);
+        using PageDrawer drawer = CreatePageDrawer(parameters);
         drawer.DrawPage(graphics, cropBox);
     }
 
@@ -264,10 +274,11 @@ public partial class PDFRenderer
         graphics.Rotate(rotationAngle * Math.PI / 180d);
     }
 
-    private static bool HasBlendMode(PDPage page)
+    private static bool HasBlendMode(PDPage page) => HasBlendMode(page.GetResources(), new HashSet<COSDictionary>());
+
+    private static bool HasBlendMode(PDResources? resources, HashSet<COSDictionary> visited)
     {
-        PDResources? resources = page.GetResources();
-        if (resources is null)
+        if (resources is null || !visited.Add(resources.GetCOSObject()))
         {
             return false;
         }
@@ -279,6 +290,17 @@ public partial class PDFRenderer
             {
                 return true;
             }
+        }
+
+        foreach (COSName name in resources.GetXObjectNames())
+        {
+            if (resources.IsImageXObject(name)) continue;
+            try
+            {
+                if (resources.GetXObject(name) is PdfBox.Net.PDModel.Graphics.Form.PDFormXObject form &&
+                    HasBlendMode(form.GetResources(), visited)) return true;
+            }
+            catch (IOException) { /* Broken XObjects are reported when the page is drawn. */ }
         }
 
         return false;

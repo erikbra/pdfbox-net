@@ -12,7 +12,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdfparser/COSParser.java
  * PDFBOX_SOURCE_COMMIT: a71c5679d69bc3fd3ab15e248b69441ee91dca6c
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: a71c5679d69bc3fd3ab15e248b69441ee91dca6c
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -62,6 +62,29 @@ public sealed class COSParser
     public COSParser(Stream input)
     {
         _input = input ?? throw new ArgumentNullException(nameof(input));
+    }
+
+    /// <summary>Returns the trailing byte range searched for the EOF marker.</summary>
+    public int GetEOFLookupRange() => 2048;
+
+    internal byte[] CopySourceBytes()
+    {
+        if (!_input.CanSeek)
+        {
+            throw new IOException("Trailer parsing requires a seekable input.");
+        }
+        long position = _input.Position;
+        try
+        {
+            _input.Position = 0;
+            using MemoryStream buffer = new();
+            _input.CopyTo(buffer);
+            return buffer.ToArray();
+        }
+        finally
+        {
+            _input.Position = position;
+        }
     }
 
     public static COSBase Parse(Stream input)
@@ -320,6 +343,18 @@ public sealed class COSParser
                         break;
                 }
 
+                continue;
+            }
+
+            if (b == '\r')
+            {
+                // An unescaped CR, LF, or CRLF in a PDF literal string represents one LF.
+                if (PeekByte() == '\n')
+                {
+                    _ = ReadByte();
+                }
+
+                bytes.Add((byte)'\n');
                 continue;
             }
 

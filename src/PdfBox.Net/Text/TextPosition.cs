@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/text/TextPosition.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -56,6 +56,13 @@ public sealed partial class TextPosition
     private readonly float _pageWidth;
     private readonly float _widthOfSpace;
     private string _unicode;
+    private bool _fromActualText;
+
+    /// <summary>Returns whether this text was created from ActualText.</summary>
+    public bool IsFromActualText() => _fromActualText;
+
+    /// <summary>Sets whether this text was created from ActualText.</summary>
+    public void SetFromActualText(bool fromActualText) => _fromActualText = fromActualText;
     private readonly PDFont _font;
     private readonly float _fontSize;
     private readonly int _fontSizePt;
@@ -677,7 +684,7 @@ public sealed partial class TextPosition
             return mapped;
         }
 
-        return value.Normalize(NormalizationForm.FormKC).Trim();
+        return PdfStringNormalization.Normalize(value, NormalizationForm.FormKC).Trim();
     }
 
     public bool IsDiacritic()

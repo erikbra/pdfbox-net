@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/StandardSecurityHandler.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -25,6 +25,7 @@
  * limitations under the License.
  */
 
+using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 using PdfBox.Net.COS;
@@ -91,7 +92,11 @@ public sealed class StandardSecurityHandler : SecurityHandler<ProtectionPolicy>
 
         // Key length in bytes.
         int keyLengthBits = encryption.GetLength();
-        int keyLengthBytes = keyLengthBits / 8;
+        int keyLengthBytes = version == 1 ? 5 : keyLengthBits / 8;
+        if (keyLengthBytes < 5)
+        {
+            throw new IOException($"Invalid encryption dictionary length: {keyLengthBits}");
+        }
 
         if (encryption.GetStdCryptFilterDictionary()?.GetCryptFilterMethod() is COSName cryptFilterMethod)
         {
@@ -121,36 +126,23 @@ public sealed class StandardSecurityHandler : SecurityHandler<ProtectionPolicy>
         bool encryptMetadata = encryption.IsEncryptMetaData();
         int permissions = encryption.GetPermissions();
 
-        byte[]? ownerKey = encryption.GetOwnerKey();
-        byte[]? userKey = encryption.GetUserKey();
-        if (ownerKey is null || userKey is null)
+        byte[] userKey = encryption.GetUserKey() ?? throw new IOException("/Encrypt/U entry is missing");
+        byte[] ownerKey = encryption.GetOwnerKey() ?? throw new IOException("/Encrypt/O entry is missing");
+
+        byte[] passwordBytes = GetPasswordBytes(password, revision);
+        // A password that matches both entries authenticates as the owner.
+        byte[] recoveredUserPassword = ComputeKeyFromOwnerPassword(passwordBytes, ownerKey, revision, keyLengthBytes);
+        byte[] fileKey = ComputeEncryptionKey(recoveredUserPassword, ownerKey, permissions, docId,
+            revision, keyLengthBytes, encryptMetadata);
+        bool isOwnerPassword = IsUserPassword(fileKey, userKey, docId, revision);
+        if (!isOwnerPassword)
         {
-            throw new IOException("Encryption dictionary is missing /O or /U entry.");
-        }
-
-        bool isUserPassword = false;
-        bool isOwnerPassword = false;
-        byte[]? fileKey = null;
-
-        // Try authenticating as user password.
-        byte[] userPasswordBytes = GetPasswordBytes(password);
-        fileKey = ComputeEncryptionKey(userPasswordBytes, ownerKey, permissions, docId, revision, keyLengthBytes, encryptMetadata);
-        isUserPassword = IsUserPassword(fileKey, userKey, docId, revision);
-
-        if (!isUserPassword)
-        {
-            // Try authenticating as owner password.
-            byte[] keyFromOwner = ComputeKeyFromOwnerPassword(GetPasswordBytes(password), ownerKey, revision, keyLengthBytes);
-            isOwnerPassword = IsUserPassword(keyFromOwner, userKey, docId, revision);
-            if (isOwnerPassword)
+            fileKey = ComputeEncryptionKey(passwordBytes, ownerKey, permissions, docId,
+                revision, keyLengthBytes, encryptMetadata);
+            if (!IsUserPassword(fileKey, userKey, docId, revision))
             {
-                fileKey = keyFromOwner;
+                throw new InvalidPasswordException("Cannot decrypt PDF, the password is incorrect.");
             }
-        }
-
-        if (!isUserPassword && !isOwnerPassword)
-        {
-            throw new InvalidPasswordException("Cannot decrypt PDF, the password is incorrect.");
         }
 
         if (revision == Revision4 && fileKey.Length < 16)
@@ -181,37 +173,31 @@ public sealed class StandardSecurityHandler : SecurityHandler<ProtectionPolicy>
         SetAES(useAes);
         SetDecryptMetadata(encryptMetadata);
 
-        // Compute access permission from the permission integer.
-        AccessPermission ap = new(permissions);
-        if (isOwnerPassword)
-        {
-            ap = AccessPermission.GetOwnerAccessPermission();
-        }
-
-        ap.SetReadOnly();
-        SetCurrentAccessPermission(ap);
+        SetAccessPermission(isOwnerPassword, permissions);
 
     }
 
-    private static void ValidatePerms(
+    private static int ValidatePerms(
         PDEncryption encryption,
         int dictionaryPermissions,
         bool encryptMetadata,
         byte[] fileKey)
     {
         byte[]? encryptedPerms = encryption.GetPerms();
-        if (encryptedPerms is null || encryptedPerms.Length != 16)
+        if (encryptedPerms is null || encryptedPerms.Length < 16)
         {
-            return;
+            LOG.LogWarning("Verification of permissions failed (Perms missing or too short)");
+            return 0;
         }
 
-        byte[] perms = AesDecryptPermissions(fileKey, encryptedPerms);
+        byte[] perms = AesDecryptPermissions(fileKey, encryptedPerms[..16]);
         if (perms[9] != (byte)'a' || perms[10] != (byte)'d' || perms[11] != (byte)'b')
         {
             LOG.LogWarning("Verification of permissions failed (constant)");
+            return 0;
         }
 
-        int permsP = BitConverter.ToInt32(perms, 0);
+        int permsP = BinaryPrimitives.ReadInt32LittleEndian(perms);
         if (permsP != dictionaryPermissions)
         {
             LOG.LogWarning("Verification of permissions failed ({ActualPermissions} != {ExpectedPermissions})",
@@ -222,6 +208,8 @@ public sealed class StandardSecurityHandler : SecurityHandler<ProtectionPolicy>
         {
             LOG.LogWarning("Verification of permissions failed (EncryptMetadata)");
         }
+
+        return permsP & dictionaryPermissions;
     }
 
     private static byte[] AesDecryptPermissions(byte[] key, byte[] data)
@@ -444,43 +432,42 @@ public sealed class StandardSecurityHandler : SecurityHandler<ProtectionPolicy>
 
     private void PrepareForDecryptionRev56(PDEncryption encryption, string password, int revision)
     {
-        byte[] passwordBytes = Encoding.UTF8.GetBytes(password);
+        byte[] passwordBytes = GetPasswordBytes(password, revision);
 
-        byte[]? ownerKey = encryption.GetOwnerKey();
-        byte[]? userKey = encryption.GetUserKey();
+        byte[] userKey = encryption.GetUserKey() ?? throw new IOException("/Encrypt/U entry is missing");
+        byte[] ownerKey = encryption.GetOwnerKey() ?? throw new IOException("/Encrypt/O entry is missing");
         byte[]? oeKey = encryption.GetOwnerEncryptionKey();
         byte[]? ueKey = encryption.GetUserEncryptionKey();
 
-        if (ownerKey is null || userKey is null || oeKey is null || ueKey is null)
+        if (oeKey is null || ueKey is null)
         {
             throw new IOException("Encryption dictionary is missing required rev-5/6 entries.");
         }
 
-        byte[]? fileKey = null;
-        bool isOwner = false;
-
-        // Try user password: hash(password + userKey[32..39]) must equal userKey[0..31].
-        byte[] userHash = ComputeRev56Hash(passwordBytes, userKey[32..40], Array.Empty<byte>(), revision);
-        if (ConstantTimeEquals(userHash, userKey[..32]))
+        if (userKey.Length < 48 || ownerKey.Length < 48)
         {
-            byte[] userKeyHash = ComputeRev56Hash(passwordBytes, userKey[40..48], Array.Empty<byte>(), revision);
-            fileKey = AesDecrypt256(userKeyHash, ueKey);
+            throw new IOException("Encryption dictionary contains an incomplete user or owner key.");
+        }
+
+        byte[] fileKey;
+        byte[] userEntry = userKey[..48];
+        byte[] ownerHash = ComputeRev56Hash(passwordBytes, ownerKey[32..40], userEntry, revision);
+        bool isOwner = ConstantTimeEquals(ownerHash, ownerKey[..32]);
+        if (isOwner)
+        {
+            byte[] ownerKeyHash = ComputeRev56Hash(passwordBytes, ownerKey[40..48], userEntry, revision);
+            fileKey = AesDecrypt256(ownerKeyHash, oeKey);
         }
         else
         {
-            // Try owner password.
-            byte[] ownerHash = ComputeRev56Hash(passwordBytes, ownerKey[32..40], userKey[..48], revision);
-            if (ConstantTimeEquals(ownerHash, ownerKey[..32]))
+            byte[] userHash = ComputeRev56Hash(passwordBytes, userKey[32..40], [], revision);
+            if (!ConstantTimeEquals(userHash, userKey[..32]))
             {
-                byte[] ownerKeyHash = ComputeRev56Hash(passwordBytes, ownerKey[40..48], userKey[..48], revision);
-                fileKey = AesDecrypt256(ownerKeyHash, oeKey);
-                isOwner = true;
+                throw new InvalidPasswordException("Cannot decrypt PDF, the password is incorrect.");
             }
-        }
 
-        if (fileKey is null)
-        {
-            throw new InvalidPasswordException("Cannot decrypt PDF, the password is incorrect.");
+            byte[] userKeyHash = ComputeRev56Hash(passwordBytes, userKey[40..48], [], revision);
+            fileKey = AesDecrypt256(userKeyHash, ueKey);
         }
 
         SetEncryptionKey(fileKey);
@@ -488,10 +475,19 @@ public sealed class StandardSecurityHandler : SecurityHandler<ProtectionPolicy>
         SetAES(true);
         SetDecryptMetadata(encryption.IsEncryptMetaData());
 
-        AccessPermission ap = isOwner ? AccessPermission.GetOwnerAccessPermission() : new AccessPermission(encryption.GetPermissions());
-        ap.SetReadOnly();
-        SetCurrentAccessPermission(ap);
-        ValidatePerms(encryption, encryption.GetPermissions(), encryption.IsEncryptMetaData(), fileKey);
+        int permissions = ValidatePerms(encryption, encryption.GetPermissions(), encryption.IsEncryptMetaData(), fileKey);
+        SetAccessPermission(isOwner, permissions);
+    }
+
+    private void SetAccessPermission(bool isOwner, int permissions)
+    {
+        AccessPermission access = isOwner ? AccessPermission.GetOwnerAccessPermission() : new AccessPermission(permissions);
+        if (!isOwner)
+        {
+            access.SetReadOnly();
+        }
+
+        SetCurrentAccessPermission(access);
     }
 
     // -----------------------------------------------------------------------
@@ -568,7 +564,7 @@ public sealed class StandardSecurityHandler : SecurityHandler<ProtectionPolicy>
 
     /// <summary>
     /// Derives the RC4 key from the owner password, then uses it to decrypt /O and recover the
-    /// user password bytes; returns the file key that those bytes would produce.
+    /// padded user password bytes used to derive the file key.
     /// </summary>
     internal static byte[] ComputeKeyFromOwnerPassword(
         byte[] ownerPassword,
@@ -731,10 +727,14 @@ public sealed class StandardSecurityHandler : SecurityHandler<ProtectionPolicy>
         return result;
     }
 
-    private static byte[] GetPasswordBytes(string password)
+    private static byte[] GetPasswordBytes(string password, int revision = Revision4)
     {
-        // PDF spec says to use the Latin-1 encoding of the password string.
-        return Encoding.Latin1.GetBytes(password);
+        return revision switch
+        {
+            Revision5 => Encoding.UTF8.GetBytes(password),
+            Revision6 => Encoding.UTF8.GetBytes(SaslPrep.SaslPrepQuery(password)),
+            _ => Encoding.Latin1.GetBytes(password)
+        };
     }
 
     private static byte[] GetFirstDocumentId(COSArray? documentIdArray)

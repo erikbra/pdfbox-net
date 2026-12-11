@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: tools/src/main/java/org/apache/pdfbox/tools/Decrypt.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -74,7 +74,7 @@ public static class Decrypt
             throw new IOException("Document is not encrypted.");
         }
 
-        if (!document.GetCurrentAccessPermission().IsOwnerPermission())
+        if (!OutputEncryption.IsOwner(document))
         {
             throw new IOException("You are only allowed to decrypt a document with the owner password.");
         }

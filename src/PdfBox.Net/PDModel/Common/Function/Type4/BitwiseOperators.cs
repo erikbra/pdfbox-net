@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/type4/BitwiseOperators.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -55,7 +55,25 @@ internal static class BitwiseOperators
     internal sealed class And : AbstractLogicalOperator { protected override bool ApplyForBoolean(bool a, bool b) => a && b; protected override int ApplyForInteger(int a, int b) => a & b; }
     internal sealed class Bitshift : Operator { public void Execute(ExecutionContext c) { int shift = Convert.ToInt32(c.GetStack().Pop()); int value = Convert.ToInt32(c.GetStack().Pop()); c.GetStack().Push(shift < 0 ? value >> Math.Abs(shift) : value << shift); } }
     internal sealed class False : Operator { public void Execute(ExecutionContext c) => c.GetStack().Push(false); }
-    internal sealed class Not : Operator { public void Execute(ExecutionContext c) { object op1 = c.GetStack().Pop(); if (op1 is bool b) c.GetStack().Push(!b); else if (op1 is int i) c.GetStack().Push(-i); else throw new InvalidCastException("Operand must be bool or int"); } }
+    internal sealed class Not : Operator
+    {
+        public void Execute(ExecutionContext context)
+        {
+            ExecutionStack stack = context.GetStack();
+            object operand = stack.Pop();
+            switch (operand)
+            {
+                case bool boolean:
+                    stack.Push(!boolean);
+                    break;
+                case int integer:
+                    stack.Push(~integer);
+                    break;
+                default:
+                    throw new InvalidCastException("Operand must be bool or int");
+            }
+        }
+    }
     internal sealed class Or : AbstractLogicalOperator { protected override bool ApplyForBoolean(bool a, bool b) => a || b; protected override int ApplyForInteger(int a, int b) => a | b; }
     internal sealed class True : Operator { public void Execute(ExecutionContext c) => c.GetStack().Push(true); }
     internal sealed class Xor : AbstractLogicalOperator { protected override bool ApplyForBoolean(bool a, bool b) => a ^ b; protected override int ApplyForInteger(int a, int b) => a ^ b; }

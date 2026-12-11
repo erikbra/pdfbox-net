@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: tools/src/main/java/org/apache/pdfbox/tools/DecompressObjectstreams.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -36,12 +36,63 @@ public static class DecompressObjectstreams
         return WriteDecodedDoc.Run(args, error);
     }
 
+    internal static int RunDecompressCommand(string[] args, TextWriter error)
+    {
+        string? input = null;
+        string? output = null;
+        string? password = null;
+        try
+        {
+            for (int i = 0; i < args.Length; i++)
+            {
+                string option = args[i];
+                switch (option)
+                {
+                    case "-i":
+                    case "--input":
+                        input = ToolSupport.ReadOptionValue(args, ref i, option);
+                        break;
+                    case "-o":
+                    case "--output":
+                        output = ToolSupport.ReadOptionValue(args, ref i, option);
+                        break;
+                    case "-password":
+                        password = ToolSupport.ReadOptionValue(args, ref i, option);
+                        break;
+                    default:
+                        throw new ArgumentException($"Unknown option: {option}");
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(input))
+            {
+                throw new ArgumentException("Missing required option -i/--input.");
+            }
+            Rewrite(input, output ?? input, password);
+            return 0;
+        }
+        catch (ArgumentException ex)
+        {
+            return ToolSupport.Usage(error, ex.Message);
+        }
+        catch (IOException ex)
+        {
+            return ToolSupport.IoError(error, "decompressing PDF document", ex);
+        }
+    }
+
     public static void Rewrite(string inputFile, string outputFile, string? password = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(inputFile);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputFile);
 
         using PDDocument document = Loader.LoadPDF(inputFile, password);
+        if (!OutputEncryption.IsOwner(document))
+        {
+            throw new ArgumentException("You are only allowed to decompress an encrypted document with the owner password.");
+        }
+
+        document.SetAllSecurityToBeRemoved(true);
         document.Save(outputFile);
     }
 }

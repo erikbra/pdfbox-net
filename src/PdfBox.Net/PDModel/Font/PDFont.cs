@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDFont.java
  * PDFBOX_SOURCE_COMMIT: b07158974a4dbbcebf0e33d3797b9f0655cc62d9
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: cab997139d253eba7d4a520c209437b66ed12c90
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -47,6 +47,9 @@ public abstract class PDFont : PDFontLike
     private static readonly COSName FontDescriptorKey = COSName.GetPDFName("FontDescriptor");
 
     protected readonly COSDictionary FontDictionary;
+    // Standard 14 font instances can be shared concurrently.
+    protected readonly System.Collections.Concurrent.ConcurrentDictionary<int, byte[]> CodepointToEncodingMap = new();
+    protected readonly System.Collections.Concurrent.ConcurrentDictionary<int, float> CodepointToWidthMap = new();
 
     private readonly float[]? _widths;
     private readonly int _firstChar;
@@ -80,6 +83,16 @@ public abstract class PDFont : PDFontLike
     public virtual bool IsVertical() => false;
 
     public virtual bool IsEmbedded() => false;
+
+    /// <summary>Adds the given Unicode code point to the subset.</summary>
+    /// <param name="codePoint">Unicode code point.</param>
+    public virtual void AddToSubset(int codePoint) => throw new NotSupportedException("This font does not support subsetting.");
+
+    /// <summary>Replaces this font with a subset containing only the selected Unicode characters.</summary>
+    public virtual void Subset() => throw new NotSupportedException("This font does not support subsetting.");
+
+    /// <summary>Returns true if this font will be subset when embedded.</summary>
+    public virtual bool WillBeSubset() => false;
 
     public virtual bool IsDamaged() => false;
 
@@ -134,6 +147,32 @@ public abstract class PDFont : PDFontLike
     }
 
     /// <summary>
+    /// Encodes Unicode text for use in a PDF content stream.
+    /// </summary>
+    /// <param name="text">The Unicode text to encode.</param>
+    /// <returns>The font-specific character code bytes.</returns>
+    public virtual byte[] Encode(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        using MemoryStream output = new(Math.Max(32, text.Length));
+        foreach (System.Text.Rune rune in text.EnumerateRunes())
+        {
+            output.Write(Encode(rune.Value));
+        }
+
+        return output.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes one Unicode code point for use in a PDF content stream.
+    /// </summary>
+    protected virtual byte[] Encode(int unicode)
+    {
+        throw new NotSupportedException($"Encoding text with font {GetName()} is not implemented.");
+    }
+
+    /// <summary>
     /// Returns the glyph displacement in text space units.
     /// </summary>
     /// <param name="code">The character code.</param>
@@ -155,18 +194,26 @@ public abstract class PDFont : PDFontLike
 
     /// <summary>
     /// Returns the total advance width of the given string in 1/1000ths of a text space unit.
-    /// This is a simplified implementation that treats each character as a single-byte code,
-    /// which is correct for WinAnsiEncoded Type1 fonts but may be inaccurate for multi-byte encodings.
+    /// Widths are cached by Unicode code point after encoding with the font's encoding.
     /// </summary>
     public virtual float GetStringWidth(string text)
     {
-        float totalWidth = 0f;
-        foreach (char c in text)
+        float width = 0;
+        foreach (System.Text.Rune rune in text.EnumerateRunes())
         {
-            totalWidth += GetWidth((int)c);
+            if (!CodepointToWidthMap.TryGetValue(rune.Value, out float codepointWidth))
+            {
+                codepointWidth = 0;
+                foreach (byte code in Encode(rune.Value)) codepointWidth += GetWidth(code);
+                CodepointToWidthMap[rune.Value] = codepointWidth;
+            }
+            width += codepointWidth;
         }
-        return totalWidth;
+        return width;
     }
+
+    /// <summary>Returns the explicit ToUnicode CMap, if present.</summary>
+    protected CMap? GetToUnicodeCMap() => _toUnicodeCMap;
 
     public virtual string? ToUnicode(int code, GlyphList glyphList)
     {
@@ -194,6 +241,13 @@ public abstract class PDFont : PDFontLike
         return ToUnicodeFallback(code, glyphList);
     }
 
+    /// <summary>
+    /// Whether Encode derives codes from a substitute font program rather than from this font's
+    /// encoding, so that the codes need not exist in the PDF.
+    /// </summary>
+    /// <returns>True if encoded codes depend on the installed substitute.</returns>
+    protected virtual bool IsEncodedViaSubstitute() => false;
+
     public virtual float GetSpaceWidth()
     {
         if (_fontWidthOfSpace.CompareTo(-1f) != 0)
@@ -213,14 +267,18 @@ public abstract class PDFont : PDFontLike
             }
             else
             {
-                try
+                if (!IsEncodedViaSubstitute())
                 {
-                    _fontWidthOfSpace = GetStringWidth(" ");
-                }
-                catch (Exception ex)
-                {
-                    LOG.LogDebug(ex, "{ErrorMessage}", ex.Message);
-                    // Keep Java PDFBox's fallback path when a font cannot encode a space.
+                    try
+                    {
+                        // PDFBOX-5920: try with encoding, which gets the correct code.
+                        _fontWidthOfSpace = GetStringWidth(" ");
+                    }
+                    catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
+                    {
+                        // Happens if space is not available in the font or encoding isn't implemented.
+                        LOG.LogDebug(ex, "{ErrorMessage}", ex.Message);
+                    }
                 }
 
                 if (_fontWidthOfSpace <= 0)
@@ -242,10 +300,7 @@ public abstract class PDFont : PDFontLike
             _fontWidthOfSpace = 250f;
         }
 
-        if (LOG.IsEnabled(LogLevel.Debug))
-        {
-            LOG.LogDebug("Space width for font {FontName} is {SpaceWidth}", GetName(), _fontWidthOfSpace);
-        }
+        LOG.LogDebug("Space width for font {FontName} is {SpaceWidth}", GetName(), _fontWidthOfSpace);
 
         return _fontWidthOfSpace;
     }

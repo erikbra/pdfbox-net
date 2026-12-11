@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: tools/src/main/java/org/apache/pdfbox/tools/PrintPDF.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -26,12 +26,16 @@
  */
 
 using PdfBox.Net.PDModel;
+using PdfBox.Net.PDModel.Encryption;
 using PdfBox.Net.Printing;
+using PdfBox.Net.Rendering;
 
 namespace PdfBox.Net.Tools;
 
 public static class PrintPDF
 {
+    private const int LowQualityDpi = 150;
+
     public static void Run() => throw ToolSupport.NotSupported(nameof(PrintPDF));
 
     public static int Run(string[] args, TextWriter? error = null)
@@ -40,7 +44,7 @@ public static class PrintPDF
         try
         {
             PrintPDFOptions options = ParseOptions(args);
-            Print(options.InputFile, options.Password, options.PrinterName);
+            Print(options.InputFile, options.Password, options.PrinterName, options.Subsampling, options.Hinting);
             return 0;
         }
         catch (ArgumentException ex)
@@ -61,13 +65,35 @@ public static class PrintPDF
     }
 
     public static void Print(string inputFile, string? password = null, string? printerName = null)
+        => Print(inputFile, password, printerName, subsampling: false, hinting: false);
+
+    public static void Print(string inputFile, string? password, string? printerName, bool subsampling, bool hinting)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(inputFile);
         using PDDocument document = Loader.LoadPDF(inputFile, password);
-        PDFPrinter printer = new(document)
+        AccessPermission permission = document.GetCurrentAccessPermission();
+        if (!permission.CanPrint())
+        {
+            throw new ArgumentException("You do not have permission to print the document.");
+        }
+
+        var form = document.GetDocumentCatalog().GetAcroForm();
+        if (form is not null && form.GetNeedAppearances())
+        {
+            form.RefreshAppearances();
+        }
+        PDFRenderer renderer = new(document);
+        renderer.SetSubsamplingAllowed(subsampling);
+        renderer.SetHintingEnabled(hinting);
+        PDFPrinter printer = new(document, renderer)
         {
             PrinterName = printerName
         };
+        // Faithful printing permission first applies at security handler revision 3.
+        if (document.IsEncrypted() && document.GetEncryption()!.GetRevision() >= 3 && !permission.CanPrintFaithful())
+        {
+            printer.Dpi = LowQualityDpi;
+        }
         printer.Print();
     }
 
@@ -77,6 +103,8 @@ public static class PrintPDF
         string? input = null;
         string? password = null;
         string? printerName = null;
+        bool subsampling = false;
+        bool hinting = false;
 
         for (int i = 0; i < args.Length; i++)
         {
@@ -93,6 +121,12 @@ public static class PrintPDF
                 case "-printerName":
                     printerName = ReadOptionValue(args, ref i, arg);
                     break;
+                case "-subsampling":
+                    subsampling = true;
+                    break;
+                case "-hinting":
+                    hinting = true;
+                    break;
                 default:
                     throw new ArgumentException($"Unknown option: {arg}");
             }
@@ -103,7 +137,7 @@ public static class PrintPDF
             throw new ArgumentException("Missing required option -i/--input.");
         }
 
-        return new PrintPDFOptions(input, password, printerName);
+        return new PrintPDFOptions(input, password, printerName, subsampling, hinting);
     }
 
     private static string ReadOptionValue(string[] args, ref int index, string optionName)
@@ -116,5 +150,5 @@ public static class PrintPDF
         return args[++index];
     }
 
-    private sealed record PrintPDFOptions(string InputFile, string? Password, string? PrinterName);
+    private sealed record PrintPDFOptions(string InputFile, string? Password, string? PrinterName, bool Subsampling, bool Hinting);
 }

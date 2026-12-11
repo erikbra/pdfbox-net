@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/FontMapperImpl.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -30,6 +30,7 @@ namespace PdfBox.Net.PDModel.Font;
 public sealed class DefaultFontProvider : FontMapper
 {
     private readonly FileSystemFontProvider _provider;
+    private readonly Lazy<FontMapperImpl> _mapper;
 
     public DefaultFontProvider()
         : this(new FileSystemFontProvider())
@@ -39,7 +40,11 @@ public sealed class DefaultFontProvider : FontMapper
     internal DefaultFontProvider(FileSystemFontProvider provider)
     {
         _provider = provider ?? throw new ArgumentNullException(nameof(provider));
+        _mapper = new(() => new FontMapperImpl(_provider));
     }
+
+    public CIDFontMapping? GetCIDFont(string baseFont, PDFontDescriptor? descriptor, PDCIDSystemInfo? systemInfo) =>
+        _mapper.Value.GetCIDFont(baseFont, descriptor, systemInfo);
 
     public string? FindFontFile(string postScriptName)
     {

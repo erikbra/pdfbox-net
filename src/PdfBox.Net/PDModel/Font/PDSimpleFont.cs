@@ -38,9 +38,11 @@ public abstract partial class PDSimpleFont : PDVectorFont
 {
     private static ILogger<PDSimpleFont> LOG => PdfBoxLogging.CreateLogger<PDSimpleFont>();
 
+    private static readonly COSName BaseFontKey = COSName.GetPDFName("BaseFont");
     private static readonly COSName FontDescriptorKey = COSName.GetPDFName("FontDescriptor");
 
     private readonly Encoding.Encoding _encoding;
+    private readonly GlyphList _glyphList;
     private readonly HashSet<int> _noUnicode = [];
 
     protected Encoding.Encoding FontEncoding => _encoding;
@@ -62,6 +64,9 @@ public abstract partial class PDSimpleFont : PDVectorFont
         }
 
         _encoding = encoding ?? DictionaryEncoding.ResolveEncoding(fontDictionary);
+        _glyphList = Standard14Fonts.GetMappedFontName(fontDictionary.GetNameAsString(BaseFontKey)) == "ZapfDingbats"
+            ? GlyphList.GetZapfDingbats()
+            : GlyphList.GetAdobeGlyphList();
     }
 
     public Encoding.Encoding GetEncoding() => _encoding;
@@ -134,6 +139,27 @@ public abstract partial class PDSimpleFont : PDVectorFont
         {
             return 0;
         }
+    }
+
+    protected override byte[] Encode(int unicode)
+    {
+        if (CodepointToEncodingMap.TryGetValue(unicode, out byte[]? cached))
+        {
+            return cached;
+        }
+
+        string glyphName = _glyphList.CodePointToName(unicode);
+        int? code = _encoding.GetCode(glyphName);
+        if (glyphName == ".notdef" || code is null || code < byte.MinValue || code > byte.MaxValue)
+        {
+            throw new ArgumentException(
+                $"U+{unicode:X4} ('{glyphName}') is not available in font {GetName()}, encoding: {_encoding.GetEncodingName()}.",
+                nameof(unicode));
+        }
+
+        byte[] encoded = [(byte)code.Value];
+        CodepointToEncodingMap[unicode] = encoded;
+        return encoded;
     }
 
     public override float GetStringWidth(string text)

@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-08-14T20:20:17.198Z",
+  "generated_at_utc": "2026-12-11T15:28:41.427Z",
   "upstream_repository": "apache/pdfbox",
-  "upstream_branch": "2902dd4e5fcca22bda75327a5570c0ea9936a904",
+  "upstream_branch": "3.0",
   "excluded_upstream_modules": [
     "pdfbox-layout-fop",
     "preflight",
@@ -12,11 +12,11 @@
     "preflight": 116,
     "preflight-app": 0
   },
-  "upstream_head": "2902dd4e5fcca22bda75327a5570c0ea9936a904",
-  "tracked_parity_baseline_commit": "2902dd4e5fcca22bda75327a5570c0ea9936a904",
+  "upstream_head": "ef2191b0a027c49f663ac266609e041b39e43889",
+  "tracked_parity_baseline_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
   "canonical_mapping_method": "mapped = provenance(PDFBOX_SOURCE_PATH) UNION traceability(source_path)",
-  "total": 1078,
-  "mapped": 1078,
+  "total": 1096,
+  "mapped": 1096,
   "missing": 0,
   "modules": [
     {
@@ -28,22 +28,22 @@
     },
     {
       "module": "debugger",
-      "java_files": 91,
-      "mapped": 91,
+      "java_files": 92,
+      "mapped": 92,
       "missing": 0,
       "pct": 100.0
     },
     {
       "module": "examples",
-      "java_files": 94,
-      "mapped": 94,
+      "java_files": 93,
+      "mapped": 93,
       "missing": 0,
       "pct": 100.0
     },
     {
       "module": "fontbox",
-      "java_files": 143,
-      "mapped": 143,
+      "java_files": 158,
+      "mapped": 158,
       "missing": 0,
       "pct": 100.0
     },
@@ -56,8 +56,8 @@
     },
     {
       "module": "pdfbox",
-      "java_files": 625,
-      "mapped": 625,
+      "java_files": 627,
+      "mapped": 627,
       "missing": 0,
       "pct": 100.0
     },
@@ -70,8 +70,8 @@
     },
     {
       "module": "tools",
-      "java_files": 26,
-      "mapped": 26,
+      "java_files": 27,
+      "mapped": 27,
       "missing": 0,
       "pct": 100.0
     },
@@ -93,15 +93,15 @@
     },
     {
       "family": "debugger:debugger",
-      "java_files": 91,
-      "mapped": 91,
+      "java_files": 92,
+      "mapped": 92,
       "missing": 0,
       "pct": 100.0
     },
     {
       "family": "examples:examples",
-      "java_files": 94,
-      "mapped": 94,
+      "java_files": 93,
+      "mapped": 93,
       "missing": 0,
       "pct": 100.0
     },
@@ -149,8 +149,8 @@
     },
     {
       "family": "fontbox:ttf",
-      "java_files": 82,
-      "mapped": 82,
+      "java_files": 97,
+      "mapped": 97,
       "missing": 0,
       "pct": 100.0
     },
@@ -226,8 +226,8 @@
     },
     {
       "family": "pdfbox:pdmodel",
-      "java_files": 435,
-      "mapped": 435,
+      "java_files": 436,
+      "mapped": 436,
       "missing": 0,
       "pct": 100.0
     },
@@ -247,8 +247,8 @@
     },
     {
       "family": "pdfbox:text",
-      "java_files": 6,
-      "mapped": 6,
+      "java_files": 7,
+      "mapped": 7,
       "missing": 0,
       "pct": 100.0
     },
@@ -268,8 +268,8 @@
     },
     {
       "family": "tools:tools",
-      "java_files": 26,
-      "mapped": 26,
+      "java_files": 27,
+      "mapped": 27,
       "missing": 0,
       "pct": 100.0
     },
@@ -303,9 +303,9 @@
     }
   ],
   "traceability_status_counts": {
-    "total_rows": 821,
-    "in-sync": 821,
-    "partially-in-sync": 0,
+    "total_rows": 928,
+    "in-sync": 907,
+    "partially-in-sync": 21,
     "partial": 0
   },
   "top_missing_modules": {}

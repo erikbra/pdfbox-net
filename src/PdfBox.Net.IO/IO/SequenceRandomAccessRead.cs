@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: io/src/main/java/org/apache/pdfbox/io/SequenceRandomAccessRead.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -29,6 +29,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Microsoft.Extensions.Logging;
+using PdfBox.Net.Logging;
 
 namespace PdfBox.Net.IO;
 
@@ -37,6 +39,8 @@ namespace PdfBox.Net.IO;
 /// </summary>
 public class SequenceRandomAccessRead : RandomAccessRead
 {
+    private static ILogger<SequenceRandomAccessRead> LOG => PdfBoxLogging.CreateLogger<SequenceRandomAccessRead>();
+
     private readonly List<RandomAccessRead> _readerList;
     private readonly long[] _startPositions;
     private readonly long[] _endPositions;
@@ -60,14 +64,13 @@ public class SequenceRandomAccessRead : RandomAccessRead
             throw new ArgumentException("Missing input parameter");
         }
 
-        if (randomAccessReadList.Count == 0)
-        {
-            throw new ArgumentException("Empty list");
-        }
-
         _readerList = randomAccessReadList
             .Where(r => r.Length() > 0)
             .ToList();
+        if (_readerList.Count == 0)
+        {
+            throw new ArgumentException("Empty list");
+        }
 
         _currentRandomAccessRead = _readerList[_currentIndex];
         _numberOfReader = _readerList.Count;
@@ -84,9 +87,10 @@ public class SequenceRandomAccessRead : RandomAccessRead
 
     public void Close()
     {
+        IOException? firstException = null;
         foreach (RandomAccessRead randomAccessRead in _readerList)
         {
-            randomAccessRead.Close();
+            firstException = IOUtils.CloseAndLogException(randomAccessRead, LOG, "RandomAccessRead", firstException);
         }
 
         _readerList.Clear();
@@ -152,7 +156,10 @@ public class SequenceRandomAccessRead : RandomAccessRead
             bytesRead += additional;
         }
 
-        _currentPosition += bytesRead;
+        if (bytesRead > 0)
+        {
+            _currentPosition += bytesRead;
+        }
         return bytesRead;
     }
 

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: tools/src/main/java/org/apache/pdfbox/tools/PDFMerger.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -26,6 +26,7 @@
  */
 
 using PdfBox.Net.MultiPdf;
+using PdfBox.Net.PDModel;
 
 namespace PdfBox.Net.Tools;
 
@@ -37,7 +38,7 @@ public static class PDFMerger
         try
         {
             MergeOptions options = ParseOptions(args);
-            Merge(options.OutputFile, options.InputFiles.ToArray());
+            Merge(options.OutputFile, options.InputFiles.ToArray(), options.Password, options.OwnerPassword, error);
             return 0;
         }
         catch (ArgumentException ex)
@@ -51,6 +52,11 @@ public static class PDFMerger
     }
 
     public static void Merge(string destinationFileName, params string[] sourceFiles)
+        => Merge(destinationFileName, sourceFiles, password: null);
+
+    /// <summary>Merges PDFs and preserves the permissions shared by the encrypted inputs.</summary>
+    public static void Merge(string destinationFileName, string[] sourceFiles, string? password,
+        string? ownerPassword = null, TextWriter? messages = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(destinationFileName);
         ArgumentNullException.ThrowIfNull(sourceFiles);
@@ -59,17 +65,27 @@ public static class PDFMerger
             throw new ArgumentException("At least one input PDF is required.", nameof(sourceFiles));
         }
 
-        PDFMergerUtility merger = new()
+        PDFMergerUtility merger = new();
+        OutputEncryption encryption = new(password, ownerPassword);
+        using PDDocument destination = new();
+        foreach (string sourceFile in sourceFiles)
         {
-            DestinationFileName = destinationFileName,
-        };
+            using PDDocument source = Loader.LoadPDF(sourceFile, ownerPassword ?? password);
+            if (ownerPassword is not null && !OutputEncryption.IsOwner(source))
+            {
+                throw new ArgumentException($"Error: The owner password is not correct for {sourceFile}.");
+            }
+            if (!source.GetCurrentAccessPermission().CanAssembleDocument())
+            {
+                throw new ArgumentException($"You do not have permission to merge {sourceFile}.");
+            }
 
-        foreach (string source in sourceFiles)
-        {
-            merger.AddSource(source);
+            encryption.AddInput(source);
+            merger.AppendDocument(destination, source);
         }
 
-        merger.MergeDocuments();
+        encryption.Apply(destination, messages ?? Console.Error);
+        destination.Save(destinationFileName);
     }
 
     private static MergeOptions ParseOptions(string[]? args)
@@ -77,6 +93,8 @@ public static class PDFMerger
         args ??= [];
         List<string> inputs = [];
         string? output = null;
+        string? password = null;
+        string? ownerPassword = null;
 
         for (int i = 0; i < args.Length; i++)
         {
@@ -100,6 +118,12 @@ public static class PDFMerger
                 case "--output":
                     output = ToolSupport.ReadOptionValue(args, ref i, arg);
                     break;
+                case "-password":
+                    password = ToolSupport.ReadOptionValue(args, ref i, arg);
+                    break;
+                case "-ownerPassword":
+                    ownerPassword = ToolSupport.ReadOptionValue(args, ref i, arg);
+                    break;
                 default:
                     throw new ArgumentException($"Unknown option: {arg}");
             }
@@ -115,8 +139,8 @@ public static class PDFMerger
             throw new ArgumentException("Missing required option -o/--output.");
         }
 
-        return new MergeOptions(inputs, output);
+        return new MergeOptions(inputs, output, password, ownerPassword);
     }
 
-    private sealed record MergeOptions(List<string> InputFiles, string OutputFile);
+    private sealed record MergeOptions(List<string> InputFiles, string OutputFile, string? Password, string? OwnerPassword);
 }

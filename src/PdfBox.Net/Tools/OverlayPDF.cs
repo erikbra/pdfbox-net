@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: tools/src/main/java/org/apache/pdfbox/tools/OverlayPDF.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -26,6 +26,7 @@
  */
 
 using PdfBox.Net.MultiPdf;
+using PdfBox.Net.PDModel;
 
 namespace PdfBox.Net.Tools;
 
@@ -37,7 +38,7 @@ public static class OverlayPDF
         try
         {
             OverlayOptions options = ParseOptions(args);
-            Apply(options);
+            Apply(options, error);
             return 0;
         }
         catch (ArgumentException ex)
@@ -51,38 +52,92 @@ public static class OverlayPDF
     }
 
     public static void Apply(string inputFile, string overlayFile, string outputFile)
+        => Apply(inputFile, overlayFile, outputFile, password: null);
+
+    /// <summary>Applies the default overlay and preserves any input encryption restrictions.</summary>
+    public static void Apply(string inputFile, string overlayFile, string outputFile, string? password,
+        string? ownerPassword = null, TextWriter? messages = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(inputFile);
         ArgumentException.ThrowIfNullOrWhiteSpace(overlayFile);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputFile);
 
-        using Overlay overlay = new()
-        {
-            InputFile = inputFile,
-            DefaultOverlayFile = overlayFile,
-        };
-
-        using var overlaid = overlay.OverlayDocuments(new Dictionary<int, PdfBox.Net.PDModel.PDDocument>());
-        overlaid.Save(outputFile);
+        Apply(new OverlayOptions(inputFile, outputFile, overlayFile, null, null, null, null, null,
+            Overlay.Position.BACKGROUND, false, [], password, ownerPassword), messages ?? Console.Error);
     }
 
-    private static void Apply(OverlayOptions options)
+    private static void Apply(OverlayOptions options, TextWriter messages)
     {
-        using Overlay overlay = new()
+        Dictionary<string, PDDocument> overlayDocuments = new(StringComparer.Ordinal);
+        using PDDocument input = Loader.LoadPDF(options.InputFile, options.OwnerPassword ?? options.Password);
+        if (options.OwnerPassword is not null && !OutputEncryption.IsOwner(input))
         {
-            InputFile = options.InputFile,
-            DefaultOverlayFile = options.DefaultOverlayFile,
-            FirstPageOverlayFile = options.FirstPageOverlayFile,
-            LastPageOverlayFile = options.LastPageOverlayFile,
-            OddPageOverlayFile = options.OddPageOverlayFile,
-            EvenPageOverlayFile = options.EvenPageOverlayFile,
-            AllPagesOverlayFile = options.AllPagesOverlayFile,
-            OverlayPosition = options.Position,
-            AdjustRotation = options.AdjustRotation,
-        };
+            throw new ArgumentException($"Error: The owner password is not correct for {options.InputFile}.");
+        }
+        if (!input.GetCurrentAccessPermission().CanModify())
+        {
+            throw new ArgumentException($"You do not have permission to modify {options.InputFile}.");
+        }
 
-        using var overlaid = overlay.Process(options.SpecificPageOverlayFile);
-        overlaid.Save(options.OutputFile);
+        OutputEncryption encryption = new(options.Password, options.OwnerPassword);
+        encryption.AddInput(input);
+        try
+        {
+            using Overlay overlay = new()
+            {
+                InputPDF = input,
+                DefaultOverlayPDF = LoadOverlay(options.DefaultOverlayFile),
+                FirstPageOverlayPDF = LoadOverlay(options.FirstPageOverlayFile),
+                LastPageOverlayPDF = LoadOverlay(options.LastPageOverlayFile),
+                OddPageOverlayPDF = LoadOverlay(options.OddPageOverlayFile),
+                EvenPageOverlayPDF = LoadOverlay(options.EvenPageOverlayFile),
+                AllPagesOverlayPDF = LoadOverlay(options.AllPagesOverlayFile),
+                OverlayPosition = options.Position,
+                AdjustRotation = options.AdjustRotation,
+            };
+
+            Dictionary<int, PDDocument> specificPages = [];
+            foreach ((int page, string path) in options.SpecificPageOverlayFile)
+            {
+                specificPages[page] = LoadOverlay(path)!;
+            }
+
+            PDDocument result = overlay.OverlayDocuments(specificPages);
+            encryption.Apply(result, messages);
+            result.Save(options.OutputFile);
+        }
+        finally
+        {
+            foreach (PDDocument document in overlayDocuments.Values)
+            {
+                document.Dispose();
+            }
+        }
+
+        PDDocument? LoadOverlay(string? path)
+        {
+            if (path is null)
+            {
+                return null;
+            }
+            if (overlayDocuments.TryGetValue(path, out PDDocument? document))
+            {
+                return document;
+            }
+
+            document = Loader.LoadPDF(path, options.OwnerPassword ?? options.Password);
+            overlayDocuments.Add(path, document);
+            if (options.OwnerPassword is not null && !OutputEncryption.IsOwner(document))
+            {
+                throw new ArgumentException($"Error: The owner password is not correct for {path}.");
+            }
+            if (!document.GetCurrentAccessPermission().CanExtractContent())
+            {
+                throw new ArgumentException($"You do not have permission to use {path} as an overlay.");
+            }
+            encryption.AddInput(document);
+            return document;
+        }
     }
 
     private static OverlayOptions ParseOptions(string[]? args)
@@ -96,6 +151,8 @@ public static class OverlayPDF
         string? odd = null;
         string? even = null;
         string? allPages = null;
+        string? password = null;
+        string? ownerPassword = null;
         Overlay.Position position = Overlay.Position.BACKGROUND;
         bool adjustRotation = false;
         Dictionary<int, string> pageOverlays = [];
@@ -112,6 +169,12 @@ public static class OverlayPDF
                 case "-o":
                 case "--output":
                     output = ToolSupport.ReadOptionValue(args, ref i, arg);
+                    break;
+                case "-password":
+                    password = ToolSupport.ReadOptionValue(args, ref i, arg);
+                    break;
+                case "-ownerPassword":
+                    ownerPassword = ToolSupport.ReadOptionValue(args, ref i, arg);
                     break;
                 case "-default":
                     defaultOverlay = ToolSupport.ReadOptionValue(args, ref i, arg);
@@ -176,7 +239,9 @@ public static class OverlayPDF
             allPages,
             position,
             adjustRotation,
-            pageOverlays);
+            pageOverlays,
+            password,
+            ownerPassword);
     }
 
     private sealed record OverlayOptions(
@@ -190,5 +255,7 @@ public static class OverlayPDF
         string? AllPagesOverlayFile,
         Overlay.Position Position,
         bool AdjustRotation,
-        Dictionary<int, string> SpecificPageOverlayFile);
+        Dictionary<int, string> SpecificPageOverlayFile,
+        string? Password,
+        string? OwnerPassword);
 }

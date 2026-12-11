@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: io/src/main/java/org/apache/pdfbox/io/ScratchFile.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -68,6 +68,8 @@ public class ScratchFile : RandomAccessStreamCache
     /// <summary>The fixed size in bytes of each page.</summary>
     internal const int PageSize = 4096;
 
+    // Serializes Close and is never acquired while holding another lock.
+    private readonly object _closeLock = new();
     private readonly object _ioLock = new();
     private readonly object _freePageLock = new();
 
@@ -282,6 +284,7 @@ public class ScratchFile : RandomAccessStreamCache
     {
         lock (_freePageLock)
         {
+            CheckClosed();
             InitPages();
             int idx = NextSetBit(0);
 
@@ -499,6 +502,8 @@ public class ScratchFile : RandomAccessStreamCache
         var newBuffer = new ScratchFileBuffer(this);
         lock (_buffers)
         {
+            // Close sets the flag before taking the snapshot of open buffers.
+            CheckClosed();
             _buffers.Add(newBuffer);
         }
 
@@ -520,7 +525,7 @@ public class ScratchFile : RandomAccessStreamCache
     {
         lock (_freePageLock)
         {
-            for (int aIdx = off; aIdx < count; aIdx++)
+            for (int aIdx = off; aIdx < off + count; aIdx++)
             {
                 int pageIdx = pageIndexes[aIdx];
                 if (pageIdx >= 0 && pageIdx < _pageCount && !GetFreeBit(pageIdx))
@@ -542,16 +547,17 @@ public class ScratchFile : RandomAccessStreamCache
     /// </summary>
     public void Close()
     {
-        IOException? ioexc = null;
-
-        lock (_ioLock)
+        lock (_closeLock)
         {
-            if (_isClosed)
+            lock (_ioLock)
             {
-                return;
-            }
+                if (_isClosed)
+                {
+                    return;
+                }
 
-            _isClosed = true;
+                _isClosed = true;
+            }
 
             List<ScratchFileBuffer> buffersSnapshot;
             lock (_buffers)
@@ -560,21 +566,37 @@ public class ScratchFile : RandomAccessStreamCache
                 _buffers.Clear();
             }
 
-            foreach (ScratchFileBuffer buffer in buffersSnapshot)
+            IOException? closeException;
+            try
             {
-                if (!buffer.IsClosed())
+                // Closing buffers takes the free-page lock before the I/O lock.
+                foreach (ScratchFileBuffer buffer in buffersSnapshot)
                 {
-                    try
-                    {
-                        buffer.Close(false);
-                    }
-                    catch
-                    {
-                        // ignore close exceptions
-                    }
+                    buffer.Close(false);
+                }
+            }
+            finally
+            {
+                closeException = CloseScratchFile();
+                lock (_freePageLock)
+                {
+                    _freePageBits = Array.Empty<int>();
+                    _pageCount = 0;
                 }
             }
 
+            if (closeException != null)
+            {
+                throw closeException;
+            }
+        }
+    }
+
+    private IOException? CloseScratchFile()
+    {
+        IOException? closeException = null;
+        lock (_ioLock)
+        {
             if (_raf != null)
             {
                 try
@@ -583,7 +605,7 @@ public class ScratchFile : RandomAccessStreamCache
                 }
                 catch (IOException ioe)
                 {
-                    ioexc = ioe;
+                    closeException = ioe;
                 }
             }
 
@@ -597,22 +619,13 @@ public class ScratchFile : RandomAccessStreamCache
                         File.Delete(_scratchFileInfo.FullName);
                     }
                 }
-                catch (IOException ioe) when (ioexc == null)
+                catch (IOException ioe)
                 {
-                    ioexc = ioe;
+                    closeException ??= ioe;
                 }
             }
         }
 
-        lock (_freePageLock)
-        {
-            _freePageBits = Array.Empty<int>();
-            _pageCount = 0;
-        }
-
-        if (ioexc != null)
-        {
-            throw ioexc;
-        }
+        return closeException;
     }
 }

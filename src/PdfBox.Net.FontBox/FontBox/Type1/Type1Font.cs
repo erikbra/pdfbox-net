@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/type1/Type1Font.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -109,7 +109,7 @@ public sealed class Type1Font : FontBoxFont, EncodedFont, Type1CharStringReader
             throw new IOException($"Type 1 glyph '{name}' was not found.");
         }
 
-        return _charStringCache.GetOrAdd(name, key => new Type1CharString(GetFontName(), key, bytes));
+        return _charStringCache.GetOrAdd(name, key => new Type1CharString(this, GetFontName(), key, bytes, _subrs));
     }
 
     public string GetFontName() => GetStringProperty("FontName") ?? string.Empty;

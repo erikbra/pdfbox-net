@@ -283,4 +283,12 @@ public class SequenceRandomAccessReadTest
             sequenceRandomAccessRead.Close();
         }
     }
+
+    [Fact]
+    public void RejectsListWithNoReadableSources()
+    {
+        using RandomAccessReadBuffer empty = new(Array.Empty<byte>());
+
+        Assert.Throws<ArgumentException>(() => new SequenceRandomAccessRead([empty]));
+    }
 }

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/type4/StackOperators.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -50,17 +50,46 @@ internal static class StackOperators
     {
         public void Execute(ExecutionContext context)
         {
-            int j = Convert.ToInt32(context.GetStack().Pop());
-            int n = Convert.ToInt32(context.GetStack().Pop());
-            if (j == 0) return;
-            if (n < 0) throw new ArgumentException($"rangecheck: {n}");
+            ExecutionStack stack = context.GetStack();
+            int j = Convert.ToInt32(stack.Pop());
+            int n = Convert.ToInt32(stack.Pop());
+            if (j == 0)
+            {
+                return;
+            }
+
+            if (n < 0)
+            {
+                throw new ArgumentException($"rangecheck: {n}");
+            }
+
+            if (n == 0)
+            {
+                return;
+            }
+
+            // Rolling by j is the same as rolling by j mod n.
             j %= n;
-            if (j < 0) j += n;
-            int start = context.GetStack().Count - n;
-            List<object> segment = context.GetStack().GetRange(start, n);
-            context.GetStack().RemoveRange(start, n);
-            List<object> rolled = [.. segment.Skip(n - j), .. segment.Take(n - j)];
-            context.GetStack().AddRange(rolled);
+            if (j == 0)
+            {
+                return;
+            }
+
+            if (j < 0)
+            {
+                j += n;
+            }
+
+            int start = stack.Count - n;
+            if (start < 0)
+            {
+                throw new ArgumentOutOfRangeException("index");
+            }
+
+            Span<object> segment = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(stack).Slice(start, n);
+            segment.Reverse();
+            segment[..j].Reverse();
+            segment[j..].Reverse();
         }
     }
 }

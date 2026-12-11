@@ -28,6 +28,7 @@
 using System.Globalization;
 using System.Text;
 using Microsoft.Extensions.Logging;
+using PdfBox.Net.PDModel.Interactive.DigitalSignature;
 using PdfBox.Net.COS;
 using PdfBox.Net.Logging;
 using PdfBox.Net.PDModel;
@@ -123,6 +124,8 @@ public sealed class PDFParser
 
         return new ParsedPDFDocument(_document, trailer, headerVersion, _securityHandler?.GetCurrentAccessPermission());
     }
+
+    internal SecurityHandler<ProtectionPolicy>? GetSecurityHandler() => _securityHandler;
 
     private void PrepareDecryption(COSDictionary trailer)
     {
@@ -222,8 +225,14 @@ public sealed class PDFParser
 
     private void DecryptDictionaryItems(COSDictionary dictionary, long objNum, long genNum, HashSet<COSBase> visited)
     {
+        bool isSignature = SignatureDictionary.IsSignature(dictionary);
         foreach (COSName key in dictionary.KeySet().ToList())
         {
+            // Signature Contents are excluded from document encryption (PDFBOX-6289).
+            if (isSignature && key.Equals(COSName.CONTENTS))
+            {
+                continue;
+            }
             COSBase? value = dictionary.GetItem(key);
             if (value is not null)
             {
@@ -1204,6 +1213,18 @@ public sealed class PDFParser
                         break;
                 }
 
+                continue;
+            }
+
+            if (b == '\r')
+            {
+                // An unescaped CR, LF, or CRLF in a PDF literal string represents one LF.
+                if (reader.PeekByte() == '\n')
+                {
+                    _ = reader.ReadByte();
+                }
+
+                bytes.Add((byte)'\n');
                 continue;
             }
 

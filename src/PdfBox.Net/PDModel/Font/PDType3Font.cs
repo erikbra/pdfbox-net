@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType3Font.java
  * PDFBOX_SOURCE_COMMIT: b07158974a4dbbcebf0e33d3797b9f0655cc62d9
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: cab997139d253eba7d4a520c209437b66ed12c90
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -41,6 +41,7 @@ public sealed class PDType3Font : PDSimpleFont
     private static ILogger<PDType3Font> LOG => PdfBoxLogging.CreateLogger<PDType3Font>();
 
     private static readonly COSName NameKey = COSName.NAME;
+    private static readonly COSName BaseFontKey = COSName.GetPDFName("BaseFont");
     private static readonly COSName CharProcsKey = COSName.GetPDFName("CharProcs");
     private static readonly COSName FontBBoxKey = COSName.GetPDFName("FontBBox");
     private static readonly COSName FirstCharKey = COSName.GetPDFName("FirstChar");
@@ -70,7 +71,12 @@ public sealed class PDType3Font : PDSimpleFont
         }
     }
 
-    public override string GetName() => FontDictionary.GetNameAsString(NameKey) ?? base.GetName();
+    public override string GetName()
+    {
+        return FontDictionary.GetNameAsString(NameKey)
+            ?? FontDictionary.GetNameAsString(BaseFontKey)
+            ?? "Type3";
+    }
 
     public override Vector GetDisplacement(int code)
     {
@@ -213,7 +219,13 @@ public sealed class PDType3Font : PDSimpleFont
     public override bool HasGlyph(int code)
     {
         string glyphName = FontEncoding.GetName(code);
-        return glyphName != ".notdef" && GetCharProcs()?.GetDictionaryObject(COSName.GetPDFName(glyphName)) is COSStream;
+        return glyphName != ".notdef" && GetType3Stream(glyphName) is not null;
+    }
+
+    public override bool HasGlyph(string name)
+    {
+        return !string.IsNullOrEmpty(name) && name != ".notdef" &&
+               GetType3Stream(name) is not null;
     }
 
     public override GeneralPath GetNormalizedPath(int code) => new();
@@ -253,9 +265,21 @@ public sealed class PDType3Font : PDSimpleFont
             return null;
         }
 
-        return GetCharProcs()?.GetDictionaryObject(COSName.GetPDFName(glyphName)) is COSStream stream
+        return GetType3Stream(glyphName) is { } stream
             ? new PDType3CharProc(this, stream)
             : null;
+    }
+
+    private COSStream? GetType3Stream(string name)
+    {
+        COSDictionary? charProcs = GetCharProcs();
+        if (charProcs is null)
+        {
+            return null;
+        }
+
+        return charProcs.GetCOSStream(COSName.GetPDFName(name))
+            ?? charProcs.GetCOSStream(COSName.GetPDFName(System.Text.Encoding.Latin1.GetBytes(name)));
     }
 
     private static PdfBox.Net.PDModel.Font.Encoding.Encoding ResolveEncoding(COSDictionary dictionary)

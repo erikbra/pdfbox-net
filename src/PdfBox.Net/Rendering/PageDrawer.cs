@@ -176,12 +176,12 @@ public partial class PageDrawer : PDFGraphicsStreamEngine, IDisposable
         _peer.ShowAnnotation(annotation);
     }
 
-    public virtual void ShowForm(PDFormXObject form)
+    public override void ShowForm(PDFormXObject form)
     {
         _peer.ShowForm(form);
     }
 
-    public virtual void ShowTransparencyGroup(PDTransparencyGroup form)
+    public override void ShowTransparencyGroup(PDTransparencyGroup form)
     {
         _peer.ShowTransparencyGroup(form);
     }
@@ -244,5 +244,13 @@ public partial class PageDrawer : PDFGraphicsStreamEngine, IDisposable
     public void Dispose()
     {
         _peer.Dispose();
+    }
+
+    /// <summary>Derives pixels per em from the vertical basis vector of the glyph-to-device transform, including rotation.</summary>
+    internal static int HintingPpem(AffineTransform at)
+    {
+        double scale = Math.Sqrt(at.ShearX * at.ShearX + at.ScaleY * at.ScaleY);
+        int ppem = (int)Math.Floor(1000 * scale + 0.5);
+        return ppem > 0 ? ppem : 0;
     }
 }

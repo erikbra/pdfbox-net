@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/fdf/FDFDictionary.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -128,11 +128,10 @@ public partial class FDFDictionary : COSObjectable
     {
         ArgumentNullException.ThrowIfNull(output);
 
-        PDFileSpecification? fs = GetFile();
-        if (fs is not null)
+        if (GetFile()?.GetFile() is string file)
         {
             output.Write("<f href=\"");
-            output.Write(fs.GetFile());
+            output.Write(FDFUtils.EscapeXML10(file));
             output.Write("\" />\n");
         }
 
@@ -317,7 +316,7 @@ public partial class FDFDictionary : COSObjectable
         List<PDFileSpecification> embedded = new(embeddedArray.Size());
         for (int i = 0; i < embeddedArray.Size(); i++)
         {
-            PDFileSpecification? fileSpecification = PDFileSpecification.CreateFS(embeddedArray.Get(i));
+            PDFileSpecification? fileSpecification = PDFileSpecification.CreateFS(embeddedArray.GetObject(i));
             if (fileSpecification is not null)
             {
                 embedded.Add(fileSpecification);

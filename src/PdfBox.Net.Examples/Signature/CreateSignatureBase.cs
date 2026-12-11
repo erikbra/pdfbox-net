@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: examples/src/main/java/org/apache/pdfbox/examples/signature/CreateSignatureBase.java
  * PDFBOX_SOURCE_COMMIT: eeb5d611e0cea8beac3d7025a4dbccbef51d5caf
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: eeb5d611e0cea8beac3d7025a4dbccbef51d5caf
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -169,6 +169,6 @@ public class CreateSignatureBase : SignatureInterface
             signedData = _tsaClient.AddTimestamp(signedData);
         }
 
-        return signedData;
+        return Internal.CmsEncoding.EncodeDer(signedData);
     }
 }

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox-layout-awt/src/main/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutFontLoaderAwt.java
  * PDFBOX_SOURCE_COMMIT: ddb7e78992bebc36140ba0d864c8212ec5da697b
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ddb7e78992bebc36140ba0d864c8212ec5da697b
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -67,12 +67,18 @@ public class GlyphLayoutFontLoaderAwt
         inputStream.CopyTo(buffer);
         byte[] fontBytes = buffer.ToArray();
 
-        using MemoryStream pdFontInput = new(fontBytes, writable: false);
-        PDType0Font pdType0Font = PDType0Font.Load(pdDocument, pdFontInput, embedSubset);
+        PDType0Font pdType0Font = LoadPDType0Font(pdDocument, fontBytes, embedSubset);
 
         using MemoryStream awtFontInput = new(fontBytes, writable: false);
         LoadAwtFont(pdType0Font, awtFontInput, fontOptions);
         return pdType0Font;
+    }
+
+    /// <summary>Loads the PDF font. Subclasses can customize the embedded font.</summary>
+    protected virtual PDType0Font LoadPDType0Font(PDDocument pdDocument, byte[] fontBytes, bool embedSubset)
+    {
+        using MemoryStream pdFontInput = new(fontBytes, writable: false);
+        return PDType0Font.Load(pdDocument, pdFontInput, embedSubset);
     }
 
     protected void LoadAwtFont(PDType0Font pdType0Font, Stream inputStream, FontOptions? fontOptions)

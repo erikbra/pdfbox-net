@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: tools/src/main/java/org/apache/pdfbox/tools/PDFToImage.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -62,12 +62,28 @@ public static class PDFToImage
         bool subsampling,
         int quality,
         float[]? cropBox)
+        => Render(inputFile, outputPrefix, imageFormat, startPage, endPage, dpi, imageType,
+            password, subsampling, quality, cropBox, hinting: false);
+
+    public static IReadOnlyList<string> Render(
+        string inputFile, string outputPrefix, string imageFormat, int startPage, int endPage, float dpi,
+        ImageType imageType, string? password, bool subsampling, int quality, float[]? cropBox, bool hinting)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(inputFile);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPrefix);
         string normalizedFormat = NormalizeFormat(imageFormat);
 
         using PDDocument document = Loader.LoadPDF(inputFile, password);
+        if (!document.GetCurrentAccessPermission().CanExtractContent())
+        {
+            throw new ArgumentException("You do not have permission to render the document.");
+        }
+
+        var form = document.GetDocumentCatalog().GetAcroForm();
+        if (form is not null && form.GetNeedAppearances())
+        {
+            form.RefreshAppearances();
+        }
         if (cropBox is not null)
         {
             ChangeCropBox(document, cropBox);
@@ -75,6 +91,7 @@ public static class PDFToImage
 
         PDFRenderer renderer = new(document);
         renderer.SetSubsamplingAllowed(subsampling);
+        renderer.SetHintingEnabled(hinting);
         int firstPage = Math.Max(1, startPage);
         int lastPage = Math.Min(document.GetNumberOfPages(), endPage);
         List<string> output = new(Math.Max(0, lastPage - firstPage + 1));
@@ -106,7 +123,8 @@ public static class PDFToImage
                 options.Password,
                 options.Subsampling,
                 options.Quality,
-                options.CropBox);
+                options.CropBox,
+                options.Hinting);
             return 0;
         }
         catch (ArgumentException ex)
@@ -132,6 +150,7 @@ public static class PDFToImage
         int quality = 100;
         ImageType imageType = ImageType.RGB;
         bool subsampling = false;
+        bool hinting = false;
         float[]? cropBox = null;
 
         for (int i = 0; i < args.Length; i++)
@@ -175,6 +194,9 @@ public static class PDFToImage
                 case "-subsampling":
                     subsampling = true;
                     break;
+                case "-hinting":
+                    hinting = true;
+                    break;
                 case "-quality":
                     quality = ConvertQuality(ToolSupport.ReadFloatOption(args, ref i, arg));
                     break;
@@ -202,7 +224,7 @@ public static class PDFToImage
             Path.GetFileNameWithoutExtension(input));
 
         _ = NormalizeFormat(format);
-        return new RenderOptions(input, outputPrefix, password, format, startPage, endPage, dpi, quality, imageType, subsampling, cropBox);
+        return new RenderOptions(input, outputPrefix, password, format, startPage, endPage, dpi, quality, imageType, subsampling, hinting, cropBox);
     }
 
     private static void ChangeCropBox(PDDocument document, float[] cropBox)
@@ -254,5 +276,6 @@ public static class PDFToImage
         int Quality,
         ImageType ImageType,
         bool Subsampling,
+        bool Hinting,
         float[]? CropBox);
 }

@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: io/src/main/java/org/apache/pdfbox/io/ScratchFileBuffer.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -39,6 +39,7 @@ internal class ScratchFileBuffer : RandomAccess
     private readonly int _pageSize;
 
     /// <summary>The underlying page handler.</summary>
+    private readonly object _closeLock = new();
     private ScratchFile? _pageHandler;
 
     /// <summary>The number of bytes of content in this buffer.</summary>
@@ -347,20 +348,23 @@ internal class ScratchFileBuffer : RandomAccess
     /// </summary>
     internal void Close(bool removeBuffer)
     {
-        if (_pageHandler != null)
+        lock (_closeLock)
         {
-            _pageHandler.MarkPagesAsFree(_pageIndexes, 0, _pageCount);
-            if (removeBuffer)
+            if (_pageHandler != null)
             {
-                _pageHandler.RemoveBuffer(this);
-            }
+                _pageHandler.MarkPagesAsFree(_pageIndexes, 0, _pageCount);
+                if (removeBuffer)
+                {
+                    _pageHandler.RemoveBuffer(this);
+                }
 
-            _pageHandler = null;
-            _currentPage = null;
-            _currentPageOffset = 0;
-            _currentPagePositionInPageIndexes = -1;
-            _positionInPage = 0;
-            _size = 0;
+                _pageHandler = null;
+                _currentPage = null;
+                _currentPageOffset = 0;
+                _currentPagePositionInPageIndexes = -1;
+                _positionInPage = 0;
+                _size = 0;
+            }
         }
     }
 

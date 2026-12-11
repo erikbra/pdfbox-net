@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/filter/Predictor.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -41,11 +41,22 @@ internal static class Predictor
 
         int colors = Math.Clamp(decodeParams.GetInt(COSName.COLORS, 1), 1, int.MaxValue);
         int bitsPerComponent = decodeParams.GetInt(COSName.BITS_PER_COMPONENT, 8);
-        int columns = Math.Clamp(decodeParams.GetInt(COSName.COLUMNS, 1), 1, int.MaxValue);
+        int columns = decodeParams.GetInt(COSName.COLUMNS, 1);
         int rowLength = CalculateRowLength(colors, bitsPerComponent, columns);
         if (rowLength <= 0)
         {
-            return data;
+            // Reject rows that cannot make progress, including /Columns 0 (PDFBOX-6304).
+            throw new IOException($"Calculated row length is not positive: {rowLength}");
+        }
+
+        long maxRowLength = 10_000_000L;
+        if (long.TryParse(Environment.GetEnvironmentVariable(Filter.SyspropPredictorMaxRowLength), out long parsed) && parsed > 0)
+        {
+            maxRowLength = parsed;
+        }
+        if (rowLength > maxRowLength)
+        {
+            throw new IOException($"Calculated row length is too high: {rowLength} (colors: {colors}, bitsPerComponent: {bitsPerComponent}, columns: {columns})");
         }
 
         using MemoryStream output = new(data.Length);
@@ -86,8 +97,25 @@ internal static class Predictor
 
     private static int CalculateRowLength(int colors, int bitsPerComponent, int columns)
     {
-        int bitsPerPixel = colors * bitsPerComponent;
-        return (columns * bitsPerPixel + 7) / 8;
+        if (colors <= 0 || bitsPerComponent <= 0 || columns <= 0)
+        {
+            return 0;
+        }
+
+        long rowLength;
+        try
+        {
+            rowLength = checked(((long)columns * colors * bitsPerComponent + 7) / 8);
+        }
+        catch (OverflowException exception)
+        {
+            throw new IOException("Calculated row length is too high.", exception);
+        }
+        if (rowLength < 0 || rowLength > int.MaxValue)
+        {
+            throw new IOException($"Calculated row length is invalid: {rowLength}");
+        }
+        return (int)rowLength;
     }
 
     private static void DecodePredictorRow(int predictor, int colors, int bitsPerComponent, int columns, byte[] actline, byte[] lastline)

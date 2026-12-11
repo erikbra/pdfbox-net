@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: tools/src/main/java/org/apache/pdfbox/tools/ExportXFDF.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -41,7 +41,7 @@ public static class ExportXFDF
         try
         {
             ExportXFDFOptions options = ParseOptions(args);
-            Export(options.InputFile, options.OutputFile);
+            Export(options.InputFile, options.OutputFile, options.Password);
             return 0;
         }
         catch (ArgumentException ex)
@@ -57,11 +57,19 @@ public static class ExportXFDF
     }
 
     public static void Export(string inputFile, string outputFile)
+        => Export(inputFile, outputFile, password: null);
+
+    public static void Export(string inputFile, string outputFile, string? password)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(inputFile);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputFile);
 
-        using PDDocument document = Loader.LoadPDF(inputFile);
+        using PDDocument document = Loader.LoadPDF(inputFile, password);
+        if (!document.GetCurrentAccessPermission().CanExtractContent())
+        {
+            throw new ArgumentException("You do not have permission to export the form data.");
+        }
+
         PDAcroForm form = document.GetDocumentCatalog().GetAcroForm()
             ?? throw new ArgumentException("Error: This PDF does not contain a form.");
         using FDFDocument fdf = form.ExportFDF();
@@ -73,6 +81,7 @@ public static class ExportXFDF
         args ??= [];
         string? input = null;
         string? output = null;
+        string? password = null;
 
         for (int i = 0; i < args.Length; i++)
         {
@@ -86,6 +95,9 @@ public static class ExportXFDF
                 case "-o":
                 case "--output":
                     output = ReadOptionValue(args, ref i, arg);
+                    break;
+                case "-password":
+                    password = ReadOptionValue(args, ref i, arg);
                     break;
                 default:
                     throw new ArgumentException($"Unknown option: {arg}");
@@ -101,7 +113,7 @@ public static class ExportXFDF
             throw new ArgumentException("Missing required option -o/--output.");
         }
 
-        return new ExportXFDFOptions(input, output);
+        return new ExportXFDFOptions(input, output, password);
     }
 
     private static string ReadOptionValue(string[] args, ref int index, string optionName)
@@ -114,5 +126,5 @@ public static class ExportXFDF
         return args[++index];
     }
 
-    private sealed record ExportXFDFOptions(string InputFile, string OutputFile);
+    private sealed record ExportXFDFOptions(string InputFile, string OutputFile, string? Password);
 }

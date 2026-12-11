@@ -352,6 +352,41 @@ public class XmpCoreTest
     }
 
     [Fact]
+    public void TruncatedEndPacketReportsMissingEndValue()
+    {
+        const string packet = """
+            <?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>
+            <x:xmpmeta xmlns:x="adobe:ns:meta/">
+              <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"/>
+            </x:xmpmeta><?xpacket end=?>
+            """;
+
+        var exception = Assert.Throws<XmpParsingException>(() => new DomXmpParser().Parse(Encoding.UTF8.GetBytes(packet)));
+        Assert.Equal(XmpParsingException.ErrorType.XpacketBadEnd, exception.Type);
+        Assert.Equal("Expected xpacket 'end' attribute with value 'r' or 'w'", exception.Message);
+    }
+
+    [Fact]
+    public void TiffArtistAndMediaManagementVersionsSerializeExpectedValues()
+    {
+        XMPMetadata metadata = XMPMetadata.CreateXMPMetadata();
+        TiffSchema tiff = new(metadata);
+        XMPMediaManagementSchema mediaManagement = new(metadata);
+        metadata.AddSchema(tiff);
+        metadata.AddSchema(mediaManagement);
+        tiff.SetArtist("Jane Doe");
+        mediaManagement.AddVersions("v1");
+        mediaManagement.AddVersions("v2");
+
+        using MemoryStream output = new();
+        new XmpSerializer().Serialize(metadata, output, withXpacket: false);
+        string serialized = Encoding.UTF8.GetString(output.ToArray());
+
+        Assert.Contains("<tiff:Artist>Jane Doe</tiff:Artist>", serialized);
+        Assert.Matches("<xmpMM:Versions>\\s*<rdf:Seq>\\s*<rdf:li>v1</rdf:li>\\s*<rdf:li>v2</rdf:li>", serialized);
+    }
+
+    [Fact]
     public void TypedSchemaSettersSerializeExpectedValues()
     {
         XMPMetadata metadata = XMPMetadata.CreateXMPMetadata();

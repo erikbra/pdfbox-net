@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/PDNumberTreeNode.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -25,6 +25,7 @@
  * limitations under the License.
  */
 
+using System.Diagnostics.CodeAnalysis;
 using PdfBox.Net.COS;
 
 namespace PdfBox.Net.PDModel.Common;
@@ -34,14 +35,18 @@ public partial class PDNumberTreeNode : COSObjectable
     private static ILogger<PDNumberTreeNode> LOG => PdfBoxLogging.CreateLogger<PDNumberTreeNode>();
 
     private readonly COSDictionary _node;
+    [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)]
     private readonly Type _valueType;
 
-    public PDNumberTreeNode(Type valueClass)
+    public PDNumberTreeNode(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] Type valueClass)
         : this(new COSDictionary(), valueClass)
     {
     }
 
-    public PDNumberTreeNode(COSDictionary dict, Type valueClass)
+    public PDNumberTreeNode(
+        COSDictionary dict,
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] Type valueClass)
     {
         _node = dict ?? throw new ArgumentNullException(nameof(dict));
         _valueType = valueClass ?? throw new ArgumentNullException(nameof(valueClass));
@@ -51,11 +56,19 @@ public partial class PDNumberTreeNode : COSObjectable
 
     COSBase COSObjectable.GetCOSObject() => _node;
 
-    public IList<PDNumberTreeNode>? GetKids()
+    public IList<PDNumberTreeNode>? GetKids() => GetKids(new HashSet<COSArray>(ReferenceEqualityComparer.Instance));
+
+    private IList<PDNumberTreeNode>? GetKids(HashSet<COSArray> visited)
     {
         COSArray? kids = _node.GetCOSArray(COSName.KIDS);
         if (kids is null)
         {
+            return null;
+        }
+
+        if (!visited.Add(kids))
+        {
+            LOG.LogWarning("Skip cycle in number tree");
             return null;
         }
 
@@ -169,7 +182,7 @@ public partial class PDNumberTreeNode : COSObjectable
         }
         catch (Exception exception)
         {
-            throw new IOException($"Error while trying to create value in number tree: {exception.Message}", exception);
+            throw new IOException($"Error while trying to create {_valueType.Name}-typed value in number tree: {exception.Message}", exception);
         }
     }
 
@@ -256,4 +269,25 @@ public partial class PDNumberTreeNode : COSObjectable
 
         return arr;
     }
+    /// <summary>Returns a flattened recursive map of values on all levels, never null.</summary>
+    public Dictionary<int, COSObjectable?> GetTreeAsMap() => GetTreeAsMap(new HashSet<COSArray>(ReferenceEqualityComparer.Instance));
+
+    private Dictionary<int, COSObjectable?> GetTreeAsMap(HashSet<COSArray> visited)
+    {
+        IReadOnlyDictionary<int, COSObjectable?>? values = GetNumbers();
+        Dictionary<int, COSObjectable?> result = values is null ? new() : new(values);
+        IList<PDNumberTreeNode>? kids = GetKids(visited);
+        if (kids is not null)
+        {
+            foreach (PDNumberTreeNode kid in kids)
+            {
+                foreach (var entry in kid.GetTreeAsMap(visited))
+                {
+                    result[entry.Key] = entry.Value;
+                }
+            }
+        }
+        return result;
+    }
+
 }

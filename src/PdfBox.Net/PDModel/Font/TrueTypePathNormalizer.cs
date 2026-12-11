@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType2.java
  * PDFBOX_SOURCE_COMMIT: 853e0761ff9db37ee8ed1e63fe4823d8afea21e4
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 853e0761ff9db37ee8ed1e63fe4823d8afea21e4
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -36,14 +36,28 @@ internal static class TrueTypePathNormalizer
     {
         ArgumentNullException.ThrowIfNull(trueTypeFont);
 
-        if (gid == 0 && !drawGidZero)
+        OpenTypeFont? postScriptFont = trueTypeFont is OpenTypeFont otf && otf.IsPostScript ? otf : null;
+        if (gid == 0 && !drawGidZero && postScriptFont is null)
         {
             return new GeneralPath();
         }
 
-        GeneralPath path = trueTypeFont.GetGlyph()?.GetGlyph(gid)?.GetPath() ?? new GeneralPath();
+        // CIDFontType2 may use a CFF-based OpenType substitute. Such a font has no glyf
+        // table; follow the upstream outline path before applying the shared UPEM scaling.
+        GeneralPath path = postScriptFont is not null
+            ? postScriptFont.GetCFF().GetFont()?.GetType2CharString(gid)?.GetPath() ?? new GeneralPath()
+            : trueTypeFont.GetGlyph()?.GetGlyph(gid)?.GetPath() ?? new GeneralPath();
         int unitsPerEm = Math.Max(1, trueTypeFont.GetUnitsPerEm());
         return unitsPerEm == 1000 ? path : Scale(path, 1000f / unitsPerEm);
+    }
+
+    internal static GeneralPath? GetHintedNormalizedPath(TrueTypeFont font, int gid, int ppem)
+    {
+        if (gid == 0 || font is OpenTypeFont otf && otf.IsPostScript) return null;
+        GeneralPath? path = font.GetHintedPath(gid, ppem);
+        if (path is null) return null;
+        int units = font.GetUnitsPerEm();
+        return units == 1000 ? path : Scale(path, 1000f / units);
     }
 
     private static GeneralPath Scale(GeneralPath path, float scale)

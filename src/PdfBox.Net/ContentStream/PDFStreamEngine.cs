@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/contentstream/PDFStreamEngine.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -35,6 +35,7 @@ using PdfBox.Net.COS;
 using PdfBox.Net.Filter;
 using PdfBox.Net.PDModel;
 using PdfBox.Net.PDModel.Common;
+using PdfBox.Net.PDModel.Interactive.Annotation;
 using PdfBox.Net.PDModel.Graphics.Color;
 using PdfBox.Net.PDModel.Font;
 using PdfBox.Net.PDModel.Graphics;
@@ -79,6 +80,15 @@ public class PDFStreamEngine
         float X3,
         float Y3);
 
+    // Nested streams can multiply work even when their recursion depth is limited.
+    private const long MinNestedOperators = 10_000_000;
+    private const long NestedOperatorsPerOperator = 100;
+
+    private int _streamDepth;
+    private long _operatorCount;
+    private long _nestedOperatorCount;
+    private bool _nestedOperatorLimitReached;
+
     private readonly Dictionary<string, OperatorProcessor> _operatorsByName = new();
     private readonly Stack<PDGraphicsState> _graphicsStateStack = new();
     private readonly List<PathSegment> _currentPath = [];
@@ -86,6 +96,10 @@ public class PDFStreamEngine
     private Matrix _textMatrix = new();
     private Matrix _textLineMatrix = new();
     private Matrix _initialMatrix = new();
+    // The .NET matrix API is non-nullable; track Java's null text-matrix state separately.
+    // A stand-alone operator engine starts with its existing identity-matrix state.
+    internal bool IsTextObjectActive { get; private set; } = true;
+    internal void SetTextObjectActive(bool active) => IsTextObjectActive = active;
     private (float X, float Y)? _currentPoint;
     private int? _pendingClipWindingRule;
     private int _compatibilitySectionDepth;
@@ -121,6 +135,10 @@ public class PDFStreamEngine
     public virtual void ProcessPage(PDPage page)
     {
         _currentPage = page;
+        _operatorCount = 0;
+        _nestedOperatorCount = 0;
+        _nestedOperatorLimitReached = false;
+        IsTextObjectActive = false;
         _currentGraphicsState = new PDGraphicsState(page.GetCropBox());
         _graphicsStateStack.Clear();
         _textMatrix = new Matrix();
@@ -137,7 +155,8 @@ public class PDFStreamEngine
             COSBase? contents = page.GetContents();
             if (contents is COSStream stream)
             {
-                ProcessStream(stream.CreateInputStream());
+                using Stream content = stream.CreateInputStream();
+                ProcessStream(content);
             }
             else if (contents is COSArray array)
             {
@@ -162,21 +181,63 @@ public class PDFStreamEngine
     /// </summary>
     protected void ProcessStream(Stream contentStream)
     {
-        IList<object> tokens = PDFStreamParser.Parse(contentStream);
-        var operands = new List<COSBase>();
-        foreach (object token in tokens)
+        if (_streamDepth > 0 && _nestedOperatorLimitReached)
         {
-            if (token is ContentOperator op)
+            return;
+        }
+
+        _streamDepth++;
+        try
+        {
+            IList<object> tokens = PDFStreamParser.Parse(contentStream);
+            var operands = new List<COSBase>();
+            foreach (object token in tokens)
             {
-                // Pass a snapshot so processors and callers can safely retain references.
-                ProcessOperator(op, new List<COSBase>(operands));
-                operands.Clear();
-            }
-            else if (token is COSBase cosBase)
-            {
-                operands.Add(cosBase);
+                if (token is ContentOperator op)
+                {
+                    if (!CountOperator())
+                    {
+                        return;
+                    }
+
+                    // Pass a snapshot so processors and callers can safely retain references.
+                    ProcessOperator(op, new List<COSBase>(operands));
+                    operands.Clear();
+                }
+                else if (token is COSBase cosBase)
+                {
+                    operands.Add(cosBase);
+                }
             }
         }
+        finally
+        {
+            _streamDepth--;
+        }
+    }
+
+    private bool CountOperator()
+    {
+        if (_streamDepth <= 1)
+        {
+            _operatorCount++;
+            return true;
+        }
+
+        if (_nestedOperatorLimitReached)
+        {
+            return false;
+        }
+
+        if (++_nestedOperatorCount <= Math.Max(MinNestedOperators, NestedOperatorsPerOperator * _operatorCount))
+        {
+            return true;
+        }
+
+        _nestedOperatorLimitReached = true;
+        LOG.LogError("Too many operators in nested streams on this page, skipping the remaining nested streams ({OperatorCount} operators, {NestedOperatorCount} operators in nested streams)",
+            _operatorCount, _nestedOperatorCount - 1);
+        return false;
     }
 
     protected void ProcessTilingPattern(PDTilingPattern tilingPattern, PDColor? color, PDColorSpace? colorSpace, Matrix patternMatrix)
@@ -199,6 +260,10 @@ public class PDFStreamEngine
 
         try
         {
+            // A pattern is a separate content stream with a clean graphics state.
+            // Inheriting the painted object's CTM, clipping path, or soft mask moves
+            // its cell outside the tile raster (notably for pattern-filled stencils).
+            _currentGraphicsState = new PDGraphicsState();
             if (colorSpace is not null && color is not null)
             {
                 PDColor patternColor = new(color.GetComponents(), colorSpace);
@@ -209,6 +274,7 @@ public class PDFStreamEngine
             }
 
             ConcatenateMatrix(patternMatrix);
+            ClipToRect(tilingPattern.GetBBox());
             using Stream content = tilingPattern.GetContents();
             ProcessStream(content);
         }
@@ -471,7 +537,7 @@ public class PDFStreamEngine
     /// </summary>
     internal void ShowStringGlyphs(byte[] bytes)
     {
-        if (bytes is null || bytes.Length == 0) return;
+        if (!IsTextObjectActive || bytes is null || bytes.Length == 0) return;
 
         PDTextState textState = _currentGraphicsState.GetTextState();
         float fontSize = textState.GetFontSize();
@@ -538,6 +604,10 @@ public class PDFStreamEngine
             LOG.LogError("Nested arrays are not allowed in an array for TJ operation: {Object}",
                 obj);
         }
+        else if (obj is null)
+        {
+            LOG.LogError("(null) element in array for TJ operation");
+        }
         else
         {
             LOG.LogError("Unknown type {TypeName} in array for TJ operation: {Object}",
@@ -584,26 +654,70 @@ public class PDFStreamEngine
 
     public virtual void XObject(PDXObject xobject)
     {
-        if (xobject is PDFormXObject form)
+        if (xobject is PDTransparencyGroup group)
         {
-            GraphicsStackSnapshot savedStack = SaveGraphicsStack();
-            PDResources? previousResources = _resources;
-            Matrix previousInitialMatrix = _initialMatrix;
-            _resources = form.GetResources() ?? previousResources;
-            try
-            {
-                ConcatenateMatrix(form.GetMatrix());
-                _initialMatrix = GetGraphicsState().GetCurrentTransformationMatrix();
-                ClipToRect(form.GetBBox());
-                using Stream content = form.GetContents();
-                ProcessStream(content);
-            }
-            finally
-            {
-                _resources = previousResources;
-                _initialMatrix = previousInitialMatrix;
-                RestoreGraphicsStack(savedStack);
-            }
+            ShowTransparencyGroup(group);
+        }
+        else if (xobject is PDFormXObject form)
+        {
+            ShowForm(form);
+        }
+    }
+
+    /// <summary>Processes a form XObject.</summary>
+    public virtual void ShowForm(PDFormXObject form)
+    {
+        ProcessChildStream(form.GetCOSObject(), form.GetResources(), form.GetMatrix(), form.GetBBox());
+    }
+
+    /// <summary>Processes a transparency group XObject.</summary>
+    public virtual void ShowTransparencyGroup(PDTransparencyGroup form)
+    {
+        ShowForm(form);
+    }
+
+    /// <summary>Processes an annotation appearance stream.</summary>
+    protected virtual void ProcessAnnotation(PDAnnotation annotation, PDAppearanceStream appearance)
+    {
+        ProcessChildStream(appearance.GetCOSObject(), appearance.GetResources(), appearance.GetMatrix(), appearance.GetBBox());
+    }
+
+    /// <summary>Processes a Type 3 glyph stream.</summary>
+    protected virtual void ProcessType3Stream(PDType3CharProc charProc, Matrix textRenderingMatrix)
+    {
+        ProcessChildStream(charProc.GetCOSObject(), charProc.GetResources(),
+            charProc.GetFont().GetFontMatrix().Multiply(textRenderingMatrix), charProc.GetGlyphBBox());
+    }
+
+    private void ProcessChildStream(COSStream? stream, PDResources? resources, Matrix matrix, PDRectangle? bbox)
+    {
+        if (stream is null)
+        {
+            return;
+        }
+        GraphicsStackSnapshot savedStack = SaveGraphicsStack();
+        PDResources? previousResources = _resources;
+        Matrix previousInitialMatrix = _initialMatrix;
+        Matrix previousTextMatrix = _textMatrix;
+        Matrix previousTextLineMatrix = _textLineMatrix;
+        bool previousTextObjectActive = IsTextObjectActive;
+        _resources = resources ?? previousResources;
+        try
+        {
+            ConcatenateMatrix(matrix);
+            _initialMatrix = GetGraphicsState().GetCurrentTransformationMatrix();
+            ClipToRect(bbox);
+            using Stream content = stream.CreateInputStream();
+            ProcessStream(content);
+        }
+        finally
+        {
+            _resources = previousResources;
+            _initialMatrix = previousInitialMatrix;
+            _textMatrix = previousTextMatrix;
+            _textLineMatrix = previousTextLineMatrix;
+            IsTextObjectActive = previousTextObjectActive;
+            RestoreGraphicsStack(savedStack);
         }
     }
 

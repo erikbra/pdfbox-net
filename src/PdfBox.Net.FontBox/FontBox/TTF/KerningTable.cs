@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/ttf/KerningTable.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -35,6 +35,7 @@ public class KerningTable() : TTFTable(TAG)
     private static ILogger<KerningTable> LOG => PdfBoxLogging.CreateLogger<KerningTable>();
 
     public const string TAG = "kern";
+    internal const int AppleVersion = 0x00010000;
 
     private KerningSubtable[]? subtables;
 
@@ -48,12 +49,12 @@ public class KerningTable() : TTFTable(TAG)
 
         int numSubtables = version switch
         {
-            0 => data.ReadUnsignedShort(),
-            1 => (int)data.ReadUnsignedInt(),
+            0 => LimitNumberOfSubtables(data.ReadUnsignedShort(), 4, 6),
+            AppleVersion => LimitNumberOfSubtables(data.ReadUnsignedInt(), 8, 8),
             _ => 0
         };
 
-        if (version is not 0 and not 1)
+        if (version is not 0 and not AppleVersion)
         {
             LOG.LogDebug("Skipped kerning table due to an unsupported kerning table version: {Version}",
                 version);
@@ -71,6 +72,17 @@ public class KerningTable() : TTFTable(TAG)
         }
 
         initialized = true;
+    }
+
+    private int LimitNumberOfSubtables(long declaredCount, int headerLength, int minimumSubtableLength)
+    {
+        long maximumCount = Math.Max(0L, ((long)Length - headerLength) / minimumSubtableLength);
+        if (declaredCount > maximumCount)
+        {
+            LOG.LogWarning("The kerning table declares {Count} subtables, but has only space for {Maximum}",
+                declaredCount, maximumCount);
+        }
+        return (int)Math.Min(declaredCount, maximumCount);
     }
 
     public KerningSubtable? GetHorizontalKerningSubtable() => GetHorizontalKerningSubtable(false);

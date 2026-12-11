@@ -70,18 +70,6 @@ public class CharStringParserTest
     }
 
     [Fact]
-    public void Type2Parser_Java30GlyphNameOverloadReturnsSameSequence()
-    {
-        byte[] bytes = [14]; // ENDCHAR
-        var parser = new Type2CharStringParser("TestFont");
-
-        List<object> seq = parser.Parse(bytes, null, null, "glyph");
-
-        Assert.Single(seq);
-        Assert.Equal(CharStringCommand.ENDCHAR, Assert.IsType<CharStringCommand>(seq[0]));
-    }
-
-    [Fact]
     public void Type2Parser_ShortInt_DecodesCorrectly()
     {
         // b0=28 → read 2-byte signed short; 0x01 0x00 = 256
@@ -90,6 +78,20 @@ public class CharStringParserTest
         List<object> seq = parser.Parse(bytes, null, null);
         Assert.Equal(2, seq.Count);
         Assert.Equal(256d, Assert.IsType<double>(seq[0]));
+    }
+
+    [Theory]
+    [InlineData(0x00, 0x80, 0.5)]
+    [InlineData(0xFF, 0x80, -0.5)]
+    public void Type2ParserDecodesFixedPointFraction(byte integer, byte fraction, double expected)
+    {
+        byte[] bytes = [255, integer, integer, fraction, 0, 22, 14];
+        var parser = new Type2CharStringParser("TestFont");
+
+        List<object> sequence = parser.Parse(bytes, null, null);
+
+        Assert.Equal(expected, Assert.IsType<double>(sequence[0]));
+        Assert.Equal(CharStringCommand.HMOVETO, Assert.IsType<CharStringCommand>(sequence[1]));
     }
 
     [Fact]
@@ -442,5 +444,22 @@ public class CharStringParserTest
             string name = CFFStandardString.GetName(sid);
             Assert.DoesNotContain("sid", name);
         }
+    }
+
+    [Fact]
+    public void Type2ParserResetsDepthAfterEachNonNestedSubroutine()
+    {
+        List<byte> bytes = [];
+        for (int i = 0; i < 60; i++)
+        {
+            bytes.Add(32); // subroutine zero with the small-font bias
+            bytes.Add(29); // callgsubr
+        }
+        bytes.Add(14);
+
+        Type2CharStringParser parser = new("TestFont");
+        List<object> sequence = parser.Parse(bytes.ToArray(), [[11]], null);
+
+        Assert.Equal(CharStringCommand.ENDCHAR, Assert.Single(sequence));
     }
 }

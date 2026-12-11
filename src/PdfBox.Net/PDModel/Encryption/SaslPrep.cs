@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/SaslPrep.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -27,6 +27,7 @@
 
 using System.Globalization;
 using System.Text;
+using PdfBox.Net.Util;
 
 namespace PdfBox.Net.PDModel.Encryption;
 
@@ -75,7 +76,7 @@ internal static class SaslPrep
             mappedBuilder.Append(char.ConvertFromUtf32(codepoint));
         }
 
-        string normalized = mappedBuilder.ToString().Normalize(NormalizationForm.FormKC);
+        string normalized = PdfStringNormalization.Normalize(mappedBuilder.ToString(), NormalizationForm.FormKC);
 
         bool containsRandALCat = false;
         bool containsLCat = false;

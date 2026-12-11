@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/PDNameTreeNode.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -60,11 +60,19 @@ public abstract partial class PDNameTreeNode<T> : COSObjectable where T : COSObj
 
     public bool IsRootNode() => _parent is null;
 
-    public IList<PDNameTreeNode<T>>? GetKids()
+    public IList<PDNameTreeNode<T>>? GetKids() => GetKids(new HashSet<COSArray>(ReferenceEqualityComparer.Instance));
+
+    private IList<PDNameTreeNode<T>>? GetKids(HashSet<COSArray> visited)
     {
         COSArray? kids = _node.GetCOSArray(COSName.KIDS);
         if (kids is null)
         {
+            return null;
+        }
+
+        if (!visited.Add(kids))
+        {
+            LOG.LogWarning("Skip cycle in name tree");
             return null;
         }
 
@@ -272,4 +280,25 @@ public abstract partial class PDNameTreeNode<T> : COSObjectable where T : COSObj
 
         return arr;
     }
+    /// <summary>Returns a flattened recursive map of values on all levels, never null.</summary>
+    public Dictionary<string, T> GetTreeAsMap() => GetTreeAsMap(new HashSet<COSArray>(ReferenceEqualityComparer.Instance));
+
+    private Dictionary<string, T> GetTreeAsMap(HashSet<COSArray> visited)
+    {
+        IReadOnlyDictionary<string, T>? values = GetNames();
+        Dictionary<string, T> result = values is null ? new() : new(values);
+        IList<PDNameTreeNode<T>>? kids = GetKids(visited);
+        if (kids is not null)
+        {
+            foreach (PDNameTreeNode<T> kid in kids)
+            {
+                foreach (var entry in kid.GetTreeAsMap(visited))
+                {
+                    result[entry.Key] = entry.Value;
+                }
+            }
+        }
+        return result;
+    }
+
 }

@@ -88,7 +88,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "CFF parser now uses the DataInput hierarchy plus CID-keyed parsing paths (charset/fdselect/font dict/private dict wiring) with regression fixtures covering both Type1 and CID flows."
+    "note": "Validates both INDEX counts and uses the corrected CID matrix multiplication and first-subfont header reader. Preserves the buffered .NET reader."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/CFFStandardEncoding.java",
@@ -134,7 +134,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Type1 charstring model keeps metadata/path-width accessors while execution parsing is delegated to Type1CharStringParser; regression tests cover parser behavior and model invariants."
+    "note": "Rejects SEAC within base or accent glyphs before resolving paths, preserving the existing drawing and logging adapters."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/Type2CharString.java",
@@ -206,7 +206,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Java InputStream -> byte[] + index; Java byte-signed handling adapted to C# unsigned byte read."
+    "note": "Updates recorded PFB marker access for package-level tests while preserving existing .NET streaming and caller stream ownership."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/FontHeaders.java",
@@ -228,7 +228,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "TTF head table with bitmask fields; Java int fields -> C# uint/int."
+    "note": "Java constructor cleanup requires no behavior change for the existing C# table constructor."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/MaximumProfileTable.java",
@@ -273,7 +273,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "NamingTable with NameRecord list; Java List -> IReadOnlyList."
+    "note": "Bounds record and string reads to the table, uses the recorded storage offset, reuses decoded strings, and carries the cumulative string budget."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/OTFParser.java",
@@ -319,7 +319,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "TTF parser now handles table-directory parsing and mandatory-table validation for downstream font flows, with focused parser regression tests for header and mandatory-table handling. Compile-oriented adaptation reviewed for Apache PDFBox 3.0 synchronization issue #913."
+    "note": "Recognizes the hinting tables and releases the random-access input if creation of the buffered stream fails. Keeps .NET stream-based entry points."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/TTFTable.java",
@@ -342,7 +342,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Font model with table dictionary. Java HashMap<String,TTFTable> -> Dictionary<string,TTFTable>. Typed accessors for unported tables not yet present. See issue #9."
+    "note": "Registers the available hint tables with the native glyph hinter and preserves the existing raw path fallback and font stream lifecycle."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/type1/DamagedFontException.java",
@@ -410,7 +410,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Java parser logic preserved; minor syntax normalization."
+    "note": "Bounds sparse subroutine indexes to the decrypted segment length. The .NET parser does not preallocate from the declared count."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/util/BoundingBox.java",
@@ -607,7 +607,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Converted JUnit assertions/annotations to xUnit v3 and switched to production RandomAccessReadBuffer usage with inline value initializations for closer parity."
+    "note": "Tests that rewind before the view boundary fails without changing the view position."
   },
   {
     "source_path": "io/src/test/java/org/apache/pdfbox/io/RandomAccessReadWriteBufferTest.java",
@@ -619,7 +619,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Adapted upstream try-with-resources usage to explicit close patterns because the current RandomAccess interfaces expose Close() without IDisposable."
+    "note": "Covers append after an exact chunk-end seek and after seeking past a partial final chunk."
   },
   {
     "source_path": "n/a",
@@ -836,7 +836,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Implements PDF and FDF load entry points for current parity scope; XFDF and public-key security overloads remain deferred."
+    "note": "The native path uses File.ReadAllBytes, so a later exception cannot leak an open File instance."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/contentstream/operator/DrawObject.java",
@@ -904,7 +904,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Retained list/dereference/name-string-number access semantics while adding update-state tracking used by incremental-save collection."
+    "note": "Ports collection conversion behavior and retains both indirect-key traversal overloads required by the Java 3.0 branch."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSBase.java",
@@ -939,7 +939,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Added GetDate/SetDate methods with PDF date string codec (D:YYYYMMDDHHmmSSOHH'mm'). Java uses DateConverter.toCalendar/toString; C# equivalent parses to DateTimeOffset using ISO-32000 date format. Edge cases: partial dates, huge values, invalid timezone offsets handled gracefully."
+    "note": "Only deprecation and documentation changed. Keeps the 3.0 indirect-key overloads."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSDocumentState.java",
@@ -986,7 +986,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Mapped Java FilterInputStream with List<Filter> to C# Stream subclass; stream chaining adapted to .NET Stream composition pattern."
+    "note": "Exact upstream Java text matches the verified trunk port."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSInteger.java",
@@ -998,7 +998,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Preserved integer cache window and invalid value sentinels while mapping writePDF to Stream.Write."
+    "note": "Exact upstream Java text matches the verified trunk port."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSName.java",
@@ -1009,7 +1009,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Added 12 missing COSName constants required by the PDShading hierarchy and supporting dictionary accessors."
+    "note": "Adds AN, Bead, Open, Span and Stm constants from 3.0 while retaining the release interning behavior."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSNull.java",
@@ -1080,7 +1080,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Skill G mapping: implemented COSStream filter decode/encode and view lifecycle parity using FilterFactory with COSInputStream/COSOutputStream wrappers and RandomAccess-backed buffering."
+    "note": "Ports decoded stream-cache views and filter dereferencing. Preserves the managed seekable-stream writer and cache ownership."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSString.java",
@@ -1092,7 +1092,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Kept upstream text-vs-byte behavior shape with a minimal PDFDocEncoding helper and explicit BOM handling for roundtrip coverage."
+    "note": "Preserves the original managed literal syntax, escaping CR and LF to keep encrypted and literal bytes stable during the upstream line-ending normalization."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSUpdateInfo.java",
@@ -1115,7 +1115,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Preserved recursive origin/update propagation semantics while adapting Java collection traversal and nullability to existing COS container shapes."
+    "note": "Copies the equivalent iterative document state propagation used in both upstream lines, preserving dereference semantics."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/ICOSParser.java",
@@ -1194,7 +1194,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Faithful port. Delegates to Splitter."
+    "note": "Clamping the last page to the reader count already handles a start beyond the end."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/multipdf/Splitter.java",
@@ -1241,7 +1241,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Issue #92 parity closeout mapping with conservative C# adaptation aligned to existing parser/contentstream/writer pipeline behavior."
+    "note": "The native standalone parser retains its existing scope and normalizes unescaped PDF literal line endings. The eager document parser reads each object stream once."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfparser/EndstreamFilterStream.java",
@@ -1345,7 +1345,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Added minimal serialization entry point that reuses existing COS type writers and COSStandardOutputStream behavior."
+    "note": "PDDocument owns incremental signing and matches the exact pending dictionary, validates its byte range and leaves the placeholder unencrypted; the visitor has no direct incremental entry point."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfwriter/compress/COSObjectPool.java",
@@ -1424,7 +1424,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Introduced shared subset writer foundation reused by new form/pattern content stream wrappers. Compile-oriented adaptation reviewed for Apache PDFBox 3.0 synchronization issue #913."
+    "note": "Applies the same direct marked-content property serialization and type check as 3.0. The native document already records fonts for subsetting through its existing set."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDDocument.java",
@@ -1437,7 +1437,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Implements the PDDocument lifecycle parity slice over the existing parser/writer envelope, including COSDocument access, /Info replacement, and upstream version behavior. Compile-oriented adaptation reviewed for Apache PDFBox 3.0 synchronization issue #913."
+    "note": "Ports the exact-signature incremental write, encrypted placeholder protection, owner-derived encryption handling, and subset registration for 3.0 JIRA changes."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDDocumentCatalog.java",
@@ -1493,7 +1493,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "PDPage closeout confirms parity-complete page dictionary semantics used by document lifecycle, geometry, and annotation/resource access paths."
+    "note": "Uses a cache-owned decoded single-stream view and closes temporary concatenated inputs. The native path always decodes predictor values."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDPageTree.java",
@@ -1505,7 +1505,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "PDPageTree closeout confirms parity-complete traversal/index/update semantics for nested page trees and inherited attributes."
+    "note": "Uses the cycle-aware update for page insertion and removal and checked errors for missing parents or kids. Per-call traversal already owns its visited set."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDPatternContentStream.java",
@@ -1673,7 +1673,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Adapted generic name-tree node port with sorted dictionary and null-safe traversal semantics."
+    "note": "Adds whole-tree map traversal with child-cycle tracking while preserving the managed node construction."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/PDNumberTreeNode.java",
@@ -1685,7 +1685,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Adapted number-tree node port using Activator-based value construction in place of Java reflection."
+    "note": "Adds whole-tree map traversal and visits each managed array once."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/PDObjectStream.java",
@@ -1719,7 +1719,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Adapted page label dictionary port with Roman/letter label generation and catalog integration."
+    "note": "Keeps the existing filtering of invalid page-label keys and exposes the specialized dictionary return type."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/PDPageLabels.java",
@@ -1742,7 +1742,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Mechanical PDModel common range port."
+    "note": "Native endpoints already accept numeric indirect values and return zero for missing/nonnumeric entries."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/PDRectangle.java",
@@ -1822,7 +1822,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Adapted abstract PDF function base with factory and range/domain helpers."
+    "note": "Matches missing domain and range defaults and preserves the distinction between a missing dictionary and a missing range."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/PDFunctionType0.java",
@@ -1835,7 +1835,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Adapted sampled function port using a custom bit reader instead of Java ImageInputStream."
+    "note": "Uses only samples present in the data stream and keeps 3.0’s function type accessor."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/PDFunctionType2.java",
@@ -1846,7 +1846,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Mechanical exponential interpolation function port."
+    "note": "Only Java deprecation and documentation changed. Keeps the existing native API."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/PDFunctionType3.java",
@@ -1857,7 +1857,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Mechanical stitching function port."
+    "note": "Reports invalid function/bounds/encode inputs through the corresponding I/O errors before indexing."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/PDFunctionType4.java",
@@ -1868,7 +1868,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Mechanical PostScript calculator function port over the new type4 helper stack. Compile-oriented adaptation reviewed for Apache PDFBox 3.0 synchronization issue #913."
+    "note": "Keeps the 3.0 function type accessor while translating native calculator limit exceptions."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/PDFunctionTypeIdentity.java",
@@ -1880,7 +1880,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Adapted identity function port with safe null-base handling."
+    "note": "Only Java deprecation and documentation changed. Keeps the existing native API."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/type4/ArithmeticOperators.java",
@@ -1902,7 +1902,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Mechanical Type 4 bitwise/logical operators port."
+    "note": "Exact upstream Java text matches the verified trunk port."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/type4/ConditionalOperators.java",
@@ -1926,7 +1926,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Adapted Type 4 execution context using a list-backed execution stack for Stack API parity."
+    "note": "Exact upstream Java text matches the verified trunk port."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/type4/InstructionSequence.java",
@@ -1937,7 +1937,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Mechanical Type 4 instruction-sequence executor port."
+    "note": "Exact upstream Java text matches the verified trunk port."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/type4/InstructionSequenceBuilder.java",
@@ -1992,7 +1992,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Mechanical Type 4 relational operators port."
+    "note": "Exact upstream Java text matches the verified trunk port."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/type4/StackOperators.java",
@@ -2005,7 +2005,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Adapted Type 4 stack operators port using list rotation helpers for .NET."
+    "note": "Exact upstream Java text matches the verified trunk port."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/logicalstructure/PDAttributeObject.java",
@@ -2027,7 +2027,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "MarkInfo dictionary wrapper for tagged-PDF document metadata (Marked/UserProperties/Suspects)."
+    "note": "Already uses the exact Suspects COS key in both getter and setter."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/logicalstructure/PDParentTreeValue.java",
@@ -2049,7 +2049,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Updated Create factory to dispatch Artifact tag to PDArtifactMarkedContent subtype for tagged-PDF parity."
+    "note": "Exact upstream Java text matches the verified trunk port."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/markedcontent/PDPropertyList.java",
@@ -2093,7 +2093,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Export-format attribute object owners and list-numbering accessors."
+    "note": "Exact upstream Java text matches the verified trunk port."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf/PDFourColours.java",
@@ -2104,7 +2104,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Four-edge color wrapper used by tagged-PDF standard attributes."
+    "note": "Array constructor already stops padding at four components."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf/PDPrintFieldAttributeObject.java",
@@ -2126,7 +2126,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Standard tagged-PDF structure-type constants inventory."
+    "note": "Aligns the Figure structure type and the set of public structure type constants."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/fdf/FDFAnnotation.java",
@@ -2210,7 +2210,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Issue #72 closeout normalization audit for PDModel/FDF parity slice."
+    "note": "Only Java documentation changed."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/fdf/FDFAnnotationLine.java",
@@ -2378,7 +2378,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Issue #72 closeout normalization audit for PDModel/FDF parity slice."
+    "note": "Escapes XML file names and dereferences embedded payload entries. The native page list already dereferences wrappers."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/fdf/FDFDocument.java",
@@ -2402,7 +2402,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Issue #72 closeout normalization audit for PDModel/FDF parity slice."
+    "note": "Validates presence of a field name and escapes XML names, values and rich text with the shared scalar-aware helper."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/fdf/FDFIconFit.java",
@@ -2497,7 +2497,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Added cross-platform file system font discovery provider with stable ordered enumeration and subset-prefix normalization."
+    "note": "Native FontProvider now supports named/header lookup and the corrected two-byte GCID supplement. Native provider uses lazy metadata rather than persisted Panose hex records."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/FontMapper.java",
@@ -2519,7 +2519,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Added default font provider wrapper with injectable file-system lookup for deterministic tests."
+    "note": "Adds matching base-14 Arimo, Cousine and Tinos substitutions and native font availability checks."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/FontMappers.java",
@@ -2607,7 +2607,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Added font factory dispatch based on PDF font subtype."
+    "note": "Ports the compatible font factory and native resource cache plumbing."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDPanose.java",
@@ -2684,7 +2684,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Added canonical mapping for standard 14 PDF fonts with expanded upstream alias matrix compatibility names."
+    "note": "Java replaces a private map lookup with an accessor. Native font metrics already use AFM lookup with the corresponding glyph name."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/encoding/DictionaryEncoding.java",
@@ -2706,7 +2706,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Added PDModel encoding base class."
+    "note": "Exact upstream Java text matches the verified trunk port."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/encoding/MacRomanEncoding.java",
@@ -3157,7 +3157,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Interactive mapping normalized and validated during issue #68 closeout."
+    "note": "The native OpenMode setter already writes to the O key, matching the upstream correction."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/AnnotationFilter.java",
@@ -3179,7 +3179,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Interactive mapping normalized and validated during issue #68 closeout."
+    "note": "Matches upstream RGB-to-gray handling for annotation colors with equal values."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAnnotationCaret.java",
@@ -3388,7 +3388,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Interactive mapping normalized and validated during issue #68 closeout."
+    "note": "Uses the existing boolean field with the same case-sensitive Open name."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAnnotationTextMarkup.java",
@@ -3432,7 +3432,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Interactive mapping normalized and validated during issue #68 closeout."
+    "note": "Exact upstream Java text matches the verified trunk port."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAppearanceCharacteristicsDictionary.java",
@@ -3784,7 +3784,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Interactive mapping normalized and validated during issue #68 closeout."
+    "note": "Uses equivalent direct COS-string-list conversion with an empty list for absent arrays."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/PDSeedValueCertificate.java",
@@ -3828,7 +3828,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Interactive mapping normalized and validated during issue #68 closeout."
+    "note": "Port of 3.0 byte-range and whole-document checks through the random-access abstraction."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/SignatureInterface.java",
@@ -3850,7 +3850,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Interactive mapping normalized and validated during issue #68 closeout."
+    "note": "Uses verified native disposal. Only the visual signature template is stored and owned by native code, with no separately owned pattern input."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/SigningSupport.java",
@@ -3872,7 +3872,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Interactive mapping normalized and validated during issue #68 closeout."
+    "note": "Exact upstream Java text matches the verified trunk port."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/visible/PDFTemplateCreator.java",
@@ -3905,7 +3905,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Interactive mapping normalized and validated during issue #68 closeout. Compile-oriented adaptation reviewed for Apache PDFBox 3.0 synchronization issue #913."
+    "note": "Ports 3.0 user-space signature rectangle positioning and retains the existing default coordinates."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/visible/PDVisibleSigProperties.java",
@@ -3927,7 +3927,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Interactive mapping normalized and validated during issue #68 closeout."
+    "note": "Exact upstream Java text matches the verified trunk port."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/documentnavigation/destination/PDDestination.java",
@@ -4070,7 +4070,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Interactive mapping normalized and validated during issue #68 closeout. Compile-oriented adaptation reviewed for Apache PDFBox 3.0 synchronization issue #913."
+    "note": "Throws when a widget lacks a rectangle, transfers buffers directly, and applies the correct multiline content width."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/form/FieldUtils.java",
@@ -4147,7 +4147,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Interactive mapping normalized and validated during issue #68 closeout. Compile-oriented adaptation reviewed for Apache PDFBox 3.0 synchronization issue #913."
+    "note": "Exact upstream Java text matches the verified trunk port."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/form/PDField.java",
@@ -4559,7 +4559,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Converted core COSString behavior tests while adapting writer integration assertions to the currently ported API surface."
+    "note": "Literal carriage-return roundtrip regression."
   },
   {
     "source_path": "pdfbox/src/test/java/org/apache/pdfbox/cos/UnmodifiableCOSDictionaryTest.java",
@@ -4677,7 +4677,7 @@
     "upstream_tests_added": false,
     "upstream_tests_pending": true,
     "compiles_after_change": true,
-    "note": "Adapted metadata port to add schema registration, typed schema create/get APIs, namespace-aware schema parsing, and RDF synthesis for schema-backed serialization."
+    "note": "Already copies every caller-supplied prefix/namespace binding into the PDF/A extension schema. The public .NET API retains its explicit extension namespace requirement."
   },
   {
     "source_path": "xmpbox/src/main/java/org/apache/xmpbox/XmpConstants.java",
@@ -4793,7 +4793,7 @@
     "upstream_tests_added": false,
     "upstream_tests_pending": true,
     "compiles_after_change": true,
-    "note": "Adapted TIFF schema class shell with preferred namespace/prefix constructors for typed registration parity."
+    "note": "Adds SetArtist using the schema-declared ProperName type instead of generic Text."
   },
   {
     "source_path": "xmpbox/src/main/java/org/apache/xmpbox/schema/XMPBasicJobTicketSchema.java",
@@ -4838,7 +4838,7 @@
     "upstream_tests_added": false,
     "upstream_tests_pending": true,
     "compiles_after_change": true,
-    "note": "Adapted XMP media management schema class shell with preferred namespace/prefix constructors for typed registration parity."
+    "note": "Adds Versions through the existing RDF sequence writer in declared item order."
   },
   {
     "source_path": "xmpbox/src/main/java/org/apache/xmpbox/schema/XMPPageTextSchema.java",
@@ -4945,7 +4945,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Adapted PDF/A extension helper normalization to traverse XML DOM and update TypeMapping schema/property definitions in .NET."
+    "note": "Reads open and closed PDF/A choice type prefixes without case sensitivity."
   },
   {
     "source_path": "xmpbox/src/main/java/org/apache/xmpbox/xml/XmpParsingException.java",
@@ -5051,7 +5051,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Compile-oriented adaptation reviewed for Apache PDFBox 3.0 synchronization issue #913."
+    "note": "Ports PANOSE descriptor decoding and bounds checks while retaining the existing dotnet flag view."
   },
   {
     "source_path": "debugger/src/main/java/org/apache/pdfbox/debugger/flagbitspane/SigFlag.java",
@@ -5147,7 +5147,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Compile-oriented adaptation reviewed for Apache PDFBox 3.0 synchronization issue #913."
+    "note": "Treats invalid nibbles as zero as in both upstream tips, with native structured logs."
   },
   {
     "source_path": "pdfbox-layout-awt/src/main/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutFontLoaderAwt.java",
@@ -5159,7 +5159,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Compile-oriented adaptation reviewed for Apache PDFBox 3.0 synchronization issue #913."
+    "note": "Adds the virtual PDType0Font loader hook for a buffered font. The existing type check already matches upstream. Full font embedding is an existing .NET adaptation."
   },
   {
     "source_path": "pdfbox-layout-awt/src/main/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutProcessorAwt.java",
@@ -5172,7 +5172,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Inherited the shared abstract Bidi/width processor and normalized fallback width computation against the existing Identity-H glyph-code adapter."
+    "note": "Adds the options constructor and overridable font-loader factory. The existing legacy constructor remains supported. The native AWT Font proxy does not expose missing-glyph detection; the upstream Java AWT diagnostic change has no implementation path there."
   },
   {
     "source_path": "pdfbox-layout-awt/src/main/java/org/apache/pdfbox/glyphlayout/examples/GlyphLayoutHelloWorldAWT.java",
@@ -5196,7 +5196,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Compile-oriented adaptation reviewed for Apache PDFBox 3.0 synchronization issue #913."
+    "note": "Exact upstream Java text matches the verified trunk port."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/logicalstructure/PDStructureElement.java",
@@ -5256,7 +5256,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Compile-oriented adaptation reviewed for Apache PDFBox 3.0 synchronization issue #913."
+    "note": "Selects the alternate color space when DeviceN spot attributes paint ink at zero tint."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDSeparation.java",
@@ -5268,7 +5268,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Compile-oriented adaptation reviewed for Apache PDFBox 3.0 synchronization issue #913."
+    "note": "Rejects invalid alternate special color spaces while retaining the public native constructors."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/image/CCITTFactory.java",
@@ -5280,7 +5280,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Compile-oriented adaptation reviewed for Apache PDFBox 3.0 synchronization issue #913."
+    "note": "The native implementation delegates TIFF decoding to Magick.NET and re-encodes Group 4. Java TIFF-directory traversal and T4 options parsing are handled by the checked decoder provider, not duplicate native TIFF code."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/image/PNGConverter.java",
@@ -5396,7 +5396,7 @@
     "change_categories": [],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Reviewed through PDFBOX-6235. The working stream factory is unchanged; custom-CMYK BufferedImage encoding is deferred because the proxy does not expose CMYK samples."
+    "note": "Ports direct JPEG source storage, metadata scan of the stored raw stream and byte-array factory to the native JPEG marker parser."
   },
   {
     "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/SigUtils.java",
@@ -5410,7 +5410,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "HTTP(S)-only validation and automatic redirects match the intended current upstream OpenURL contract without copying the uncompilable duplicated Java guard."
+    "note": "Ports catalog DocMDP lookup and validation, relevant-signature selection, and allowlisted HTTP(S) with bounded timeout and same-path HTTPS upgrade. Existing native chain APIs remain."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/AbstractGlyphLayoutProcessor.java",
@@ -5423,7 +5423,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Visual-run order, Bidi levels, width aggregation, and unidirectional dispatch preserve upstream behavior."
+    "note": "Ports 3.0 ActualText support and Options rename. The existing option name is a compatibility subclass."
   },
   {
     "source_path": "pdfbox-layout-awt/src/test/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutLigaturesAndKerningTest.java",
@@ -5470,5 +5470,2049 @@
     "semantic_risk": "low",
     "compiles_after_change": true,
     "note": "Deterministic non-network coverage for the changed OpenURL protocol boundary."
+  },
+  {
+    "source_path": "debugger/src/main/java/org/apache/pdfbox/debugger/PDFDebugger.java",
+    "target_path": "src/PdfBox.Net.Debugger/PDFDebugger.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Backports the native X.509 certificate text view for certificate entries. The .NET inspector has no Swing menu, selection handling or Save As encryption dialog."
+  },
+  {
+    "source_path": "debugger/src/main/java/org/apache/pdfbox/debugger/certificatepane/CertificatePane.java",
+    "target_path": "src/PdfBox.Net.Debugger/Certificatepane/CertificatePane.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Maps the new Swing certificate view to the existing .NET debugger text model with native X.509 certificate decoding."
+  },
+  {
+    "source_path": "debugger/src/main/java/org/apache/pdfbox/debugger/colorpane/CSIndexed.java",
+    "target_path": "src/PdfBox.Net.Debugger/Colorpane/CSIndexed.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Reads the high palette index through COSArray.GetInt and caps it at 255."
+  },
+  {
+    "source_path": "debugger/src/main/java/org/apache/pdfbox/debugger/hexviewer/HexModel.java",
+    "target_path": "src/PdfBox.Net.Debugger/Hexviewer/HexModel.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The 16-byte line-count and line-number conditional has the same result as the native release baseline."
+  },
+  {
+    "source_path": "debugger/src/main/java/org/apache/pdfbox/debugger/pagepane/DebugTextOverlay.java",
+    "target_path": "src/PdfBox.Net.Debugger/Pagepane/DebugTextOverlay.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The Swing renderer positions the overlay labels from page user space. The .NET debugger model stores labels, with no mouse or overlay-rendering path."
+  },
+  {
+    "source_path": "debugger/src/main/java/org/apache/pdfbox/debugger/pagepane/PagePane.java",
+    "target_path": "src/PdfBox.Net.Debugger/Pagepane/PagePane.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The .NET metadata model does not open annotation links, display hover popups or use Swing layout. Upstream link-opening and desktop changes have no matching action."
+  },
+  {
+    "source_path": "debugger/src/main/java/org/apache/pdfbox/debugger/streampane/Stream.java",
+    "target_path": "src/PdfBox.Net.Debugger/Streampane/Stream.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The Java change clarifies that stream access may return null. The .NET GetStream already exposes Stream? and reports I/O errors."
+  },
+  {
+    "source_path": "debugger/src/main/java/org/apache/pdfbox/debugger/streampane/StreamPane.java",
+    "target_path": "src/PdfBox.Net.Debugger/Streampane/StreamPane.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The .NET debugger pane stores the selected stream. Swing styled-document worker and in-memory presentation changes have no corresponding rendering path."
+  },
+  {
+    "source_path": "debugger/src/main/java/org/apache/pdfbox/debugger/streampane/tooltip/FontToolTip.java",
+    "target_path": "src/PdfBox.Net.Debugger/Streampane/Tooltip/FontToolTip.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Escapes a PDF-supplied font name before including it in tooltip markup."
+  },
+  {
+    "source_path": "debugger/src/main/java/org/apache/pdfbox/debugger/ui/FileOpenSaveDialog.java",
+    "target_path": "src/PdfBox.Net.Debugger/Ui/FileOpenSaveDialog.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The .NET mapping stores a path and exposes no open/save dialog. The Swing extension normalization, overwrite confirmation and save security policy have no corresponding entry point."
+  },
+  {
+    "source_path": "debugger/src/main/java/org/apache/pdfbox/debugger/ui/ViewMenu.java",
+    "target_path": "src/PdfBox.Net.Debugger/Ui/ViewMenu.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The headless debugger view model exposes the hinting selection. There is no Swing checkbox or rendering menu."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/pdmodel/AddAnnotations.java",
+    "target_path": "src/PdfBox.Net.Examples/PDModel/AddAnnotations.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Adds the caretaker annotation example and square interior color while keeping the existing PDF writer."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/pdmodel/BengaliPdfGenerationHelloWorld.java",
+    "target_path": "src/PdfBox.Net.Examples/PDModel/BengaliPdfGenerationHelloWorld.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Uses the 1500-unit line-height fallback when the font bounding box is missing."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/pdmodel/CreatePatternsPDF.java",
+    "target_path": "src/PdfBox.Net.Examples/PDModel/CreatePatternsPDF.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "The .NET example already uses PDColoredTilingPattern without an RGB base and defaults to patterns.pdf while preserving an explicit output path."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/pdmodel/ExtractEmbeddedFiles.java",
+    "target_path": "src/PdfBox.Net.Examples/PDModel/ExtractEmbeddedFiles.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Uses canonical output paths and checks containment before writing attachments, including final and intervening symbolic links. Retains known platform filename variants and annotation attachments like Java."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/CreateEmbeddedTimeStamp.java",
+    "target_path": "src/PdfBox.Net.Examples/Signature/CreateEmbeddedTimeStamp.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Checks byte range length, uses the 3.0 timestamp gap calculation and canonicalizes updated CMS to DER."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/CreateSignature.java",
+    "target_path": "src/PdfBox.Net.Examples/Signature/CreateSignature.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Adds the password-aware detached signing entry points and preserves the previous overloads."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/CreateSignatureBase.java",
+    "target_path": "src/PdfBox.Net.Examples/Signature/CreateSignatureBase.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Reuses the verified .NET DER canonicalization helper for signing."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/ShowSignature.java",
+    "target_path": "src/PdfBox.Net.Examples/Signature/ShowSignature.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Uses the updated native PDSignature byte-range validation and whole-document coverage methods before attempting CMS verification."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/cert/CRLVerifier.java",
+    "target_path": "src/PdfBox.Net.Examples/Signature/Cert/CRLVerifier.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Uses the allowlisted signature URL helper and retains .NET certificate decoding. JVM LDAP implementation details do not transfer."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/cert/CertificateVerificationResult.java",
+    "target_path": "src/PdfBox.Net.Examples/Signature/Cert/CertificateVerificationResult.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "The upstream Java type was deleted. The native X509Chain result is still returned by the public release-branch CertificateVerifier API and remains as a compatibility type."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/cert/OcspHelper.java",
+    "target_path": "src/PdfBox.Net.Examples/Signature/Cert/OcspHelper.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Validates the configured OCSP endpoint with the reused certificate URL policy before accessing it."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/util/ConnectedInputStream.java",
+    "target_path": "src/PdfBox.Net.Examples/Util/ConnectedInputStream.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Owns the response stream and runs disconnect during disposal, including if stream disposal fails. Retains the public sequential stream adapter."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/util/DrawPrintTextLocations.java",
+    "target_path": "src/PdfBox.Net.Examples/Util/DrawPrintTextLocations.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Includes bead rectangles using the page coordinate space used when writing PDF content."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/util/PDFHighlighter.java",
+    "target_path": "src/PdfBox.Net.Examples/Util/PDFHighlighter.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Matches literal search terms with Unicode case-insensitive .NET regex matching. Its per-page writer keeps offsets in decoded UTF-16 characters without a byte-order mark."
+  },
+  {
+    "source_path": "examples/src/test/java/org/apache/pdfbox/examples/pdmodel/TestCreateSignature.java",
+    "target_path": "tests/PdfBox.Net.Examples.Tests/PDModel/TestCreateSignature.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Reuses the native document signing round trips and validates encrypted signing through the new password overload."
+  },
+  {
+    "source_path": "examples/src/test/java/org/apache/pdfbox/examples/signature/cert/CRLVerifierTest.java",
+    "target_path": "tests/PdfBox.Net.Examples.Tests/Signature/Issue957UtilityTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Native signature utilities test checks the specific allowed CA URL and HTTP status behavior without making live external calls."
+  },
+  {
+    "source_path": "examples/src/test/java/org/apache/pdfbox/examples/util/TestPDFHighlighter.java",
+    "target_path": "tests/PdfBox.Net.Examples.Tests/Util/TestPDFHighlighter.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Converted the ordinary literal, punctuation and case checks. The Java regex-backtracking stress case was omitted."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/Type1CharStringParser.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/CFF/Type1CharStringParser.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Adds a cumulative per-glyph Type 1 subroutine byte budget while preserving existing parser recovery."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/cff/Type2CharStringParser.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/CFF/Type2CharStringParser.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Applies cumulative subroutine and depth limits and fixes 16.16 fractions. Retains the release glyph-name overload."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/cmap/CMap.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/CMap/CMap.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Tracks imported maps so local entries, wider inheritance chains, and local ranges resolve with Apache precedence."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/cmap/CMapParser.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/CMap/CMapParser.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Limits bfrange expansion and stops on code overflow. Handles inherited maps through the same named lookup. The package embeds all 92 exact Apache 3.0 CMaps required by the new inheritance cases."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/cmap/CMapStrings.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/CMap/CMapStrings.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Exposes the native one- and two-byte map tables used by inherited CMaps, preserves empty-array handling and rejects longer mapping values."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/BytecodeStream.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/BytecodeStream.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the reviewed native hinting implementation for the same upstream Java type."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/CmapSubtable.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/CmapSubtable.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Caps cumulative mappings in formats 2, 4, 8, 12 and 13 using the same threshold as upstream."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/ControlValueProgramTable.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/ControlValueProgramTable.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the reviewed native hinting implementation for the same upstream Java type."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/ControlValueTable.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/ControlValueTable.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the reviewed native hinting implementation for the same upstream Java type."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/ExecutionContext.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/ExecutionContext.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the reviewed native hinting implementation for the same upstream Java type."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/ExecutionTracer.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/ExecutionTracer.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the reviewed native hinting implementation for the same upstream Java type."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/Fixed.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/Fixed.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the reviewed native hinting implementation for the same upstream Java type."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/FontProgramTable.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/FontProgramTable.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the reviewed native hinting implementation for the same upstream Java type."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/FunctionDef.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/FunctionDef.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the reviewed native hinting implementation for the same upstream Java type."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/GaspTable.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/GaspTable.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the reviewed native hinting implementation for the same upstream Java type."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/GlyphHinter.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/GlyphHinter.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the reviewed native hinting implementation for the same upstream Java type."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/GlyphRenderer.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/GlyphRenderer.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Builds paths from optional hinted coordinates while retaining the native quadratic drawing adapter."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/GlyphSubstitutionTable.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/GlyphSubstitutionTable.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Bounds parsed GSUB entries, memoizes lookup offsets, and prepares the substitution table only on demand. Retains existing .NET debug logging and collection handling."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/GlyphTable.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/GlyphTable.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Uses a 16-level upper bound, shares loaded component glyphs within a composite operation, locks stream cursor changes, and eagerly checks the last outlined glyph. Keeps existing persistent cache policy."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/GraphicsState.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/GraphicsState.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the reviewed native hinting implementation for the same upstream Java type."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/HintingException.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/HintingException.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the reviewed native hinting implementation for the same upstream Java type."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/KerningSubtable.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/KerningSubtable.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Recognizes Apple fixed-point version 1, consumes format 1's state/class data safely, and advances to the next subtable; kerning action evaluation remains outside upstream's skeleton."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/KerningTable.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/KerningTable.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Caps subtable count to available bytes and recognizes the Apple kerning table version."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/TTFSubsetter.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/TTFSubsetter.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Emits OS/2 version zero to correspond to the version-zero fields included in a subset."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/TrueTypeInterpreter.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/TrueTypeInterpreter.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the reviewed native hinting implementation for the same upstream Java type."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/UnitVector.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/UnitVector.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the reviewed native hinting implementation for the same upstream Java type."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/Zone.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/Zone.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the reviewed native hinting implementation for the same upstream Java type."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/gsub/GlyphSubstitutionDataExtractor.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/GSub/GlyphSubstitutionDataExtractor.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Deduplicates repeated features and limits expanded substitution entries. Maintains the existing list-valued .NET mapping and direct multiple-substitution API."
+  },
+  {
+    "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/table/common/CoverageTableFormat2.java",
+    "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/Table/Common/CoverageTableFormat2.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Stores coverage ranges without eager expansion, uses binary search on ordered ranges, and exposes lazy glyph arrays via the .NET property facade."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/cff/CFFParserMatrixTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/CFFParserMatrixTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Uses the existing .NET matrix multiplication test against the same upstream expectation."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/cmap/CMapStringsTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/CMapStringsTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Ports empty-array and byte-width expectations for the .NET CMap string tables."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/ttf/BackwardCompatibilityMoveTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/TTF/Hinting/BackwardCompatibilityMoveTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the validated native xUnit conversion for the byte-identical Apache hinting test source."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/ttf/BytecodeStreamTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/TTF/Hinting/BytecodeStreamTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the validated native xUnit conversion for the byte-identical Apache hinting test source."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/ttf/FixedTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/TTF/Hinting/FixedTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the validated native xUnit conversion for the byte-identical Apache hinting test source."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/ttf/GoldenHintingTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/TTF/Hinting/GoldenHintingTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the validated native xUnit conversion for the byte-identical Apache hinting test source."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/ttf/GraphicsStateTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/TTF/Hinting/GraphicsStateTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the validated native xUnit conversion for the byte-identical Apache hinting test source."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/ttf/HintingConcurrencyTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/TTF/Hinting/HintingConcurrencyTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the validated native xUnit conversion for the byte-identical Apache hinting test source."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/ttf/HintingIntegrationTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/TTF/Hinting/HintingIntegrationTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the validated native xUnit conversion for the byte-identical Apache hinting test source."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/ttf/HintingSmokeTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/TTF/Hinting/HintingSmokeTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the validated native xUnit conversion for the byte-identical Apache hinting test source."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/ttf/HintingTablesTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/TTF/Hinting/HintingTablesTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the validated native xUnit conversion for the byte-identical Apache hinting test source."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/ttf/PointOpsTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/TTF/Hinting/PointOpsTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the validated native xUnit conversion for the byte-identical Apache hinting test source."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/ttf/RoundStateTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/TTF/Hinting/RoundStateTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the validated native xUnit conversion for the byte-identical Apache hinting test source."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/ttf/SystemFontHintingTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/TTF/Hinting/SystemFontHintingTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the validated native xUnit conversion for the byte-identical Apache hinting test source."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/ttf/TrueTypeFontCollectionTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/TTFTrueTypeFontCollectionTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Existing native collection tests cover the changed collection behavior."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/ttf/TrueTypeInterpreterTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/TTF/Hinting/TrueTypeInterpreterTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the validated native xUnit conversion for the byte-identical Apache hinting test source."
+  },
+  {
+    "source_path": "fontbox/src/test/java/org/apache/fontbox/ttf/UnitVectorTest.java",
+    "target_path": "tests/PdfBox.Net.FontBox.Tests/TTF/Hinting/UnitVectorTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the validated native xUnit conversion for the byte-identical Apache hinting test source."
+  },
+  {
+    "source_path": "io/src/main/java/org/apache/pdfbox/io/IOUtils.java",
+    "target_path": "src/PdfBox.Net.IO/IO/IOUtils.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Upstream spelling correction applies to Java-only file cleanup wording. Existing native IO helpers and signatures remain the matching implementation."
+  },
+  {
+    "source_path": "io/src/main/java/org/apache/pdfbox/io/MemoryUsageSetting.java",
+    "target_path": "src/PdfBox.Net.IO/IO/MemoryUsageSetting.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Normalizes the setupMixed sentinel values to memory-only or temp-file-only configurations, as upstream does."
+  },
+  {
+    "source_path": "io/src/main/java/org/apache/pdfbox/io/RandomAccessRead.java",
+    "target_path": "src/PdfBox.Net.IO/IO/RandomAccessRead.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Clamps Available to the inclusive range from zero to Int32.MaxValue."
+  },
+  {
+    "source_path": "io/src/main/java/org/apache/pdfbox/io/RandomAccessReadBuffer.java",
+    "target_path": "src/PdfBox.Net.IO/IO/RandomAccessReadBuffer.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Keeps the chunk cursor at the end when seeking to exact EOF and stops bulk reads when no progress is possible."
+  },
+  {
+    "source_path": "io/src/main/java/org/apache/pdfbox/io/RandomAccessReadMemoryMappedFile.java",
+    "target_path": "src/PdfBox.Net.IO/IO/RandomAccessReadMemoryMappedFile.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Checks the source before creating a view, releases an owned mapping when view creation fails, and exposes the 3.0 invalid-state exception with the original I/O cause."
+  },
+  {
+    "source_path": "io/src/main/java/org/apache/pdfbox/io/RandomAccessReadView.java",
+    "target_path": "src/PdfBox.Net.IO/IO/RandomAccessReadView.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Rejects rewind before the start of a view with the upstream IOException."
+  },
+  {
+    "source_path": "io/src/main/java/org/apache/pdfbox/io/RandomAccessReadWriteBuffer.java",
+    "target_path": "src/PdfBox.Net.IO/IO/RandomAccessReadWriteBuffer.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Updates the constructor documentation to inherit the original buffer documentation. Constructor execution was already equivalent."
+  },
+  {
+    "source_path": "io/src/main/java/org/apache/pdfbox/io/ScratchFile.java",
+    "target_path": "src/PdfBox.Net.IO/IO/ScratchFile.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Serializes close, snapshots buffers after setting the closed flag, releases pages outside the I/O lock, and frees the requested page slice including its offset."
+  },
+  {
+    "source_path": "io/src/main/java/org/apache/pdfbox/io/ScratchFileBuffer.java",
+    "target_path": "src/PdfBox.Net.IO/IO/ScratchFileBuffer.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Serializes parallel close attempts while releasing and unregistering the buffer once."
+  },
+  {
+    "source_path": "io/src/main/java/org/apache/pdfbox/io/SequenceRandomAccessRead.java",
+    "target_path": "src/PdfBox.Net.IO/IO/SequenceRandomAccessRead.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Keeps read progress stable at end of input, rejects a sequence with no readable input, and attempts to release each source when closing."
+  },
+  {
+    "source_path": "io/src/test/java/org/apache/pdfbox/io/RandomAccessReadMemoryMappedFileTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/RandomAccessReadMemoryMappedFileTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Tests the release invalid-state exception and its wrapped I/O cause."
+  },
+  {
+    "source_path": "io/src/test/java/org/apache/pdfbox/io/ScratchFileBufferTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/ScratchFileTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Existing native suite covers scratch buffers. Added a restricted-page test that writes, clears and writes again."
+  },
+  {
+    "source_path": "pdfbox-layout-awt/src/test/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutBidiTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/GlyphLayoutActualTextFixtureTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "The release option names are mapped and the five Apache-produced PDFs are verified against exact Java 3.0 extraction. The headless native test does not generate a Java AWT comparison file."
+  },
+  {
+    "source_path": "pdfbox-layout-awt/src/test/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutDin91379FormTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/GlyphLayoutActualTextFixtureTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "The release option names are mapped and the five Apache-produced PDFs are verified against exact Java 3.0 extraction. The headless native test does not generate a Java AWT comparison file."
+  },
+  {
+    "source_path": "pdfbox-layout-awt/src/test/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutDin91379Test.java",
+    "target_path": "tests/PdfBox.Net.Tests/GlyphLayoutActualTextFixtureTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "The release option names are mapped and the five Apache-produced PDFs are verified against exact Java 3.0 extraction. The headless native test does not generate a Java AWT comparison file."
+  },
+  {
+    "source_path": "pdfbox-layout-awt/src/test/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutLigaturesAndKerningTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/GlyphLayoutActualTextFixtureTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "The release option names are mapped and the five Apache-produced PDFs are verified against exact Java 3.0 extraction. The headless native test does not generate a Java AWT comparison file."
+  },
+  {
+    "source_path": "pdfbox-layout-awt/src/test/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutSMPTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/GlyphLayoutActualTextFixtureTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "The release option names are mapped and the five Apache-produced PDFs are verified against exact Java 3.0 extraction. The headless native test does not generate a Java AWT comparison file."
+  },
+  {
+    "source_path": "pdfbox-layout-awt/src/test/java/org/apache/pdfbox/glyphlayout/awt/TestBase.java",
+    "target_path": "tests/PdfBox.Net.Tests/GlyphLayoutActualTextFixtureTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Java JDK and fixture path compatibility code has no native runtime requirement. The five ActualText fixtures use a focused .NET fixture test."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/contentstream/PDFStreamEngine.java",
+    "target_path": "src/PdfBox.Net/ContentStream/PDFStreamEngine.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports the shared per-page nested operation limit, initialization and disposal, and form and annotation stream dispatch through the existing managed processor."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/contentstream/operator/state/Concatenate.java",
+    "target_path": "src/PdfBox.Net/ContentStream/Operator/State/Concatenate.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Exact upstream Java text matches the verified trunk port."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/contentstream/operator/text/ShowTextLine.java",
+    "target_path": "src/PdfBox.Net/ContentStream/Operator/Text/ShowTextLine.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Native operator dispatch already uses the common text-line movement on the Next Line path. The Java delta routes the same operation through its operator registry."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSDocument.java",
+    "target_path": "src/PdfBox.Net/COS/COSDocument.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Uses the same native document ownership and random-access view adaptation as trunk. The 3.0-specific Java logging calls have the existing native equivalent."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java",
+    "target_path": "src/PdfBox.Net/Filter/ASCII85InputStream.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Uses the native validated Adobe decoder cap and final-group EOF behavior, corresponding to the Java decoder changes."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/CCITTFaxFilter.java",
+    "target_path": "src/PdfBox.Net/Filter/CCITTFaxDecodeFilter.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Uses the native fax maximum and dispatcher. The Java copying idiom is the only functional-platform difference from trunk."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/Filter.java",
+    "target_path": "src/PdfBox.Net/Filter/Filter.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports decoded cache buffers and release of discarded stages. Java branch logging is the only remaining token difference."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/LZWFilter.java",
+    "target_path": "src/PdfBox.Net/Filter/LZWFilter.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports the same 12-bit dictionary cap and decoding policy as trunk. Apache licenses are retained."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/Predictor.java",
+    "target_path": "src/PdfBox.Net/Filter/Predictor.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Exact upstream Java text matches the verified trunk port."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/multipdf/PDFCloneUtility.java",
+    "target_path": "src/PdfBox.Net/MultiPdf/PDFCloneUtility.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports shared container-pair tracking for merge, preserving native destination object identity."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/multipdf/PDFMergerUtility.java",
+    "target_path": "src/PdfBox.Net/MultiPdf/PDFMergerUtility.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports the shared 3.0 merger fixes for inputs, document version, page labels, marked metadata, AcroForm field names and structure references within form/image resources."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfparser/BaseParser.java",
+    "target_path": "src/PdfBox.Net/PdfParser/BaseParser.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Native COSParser, PDFParser and PDFStreamParser use corresponding literal-line normalization. Eager object references use value-keyed object maps instead of canonical Java COSObjectKey identity."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfparser/PDFStreamParser.java",
+    "target_path": "src/PdfBox.Net/PdfParser/PDFStreamParser.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reuses the native matched literal line ending and inline image EOF fixes while preserving the port’s stream and token interface."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDDocumentNameDictionary.java",
+    "target_path": "src/PdfBox.Net/PDModel/PDDocumentNameDictionary.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Java delta changes documentation only."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/PDStream.java",
+    "target_path": "src/PdfBox.Net/PDModel/Common/PDStream.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports dereferenced filters and decoded streams using the owning COS stream cache."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/logicalstructure/PDStructureNode.java",
+    "target_path": "src/PdfBox.Net/PDModel/DocumentInterchange/LogicalStructure/PDStructureNode.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "InsertBefore already checks that the reference was found before inserting an array entry."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/logicalstructure/PDUserAttributeObject.java",
+    "target_path": "src/PdfBox.Net/PDModel/DocumentInterchange/LogicalStructure/PDUserAttributeObject.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Native user property traversal and mutation already handle missing arrays, including initialization during add."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf/PDStandardAttributeObject.java",
+    "target_path": "src/PdfBox.Net/PDModel/DocumentInterchange/LogicalStructure/PDStandardAttributeObject.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Reads actual strings, logs nonstrings and shares the reader with the native export attribute hierarchy."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/documentinterchange/taggedpdf/PDTableAttributeObject.java",
+    "target_path": "src/PdfBox.Net/PDModel/DocumentInterchange/LogicalStructure/PDTableAttributeObject.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Java delta clarifies documentation without changing native logic."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/PDEncryption.java",
+    "target_path": "src/PdfBox.Net/PDModel/Encryption/PDEncryption.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports safe dereferencing of the recipients array and binary protection dictionary values."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/ProtectionPolicy.java",
+    "target_path": "src/PdfBox.Net/PDModel/Encryption/ProtectionPolicy.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Exact upstream Java text matches the verified trunk port."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/PublicKeyProtectionPolicy.java",
+    "target_path": "src/PdfBox.Net/PDModel/Encryption/PublicKeyProtectionPolicy.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The Java delta removes an old key-length statement from documentation. Native policy already inherits the common AES-256 default."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/PublicKeySecurityHandler.java",
+    "target_path": "src/PdfBox.Net/PDModel/Encryption/PublicKeySecurityHandler.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Checks derived key width before slicing the digest, keeping the provider adapter."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/SaslPrep.java",
+    "target_path": "src/PdfBox.Net/PDModel/Encryption/SaslPrep.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Exact upstream Java text matches the verified trunk port."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/SecurityHandlerFactory.java",
+    "target_path": "src/PdfBox.Net/PDModel/Encryption/SecurityHandlerFactory.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Exact upstream Java text matches the verified trunk port."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/StandardSecurityHandler.java",
+    "target_path": "src/PdfBox.Net/PDModel/Encryption/StandardSecurityHandler.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports Java 3.0 owner-first authentication, permission verification, SASLprep query and key metadata bounds."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/fdf/FDFUtils.java",
+    "target_path": "src/PdfBox.Net/PDModel/Fdf/FDFUtils.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports validation and escaping for XML 1.0 scalar values, including replacement of invalid characters and escaped decimal non-ASCII code points."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFont.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/PDCIDFont.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports compact horizontal and vertical metrics ranges, explicit-width precedence and average width logic; uses the native resource-bound font adapter."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/PDCIDFontType0.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports CFF descendant support, CID mapping and glyph fallback through the adapted font engine. Normalization uses the native matrix adapter."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType2.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/PDCIDFontType2.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports embedded TrueType hinting and substitute selection including matching CID/GID identity, preserving the native resource model."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDFont.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/PDDictionaryFont.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports the font subset and width interface hooks, Unicode-encoding cache and substitute width selection."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDFontDescriptor.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/PDFontDescriptor.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Native GetPanose already checks COSString type and minimum byte length."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDTrueTypeFont.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/PDTrueTypeFont.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Uses the embedded font’s hinted normalized glyph paths, explicit widths and independent Unicode mapping."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType0Font.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/PDType0Font.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports protected font-loading constructors, predefined CMaps and ActualText, TrueType hinting and existing full-font embedding."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1CFont.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/PDType1CFont.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Uses the revised native CFF parser and font mapping for supported font programs."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1Font.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/PDType1Font.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Aligns native encoding, symbol and glyph lookup and standard font measurement with the revised Java behavior."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1FontEmbedder.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/PDType1FontEmbedder.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "3.0 and trunk Java implementation tokens match. The port keeps the native equivalent of the changed code."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType3Font.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/PDType3Font.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports Latin-1 fallback for procedure names and updated glyph-box resolution."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDVectorFont.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/PDVectorFont.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Exact upstream Java text matches the verified trunk port."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/ToUnicodeWriter.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/ToUnicodeWriter.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Exact upstream Java text matches the verified trunk port."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/TrueTypeEmbedder.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/TrueTypeEmbedder.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Subset naming already promotes the hash to long before taking its absolute value."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/encoding/GlyphList.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/Encoding/GlyphList.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Provides canonical name lookup by code point, underscore ligatures and direct ReadLine EOF. The exact Apache 3.0 Zapf list is embedded."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/PDXObject.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/PDXObject.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Avoids rewriting existing matching type and subtype when wrappers are made, preserving the release form construction and resources behavior."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDCIEDictionaryBasedColorSpace.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDCIEDictionaryBasedColorSpace.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Handles an absent CIE parameters dictionary and applies whitepoint adaptation targeting the native D65 conversion matrix."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDCalGray.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDCalGray.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Caches independently owned output values for identical calibrated gray input."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDCalRGB.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDCalRGB.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Uses the D65 whitepoint tolerance before passing existing device-ready RGB through."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDColorSpace.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDColorSpace.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Adds component clamping used by shading and bounded conversion paths."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDDeviceNAttributes.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDDeviceNAttributes.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Checks and caches Separation colorants, preserving indirect asset identity."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDIndexed.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDIndexed.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Reads the integer hival directly from the color space array and uses native equivalent callers."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDLab.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDLab.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Caches configured A/B ranges and clamps to component-specific bounds."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDPattern.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDPattern.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Exact upstream Java text matches the verified trunk port."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/image/LosslessFactory.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Image/LosslessFactory.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Native factory already computes byte-aligned stride separately for each row and uses checked lengths, including its alpha mask path."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/image/PDImageXObject.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Image/PDImageXObject.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Java JPEG2000 metadata decoding uses a subsampled probe and preserves full-resolution embedded alpha when needed. Native JPX metadata uses a separate provider; the similar low-memory probe and embedded alpha path are deferred."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/image/SampledImageReader.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Image/SampledImageReader.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Java removes ByteBuffer allocation from the 8-bit subsample row copy. Native reader samples packed components rather than the Java bank-buffer implementation. Dedicated provider-level parity testing of this optimization remains open."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/GouraudShadingContext.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Shading/GouraudShadingContext.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The Java rasterizer now seeds the first pixel with an explicit background sentinel. This context does not rasterize with the Java rendering model in the native port."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/Line.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Shading/Line.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Java shades bounded/trimmed line segments with exact point containment. The native geometry-only class lacks the Java rasterizer path."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShading.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Shading/PDShading.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Uses the actual color-space component bounds during shading evaluation, including Lab. Existing standalone native function evaluation without a color space keeps unit-interval clamping."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType6.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Shading/PDShadingType6.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The changed Java patch generator now narrows visibility; native patch generation already stays internal."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType7.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Shading/PDShadingType7.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The changed Java patch generator now narrows visibility; native patch generation already stays internal."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDTriangleBasedShadingType.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Shading/PDTriangleBasedShadingType.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Java checks decode ranges and uses one sample component when a function is present. The full mesh rasterizer paths using those values remain incomplete in the native port."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PatchMeshesShadingContext.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Shading/PatchMeshesShadingContext.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Java initializes the raster background sentinel for patch meshes. The native context lacks the corresponding AWT rasterizer."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/ShadedTriangle.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Shading/ShadedTriangle.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Java line-degenerate triangle checks exact point membership without materializing every point. The native geometry-only adapter lacks that rasterizer path."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/TriangleBasedShadingContext.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Shading/TriangleBasedShadingContext.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Java clips degenerate shading lines before rasterizing them. Native context lacks a matching rasterizer path."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/form/PDAcroForm.java",
+    "target_path": "src/PdfBox.Net/PDModel/Interactive/Form/PDAcroForm.Fdf.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Java delta only changes documentation without affecting fields or XML I/O."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/printing/PDFPageable.java",
+    "target_path": "src/PdfBox.Net/Printing/PDFPageable.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Passes opt-in hinting through to the generated printable."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/printing/PDFPrintable.java",
+    "target_path": "src/PdfBox.Net/Printing/PDFPrintable.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Uses the verified 3.0 opt-in hinting and connects it to the delegated renderer."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/GlyphCache.java",
+    "target_path": "src/PdfBox.Net/Rendering/GlyphCache.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Uses the 3.0 opt-in hinted outline cache with unhinted fallback."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/PDFRenderer.java",
+    "target_path": "src/PdfBox.Net/Rendering/PDFRenderer.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Ports hinting, disposes each native drawer and searches nested forms for blend modes."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/PageDrawer.java",
+    "target_path": "src/PdfBox.Net.SkiaSharp/Rendering/SkiaPageDrawerPeer.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports TrueType pixels-per-em and hint outlines to the native Skia backend. Java AWT-specific soft-mask coordinate, composite, and draw-state changes still need individual Skia comparisons."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/PageDrawerParameters.java",
+    "target_path": "src/PdfBox.Net/Rendering/PageDrawerParameters.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Carries opt-in TrueType hinting from the renderer to the page drawer and Skia renderer."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/SoftMask.java",
+    "target_path": "src/PdfBox.Net/Rendering/SoftMask.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Java AWT paint context now retains the actual mask origin through transforms and exposes internals. Native Skia mask composition requires a separate behavior comparison."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/TilingPaintFactory.java",
+    "target_path": "src/PdfBox.Net.SkiaSharp/Rendering/TilingPaintFactory.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Uses the same native paint key component equality, hashing and weak cache, preserving 3.0 Skia backend ownership."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/text/OverlappingTextFilter.java",
+    "target_path": "src/PdfBox.Net/Text/OverlappingTextFilter.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The exact Java file was already ported and tested in trunk PR #975."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/text/PDFMarkedContentExtractor.java",
+    "target_path": "src/PdfBox.Net/Text/PDFMarkedContentExtractor.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Shares overlap filtering with PDFTextStripper, resets state at each page, and records the current marked container."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/text/PDFTextStripper.java",
+    "target_path": "src/PdfBox.Net/Text/PDFTextStripper.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Ports ActualText handling, bounded bead counts, article reset and common overlap filtering. Preserves the 3.0 policy for out-of-range page settings."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/text/PDFTextStripperByArea.java",
+    "target_path": "src/PdfBox.Net/Text/PDFTextStripperByArea.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Always calls the common page processor, including on a contentless page."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/text/TextPosition.java",
+    "target_path": "src/PdfBox.Net/Text/TextPosition.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Backports the ActualText origin flag used by the release text stripper. Uses the existing native normalization guard for text outside the Unicode repertoire."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/util/Hex.java",
+    "target_path": "src/PdfBox.Net/Util/Hex.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Matches the small local index initialization change from the Java implementation."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/util/Matrix.java",
+    "target_path": "src/PdfBox.Net/Util/Matrix.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Exact upstream Java text matches the verified trunk port."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/cos/TestCOSInteger.java",
+    "target_path": "tests/PdfBox.Net.Tests/Issue974CoreSyncTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "64-bit numeric equality regression."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdfparser/TestBaseParser.java",
+    "target_path": "tests/PdfBox.Net.Tests/Issue974CoreSyncTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Literal line-normalization regressions across both parser entry points."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/common/function/TestPDFunctionType0.java",
+    "target_path": "tests/PdfBox.Net.Tests/Issue974CoreSyncTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Sampled function default for a short input and valid endpoint."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/PDSignatureTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/Issue974CoreSyncTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Byte range validation and original vs appended revision coverage."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/DecompressObjectstreams.java",
+    "target_path": "src/PdfBox.Net/Tools/DecompressObjectstreams.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Loads with a password, checks owner access and removes input security when rewriting."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/Decrypt.java",
+    "target_path": "src/PdfBox.Net/Tools/Decrypt.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Checks the security handler and whether standard permissions are read-only to distinguish an owner from a user."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/Encrypt.java",
+    "target_path": "src/PdfBox.Net/Tools/Encrypt.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The C# encrypt CLI exposes standard password encryption. The upstream fix creates a distinct PublicKeyRecipient for each Java certificate, a branch absent from this command. Its native standard encryption behavior is unaffected."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/ExportFDF.java",
+    "target_path": "src/PdfBox.Net/Tools/ExportFDF.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Adds password loading and rejects export without extraction permission."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/ExportXFDF.java",
+    "target_path": "src/PdfBox.Net/Tools/ExportXFDF.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Adds password loading and rejects export without extraction permission."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/ExtractImages.java",
+    "target_path": "src/PdfBox.Net/Tools/ExtractImages.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The existing release command dispatcher accepts the canonical export:images command and its previous alias."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/ExtractText.java",
+    "target_path": "src/PdfBox.Net/Tools/ExtractText.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The existing release dispatcher accepts export:text and preserves extracttext."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/ExtractXMP.java",
+    "target_path": "src/PdfBox.Net/Tools/ExtractXMP.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The release dispatcher now accepts the upstream extract:xmp standalone spelling while retaining export:xmp and extractxmp."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/ImageToPDF.java",
+    "target_path": "src/PdfBox.Net/Tools/ImageToPDF.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The existing release command dispatcher accepts the canonical fromimage command."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/ImportFDF.java",
+    "target_path": "src/PdfBox.Net/Tools/ImportFDF.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Loads with either password, checks owner credentials and permits form changes only when allowed. It preserves output encryption and the existing .NET appearances behavior."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/ImportXFDF.java",
+    "target_path": "src/PdfBox.Net/Tools/ImportXFDF.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Loads with either password, checks credentials and fill permission, preserves encryption and reports a missing form through the .NET CLI error path."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/OutputEncryption.java",
+    "target_path": "src/PdfBox.Net/Tools/OutputEncryption.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Ports the permission intersection, credential handling and 256-bit output encryption into the existing Tools namespace. It uses .NET RandomNumberGenerator and TextWriter."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/OverlayPDF.java",
+    "target_path": "src/PdfBox.Net/Tools/OverlayPDF.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "All current .NET overlay options are supported, with logged input permission checks and combined output restrictions."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/PDFBox.java",
+    "target_path": "src/PdfBox.Net/Tools/PDFBox.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Adds the canonical decompress command without changing legacy alias output defaults. Publishes password flags for the enabled encrypted commands."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/PDFMerger.java",
+    "target_path": "src/PdfBox.Net/Tools/PDFMerger.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The .NET merge entry point opens each input with the chosen credentials, checks assembly permission, then encrypts using the intersection. The native release dispatcher accepts -password and -ownerPassword on its existing commands and retains its prior options."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/PDFSplit.java",
+    "target_path": "src/PdfBox.Net/Tools/PDFSplit.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Adds password and owner inputs while retaining default filenames. Applies encryption to every part and disposes all produced documents on success or failure. The native release dispatcher accepts -password and -ownerPassword on its existing commands and retains its prior options."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/PDFText2Markdown.java",
+    "target_path": "src/PdfBox.Net/Tools/PDFText2Markdown.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The native tool renders extracted text in a Markdown code fence. It chooses a fence longer than the input backtick runs so words remain literal."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/PDFToImage.java",
+    "target_path": "src/PdfBox.Net/Tools/PDFToImage.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Checks extraction permission and refreshes form appearances before rendering. Existing formats remain supported, with optional hinting and subsampling."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/PrintPDF.java",
+    "target_path": "src/PdfBox.Net/Tools/PrintPDF.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Checks print permission, refreshes form appearances, and supports subsampling, hinting and 150 DPI degradation through the native print backend."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/TextToPDF.java",
+    "target_path": "src/PdfBox.Net/Tools/TextToPDF.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The existing release command dispatcher accepts the canonical fromtext alias."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/WriteDecodedDoc.java",
+    "target_path": "src/PdfBox.Net/Tools/WriteDecodedDoc.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Delegates the password-aware owner check and unencrypted output to the existing .NET decompress entry point."
+  },
+  {
+    "source_path": "tools/src/main/java/org/apache/pdfbox/tools/imageio/TIFFUtil.java",
+    "target_path": "src/PdfBox.Net/Tools/ImageIO/TIFFUtil.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The Java change removes an unused metadata-tree read. The native TIFF wrapper already delegates to ImageIOUtil and has no such read."
+  },
+  {
+    "source_path": "tools/src/test/java/org/apache/pdfbox/tools/EncryptedDocumentTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/EncryptedDocumentTest.cs",
+    "normalization_applied": false,
+    "change_categories": [],
+    "semantic_risk": "low",
+    "compiles_after_change": true,
+    "note": "Converted five principal scenarios for encrypted split, merge, form import/export, decompress and overlay, using small locally created documents. Java CLI-specific argument and other permutation cases remain deferred."
+  },
+  {
+    "source_path": "xmpbox/src/test/java/org/apache/xmpbox/type/TestDerivedType.java",
+    "target_path": "tests/PdfBox.Net.XmpBox.Tests/XmpTypeTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "The Java change renames its test helper; the existing native type tests already instantiate the types directly."
+  },
+  {
+    "source_path": "xmpbox/src/test/java/org/apache/xmpbox/xml/DomXmpParserTest.java",
+    "target_path": "tests/PdfBox.Net.XmpBox.Tests/XmpCoreTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Java syntax/API to C# equivalents"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Adds the truncated end packet regression. Other Java property-model tests have no native typed parser equivalent."
   }
 ]

@@ -3,9 +3,9 @@
  * Mechanically converted from Apache PDFBox Java source with AI assistance.
  *
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/ttf/TTFParser.java
- * PDFBOX_SOURCE_COMMIT: ddb7e78992bebc36140ba0d864c8212ec5da697b
+ * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ddb7e78992bebc36140ba0d864c8212ec5da697b
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -52,19 +52,24 @@ public class TTFParser
         _allowOpenType = isEmbedded;
     }
 
+    /// <summary>
+    /// Parses a random-access source and returns a TrueType font.
+    /// </summary>
+    /// <param name="randomAccessRead">The source to read. It is closed before this method returns.</param>
+    /// <returns>The parsed TrueType font.</returns>
     public virtual TrueTypeFont Parse(RandomAccessRead randomAccessRead)
     {
-        MemoryTTFDataStream dataStream = new(randomAccessRead);
+        MemoryTTFDataStream dataStream;
         try
         {
-            randomAccessRead.Close();
-            return Parse(dataStream);
+            dataStream = new MemoryTTFDataStream(randomAccessRead);
         }
         catch
         {
-            dataStream.Close();
+            IOUtils.CloseQuietly(randomAccessRead);
             throw;
         }
+        return Parse(randomAccessRead, dataStream);
     }
 
     public virtual TrueTypeFont Parse(byte[] bytes)
@@ -72,13 +77,24 @@ public class TTFParser
         return Parse(new MemoryTTFDataStream(bytes));
     }
 
+    /// <summary>
+    /// Parses an input stream and returns a TrueType font that is to be embedded.
+    /// </summary>
+    /// <param name="inputStream">The source stream. It is closed before this method returns.</param>
+    /// <returns>The parsed TrueType font.</returns>
     public virtual TrueTypeFont ParseEmbedded(Stream inputStream)
     {
-        MemoryTTFDataStream dataStream = new(inputStream);
+        return Parse(inputStream, new MemoryTTFDataStream(inputStream));
+    }
+
+    private TrueTypeFont Parse(IDisposable input, MemoryTTFDataStream dataStream)
+    {
         try
         {
-            inputStream.Close();
-            return Parse(dataStream);
+            using (input)
+            {
+                return Parse(dataStream);
+            }
         }
         catch
         {
@@ -87,6 +103,11 @@ public class TTFParser
         }
     }
 
+    /// <summary>
+    /// Parses a random-access source and returns its TrueType font headers.
+    /// </summary>
+    /// <param name="randomAccessRead">The source to read. It is closed before this method returns.</param>
+    /// <returns>The parsed TrueType font headers.</returns>
     public virtual FontHeaders ParseTableHeaders(RandomAccessRead randomAccessRead)
     {
         using MemoryTTFDataStream dataStream = new(randomAccessRead);
@@ -195,6 +216,12 @@ public class TTFParser
         }
     }
 
+    /// <summary>
+    /// Based on <see cref="ParseTables(TrueTypeFont)"/>, parses all table headers and checks that
+    /// all required tables are present.
+    /// </summary>
+    /// <param name="raf">The TrueType data stream.</param>
+    /// <returns>The parsed TrueType font headers.</returns>
     internal virtual FontHeaders ParseTableHeaders(TTFDataStream raf)
     {
         FontHeaders outHeaders = new();
@@ -314,6 +341,18 @@ public class TTFParser
                 break;
             case GlyphSubstitutionTable.TAG:
                 table = new GlyphSubstitutionTable();
+                break;
+            case ControlValueTable.TAG:
+                table = new ControlValueTable();
+                break;
+            case FontProgramTable.TAG:
+                table = new FontProgramTable();
+                break;
+            case ControlValueProgramTable.TAG:
+                table = new ControlValueProgramTable();
+                break;
+            case GaspTable.TAG:
+                table = new GaspTable();
                 break;
             default:
                 table = ReadTable(tag);

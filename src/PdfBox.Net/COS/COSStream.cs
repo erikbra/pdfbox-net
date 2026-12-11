@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/cos/COSStream.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -90,13 +90,23 @@ public class COSStream : COSDictionary, IDisposable
 
     public COSInputStream CreateInputStream(DecodeOptions options)
     {
-        Stream input = CreateRawInputStream();
-        return COSInputStream.Create(GetFilterList(), this, input, options);
+        return CreateInputStream(GetFilterList(), options);
+    }
+
+    internal COSInputStream CreateInputStream(IList<FilterBase> filters, DecodeOptions options)
+    {
+        return COSInputStream.Create(filters, this, CreateRawInputStream(), options, GetStreamCache());
     }
 
     public RandomAccessRead CreateView()
     {
-        List<FilterBase> filterList = GetFilterList();
+        return CreateView(GetFilterList());
+    }
+
+    /// <summary>Creates a caller-owned view of the stream decoded with the given filters.</summary>
+    public RandomAccessRead CreateView(IList<FilterBase> filterList)
+    {
+        ArgumentNullException.ThrowIfNull(filterList);
         if (filterList.Count == 0)
         {
             if (_randomAccess is null && _randomAccessReadView is not null)
@@ -104,10 +114,12 @@ public class COSStream : COSDictionary, IDisposable
                 return new RandomAccessReadView(_randomAccessReadView, 0, _randomAccessReadView.Length());
             }
 
-            return new RandomAccessReadBuffer(CreateRawInputStream());
+            using Stream raw = CreateRawInputStream();
+            return new RandomAccessReadBuffer(raw);
         }
 
-        return FilterBase.Decode(CreateRawInputStream(), filterList, this, DecodeOptions.DEFAULT, new List<DecodeResult>());
+        using Stream input = CreateRawInputStream();
+        return FilterBase.Decode(input, filterList, this, DecodeOptions.DEFAULT, null, GetStreamCache());
     }
 
     public Stream CreateOutputStream()
@@ -189,7 +201,7 @@ public class COSStream : COSDictionary, IDisposable
             filterList = new List<FilterBase>(filterArray.Size());
             for (int i = 0; i < filterArray.Size(); i++)
             {
-                COSBase? @base = filterArray.Get(i);
+                COSBase? @base = filterArray.GetObject(i);
                 if (@base is not COSName baseName)
                 {
                     string typeName = @base is null ? "null" : @base.GetType().FullName ?? @base.GetType().Name;
@@ -303,7 +315,7 @@ public class COSStream : COSDictionary, IDisposable
     {
         if (_streamCache is null)
         {
-            _streamCache = new InMemoryStreamCache();
+            _streamCache = new RandomAccessStreamCacheImpl();
             _closeStreamCache = true;
         }
 
@@ -380,23 +392,6 @@ public class COSStream : COSDictionary, IDisposable
             {
                 Close();
             }
-        }
-    }
-
-    private sealed class InMemoryStreamCache : RandomAccessStreamCache
-    {
-        public IO.RandomAccess CreateBuffer()
-        {
-            return new RandomAccessReadWriteBuffer();
-        }
-
-        public void Close()
-        {
-        }
-
-        public void Dispose()
-        {
-            Close();
         }
     }
 }

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/Standard14Fonts.java
  * PDFBOX_SOURCE_COMMIT: a78a7b7ef65bb22200d7d3aa86cea033b9bf431e
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: a78a7b7ef65bb22200d7d3aa86cea033b9bf431e
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*

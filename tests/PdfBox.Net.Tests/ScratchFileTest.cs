@@ -324,4 +324,25 @@ public class ScratchFileTest
         buffer.Seek(0);
         Assert.Equal(42, buffer.Read());
     }
+
+    [Fact]
+    public void ClearingBufferReleasesAllPagesAfterTheFirst()
+    {
+        const int pageSize = 4096;
+        using ScratchFile scratch = new(MemoryUsageSetting.SetupMainMemoryOnly(3 * pageSize));
+        using RandomAccess buffer = scratch.CreateBuffer();
+        byte[] page = new byte[pageSize];
+        for (int i = 0; i < 3; i++)
+        {
+            buffer.Write(page);
+        }
+        Assert.Equal(3 * pageSize, buffer.Length());
+
+        buffer.Clear();
+        for (int i = 0; i < 3; i++)
+        {
+            buffer.Write(page);
+        }
+        Assert.Equal(3 * pageSize, buffer.Length());
+    }
 }

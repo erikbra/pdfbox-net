@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/cff/Type2CharStringParser.java
  * PDFBOX_SOURCE_COMMIT: 1517eedc66d2a4a4d2f4097b779cb0422edbcdc8
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 1517eedc66d2a4a4d2f4097b779cb0422edbcdc8
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -36,6 +36,13 @@ public class Type2CharStringParser
     private static readonly int CallGSubrOpcode = (int)CharStringCommand.CALLGSUBR;
     private static readonly int HintmaskOpcode = (int)CharStringCommand.HINTMASK;
     private static readonly int CntrmaskOpcode = (int)CharStringCommand.CNTRMASK;
+
+    // The format allows 10 nested subroutine calls, but fonts in use exceed that.
+    // This is only a safeguard against endless recursion.
+    protected const int MAX_SUBR_NESTING = 50;
+
+    // Limit the total number of subroutine bytes parsed for each glyph.
+    protected const long MAX_SUBR_BYTES = 1L << 20;
 
     private readonly string _fontName;
 
@@ -143,7 +150,19 @@ public class Type2CharStringParser
 
     private void ProcessSubr(byte[][]? globalSubrIndex, byte[][]? localSubrIndex, byte[] subrBytes, GlyphData glyphData)
     {
+        if (glyphData.SubrNesting >= MAX_SUBR_NESTING)
+        {
+            throw new IOException($"Subroutines are nested more than {MAX_SUBR_NESTING} levels deep in font {_fontName}");
+        }
+
+        glyphData.SubrBytesRead += subrBytes.Length;
+        if (glyphData.SubrBytesRead > MAX_SUBR_BYTES)
+        {
+            throw new IOException($"Subroutines exceed the limit of {MAX_SUBR_BYTES} bytes in font {_fontName}");
+        }
+        glyphData.SubrNesting++;
         ParseSequence(subrBytes, globalSubrIndex, localSubrIndex, glyphData);
+        glyphData.SubrNesting--;
         if (glyphData.Sequence.Count > 0
             && glyphData.Sequence[glyphData.Sequence.Count - 1] is CharStringCommand lastCmd
             && lastCmd.GetType2KeyWord() == Type2KeyWord.RET)
@@ -213,7 +232,8 @@ public class Type2CharStringParser
         if (b0 == 255)
         {
             short value = input.ReadShort();
-            double fraction = input.ReadUnsignedShort() / 65535d;
+            // 16.16 fixed point: the lower bytes are the fraction in units of 1/65536.
+            double fraction = input.ReadUnsignedShort() / 65536d;
             return value + fraction;
         }
 
@@ -255,5 +275,7 @@ public class Type2CharStringParser
         public List<object> Sequence { get; } = [];
         public int HstemCount { get; set; }
         public int VstemCount { get; set; }
+        public int SubrNesting { get; set; }
+        public long SubrBytesRead { get; set; }
     }
 }

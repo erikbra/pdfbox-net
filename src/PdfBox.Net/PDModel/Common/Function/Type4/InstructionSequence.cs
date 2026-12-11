@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/type4/InstructionSequence.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -43,29 +43,67 @@ public class InstructionSequence
 
     public void Execute(ExecutionContext context)
     {
-        ExecutionStack stack = context.GetStack();
-        foreach (object instruction in _instructions)
+        context.EnterSequence(this);
+        try
         {
-            if (instruction is string name)
+            ExecutionStack stack = context.GetStack();
+            foreach (object instruction in _instructions)
             {
-                Operator? cmd = context.GetOperators().GetOperator(name);
-                if (cmd is null)
+                if (instruction is string name)
                 {
-                    throw new NotSupportedException($"Unknown operator or name: {name}");
+                    Operator? cmd = context.GetOperators().GetOperator(name);
+                    if (cmd is null)
+                    {
+                        throw new NotSupportedException($"Unknown operator or name: {name}");
+                    }
+
+                    cmd.Execute(context);
+                }
+                else
+                {
+                    stack.Push(instruction);
                 }
 
-                cmd.Execute(context);
+                context.InstructionExecuted();
             }
-            else
+
+            while (stack.Count > 0 && stack.Peek() is InstructionSequence nested)
             {
-                stack.Push(instruction);
+                stack.Pop();
+                nested.Execute(context);
+            }
+        }
+        finally
+        {
+            context.LeaveSequence();
+        }
+    }
+
+    internal long CountInstructions()
+    {
+        long count = 0;
+        Stack<InstructionSequence> pending = new();
+        HashSet<InstructionSequence> visited = new(ReferenceEqualityComparer.Instance);
+        pending.Push(this);
+        while (pending.TryPop(out InstructionSequence? sequence))
+        {
+            // The parser creates a distinct object for each procedure. Public callers can
+            // also construct procedure graphs, so count each object in the graph once.
+            if (!visited.Add(sequence))
+            {
+                continue;
+            }
+
+            count += sequence._instructions.Count;
+            foreach (object instruction in sequence._instructions)
+            {
+                if (instruction is InstructionSequence nested)
+                {
+                    pending.Push(nested);
+                }
             }
         }
 
-        while (stack.Count > 0 && stack.Peek() is InstructionSequence nested)
-        {
-            stack.Pop();
-            nested.Execute(context);
-        }
+        return count;
     }
 }

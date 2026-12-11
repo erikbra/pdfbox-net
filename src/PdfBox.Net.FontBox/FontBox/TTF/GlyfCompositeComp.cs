@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/ttf/GlyfCompositeComp.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -129,7 +129,13 @@ public class GlyfCompositeComp
         Scale10 = scale10;
     }
 
-    public int ScaleX(int x, int y) => (int)MathF.Round((float)(x * XScale + y * Scale10));
+    public int ScaleX(int x, int y) => JavaRound((float)(x * XScale + y * Scale10));
 
-    public int ScaleY(int x, int y) => (int)MathF.Round((float)(x * Scale01 + y * YScale));
+    public int ScaleY(int x, int y) => JavaRound((float)(x * Scale01 + y * YScale));
+    // Math.round(float) rounds halves toward positive infinity and saturates on overflow.
+    private static int JavaRound(float value) => float.IsNaN(value) ? 0
+        : value >= int.MaxValue ? int.MaxValue
+        : value <= int.MinValue ? int.MinValue
+        : (int)Math.Floor((double)value + 0.5);
+
 }

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/PDFunctionType3.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -55,12 +55,19 @@ public class PDFunctionType3 : PDFunction
         if (_functionsArray.Length == 1)
         {
             function = _functionsArray[0];
-            PDRange encRange = GetEncodeForParameter(0);
+            PDRange encRange = GetEncodeForParameter(0)
+                ?? throw new IOException("Encoding range is missing for index 0");
             x = Interpolate(x, domain.GetMin(), domain.GetMax(), encRange.GetMin(), encRange.GetMax());
         }
         else
         {
             _boundsValues ??= GetBounds().ToFloatArray();
+            if (_boundsValues.Length >= _functionsArray.Length)
+            {
+                throw new IOException(
+                    $"Type 3 function has {_boundsValues.Length} bounds for {_functionsArray.Length} functions");
+            }
+
             float[] partitionValues = new float[_boundsValues.Length + 2];
             partitionValues[0] = domain.GetMin();
             partitionValues[^1] = domain.GetMax();
@@ -70,7 +77,8 @@ public class PDFunctionType3 : PDFunction
                 if (x >= partitionValues[i] && (x < partitionValues[i + 1] || (i == partitionValues.Length - 2 && x.Equals(partitionValues[i + 1]))))
                 {
                     function = _functionsArray[i];
-                    PDRange encRange = GetEncodeForParameter(i);
+                    PDRange encRange = GetEncodeForParameter(i)
+                        ?? throw new IOException($"Encoding range is missing for index {i}");
                     x = Interpolate(x, partitionValues[i], partitionValues[i + 1], encRange.GetMin(), encRange.GetMax());
                     break;
                 }
@@ -92,5 +100,12 @@ public class PDFunctionType3 : PDFunction
 
     public COSArray GetEncode() => _encode ??= GetCOSObject().GetCOSArray(COSName.GetPDFName("Encode")) ?? new COSArray();
 
-    private PDRange GetEncodeForParameter(int n) => new(GetEncode(), n);
+    /// <summary>
+    /// Gets the encode range for the input parameter, or null if none is set.
+    /// </summary>
+    private PDRange? GetEncodeForParameter(int paramNum)
+    {
+        COSArray encodeValues = GetEncode();
+        return paramNum < encodeValues.Size() / 2 ? new PDRange(encodeValues, paramNum) : null;
+    }
 }
