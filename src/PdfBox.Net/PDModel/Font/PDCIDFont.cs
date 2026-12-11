@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFont.java
  * PDFBOX_SOURCE_COMMIT: 10950c29006e36cfba48e74d4031784e31562cbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 10950c29006e36cfba48e74d4031784e31562cbf
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -26,6 +26,7 @@
  */
 
 using PdfBox.Net.COS;
+using PdfBox.Net.Util.Geometry;
 using PdfBox.Net.Util;
 
 namespace PdfBox.Net.PDModel.Font;
@@ -40,21 +41,61 @@ public abstract partial class PDCIDFont : PDFont
     private static readonly COSName DWKey = COSName.GetPDFName("DW");
     private static readonly COSName DW2Key = COSName.GetPDFName("DW2");
     private static readonly COSName CidSystemInfoKey = COSName.GetPDFName("CIDSystemInfo");
+    private static readonly COSName FontDescriptorKey = COSName.GetPDFName("FontDescriptor");
 
     private readonly Dictionary<int, float> _widthsByCid = [];
+    // Keep CID ranges compact. Individual widths take precedence over the first matching range.
+    private readonly List<WidthRange> _widthRanges = [];
     private readonly Dictionary<int, float> _verticalDisplacementY = [];
     private readonly Dictionary<int, Vector> _positionVectors = [];
     private readonly List<VerticalDisplacementRange> _displacementRanges = [];
     private readonly float[] _dw2 = [880f, -1000f];
+    private readonly PDFontDescriptor? _fontDescriptor;
     protected readonly float DefaultWidth;
+    private float _averageWidth;
 
     protected PDCIDFont(COSDictionary fontDictionary)
+        : this(fontDictionary, null)
+    {
+    }
+
+    /// <summary>
+    /// Constructor.
+    /// </summary>
+    /// <param name="fontDictionary">The font dictionary according to the PDF specification.</param>
+    /// <param name="resourceCache">Resource cache; may be <see langword="null"/>.</param>
+    protected PDCIDFont(COSDictionary fontDictionary, ResourceCache? resourceCache)
         : base(fontDictionary)
     {
         DefaultWidth = fontDictionary.GetFloat(DWKey, 1000f);
-        ReadCIDWidths(fontDictionary.GetCOSArray(WKey), _widthsByCid);
+        ReadCIDWidths(fontDictionary.GetCOSArray(WKey));
         ReadVerticalDisplacements(fontDictionary);
+
+        PDFontDescriptor? fontDescriptor = null;
+        COSObject? fdIndirectObject = fontDictionary.GetCOSObject(FontDescriptorKey);
+        if (fdIndirectObject is not null && resourceCache is not null)
+        {
+            fontDescriptor = resourceCache.GetFontDescriptor(fdIndirectObject);
+        }
+        if (fontDescriptor is null)
+        {
+            COSDictionary? fdDictionary = fontDictionary.GetCOSDictionary(FontDescriptorKey);
+            if (fdDictionary is not null)
+            {
+                fontDescriptor = new PDFontDescriptor(fdDictionary);
+                if (resourceCache is not null && fdIndirectObject is not null)
+                {
+                    resourceCache.Put(fdIndirectObject, fontDescriptor);
+                }
+            }
+        }
+        _fontDescriptor = fontDescriptor;
     }
+
+    /// <summary>Returns a hinted normalized outline, or null for descendants without embedded TrueType outlines.</summary>
+    public virtual GeneralPath? GetHintedNormalizedPath(int code, int ppem, PDType0Font parent) => null;
+
+    public override PDFontDescriptor? GetFontDescriptor() => _fontDescriptor;
 
     public virtual int CodeToCID(int code) => code;
 
@@ -66,7 +107,7 @@ public abstract partial class PDCIDFont : PDFont
     }
 
     /// <summary>Returns true when the CID widths dictionary (W array) contains an explicit entry for the given CID.</summary>
-    protected bool HasExplicitCidWidth(int cid) => _widthsByCid.ContainsKey(cid);
+    protected bool HasExplicitCidWidth(int cid) => GetExplicitWidth(cid).HasValue;
 
     public override bool HasExplicitWidth(int code)
     {
@@ -75,7 +116,7 @@ public abstract partial class PDCIDFont : PDFont
 
     public override float GetWidth(int code)
     {
-        if (_widthsByCid.TryGetValue(code, out float width))
+        if (GetExplicitWidth(code) is float width)
         {
             return width;
         }
@@ -135,9 +176,63 @@ public abstract partial class PDCIDFont : PDFont
         return new Vector(GetWidthForCid(cid) / 2f, _dw2[0]);
     }
 
-    private float GetWidthForCid(int cid)
+    private float GetWidthForCid(int cid) => GetExplicitWidth(cid) ?? DefaultWidth;
+
+    private float? GetExplicitWidth(int cid)
     {
-        return _widthsByCid.TryGetValue(cid, out float width) ? width : DefaultWidth;
+        if (_widthsByCid.TryGetValue(cid, out float width))
+        {
+            return width;
+        }
+
+        foreach (WidthRange range in _widthRanges)
+        {
+            if (range.RangeMatches(cid))
+            {
+                return range.Width;
+            }
+        }
+
+        return null;
+    }
+
+    public override float GetAverageFontWidth()
+    {
+        if (_averageWidth == 0)
+        {
+            float totalWidths = 0;
+            long characterCount = 0;
+            foreach (float width in _widthsByCid.Values)
+            {
+                if (width > 0)
+                {
+                    totalWidths += width;
+                    characterCount++;
+                }
+            }
+
+            foreach (WidthRange range in _widthRanges)
+            {
+                if (range.Width > 0)
+                {
+                    long rangeSize = (long)range.End - range.Start + 1;
+                    totalWidths += rangeSize * range.Width;
+                    characterCount += rangeSize;
+                }
+            }
+
+            if (characterCount != 0)
+            {
+                _averageWidth = totalWidths / characterCount;
+            }
+
+            if (_averageWidth <= 0 || float.IsNaN(_averageWidth))
+            {
+                _averageWidth = DefaultWidth;
+            }
+        }
+
+        return _averageWidth;
     }
 
     private void ReadVerticalDisplacements(COSDictionary fontDictionary)
@@ -173,36 +268,49 @@ public abstract partial class PDCIDFont : PDFont
                 break;
             }
 
-            COSBase next = metrics.GetObject(index);
+            COSBase? next = metrics.GetObject(index);
             if (next is COSArray array)
             {
                 index++;
                 for (int j = 0; j + 2 < array.Size(); j += 3)
                 {
-                    if (array.GetObject(j) is COSNumber w1y &&
-                        array.GetObject(j + 1) is COSNumber v1x &&
-                        array.GetObject(j + 2) is COSNumber v1y)
+                    COSBase? w1y = array.GetObject(j);
+                    COSBase? v1x = array.GetObject(j + 1);
+                    COSBase? v1y = array.GetObject(j + 2);
+                    if (w1y is not COSNumber displacement || v1x is not COSNumber x || v1y is not COSNumber y)
                     {
-                        int cid = first + (j / 3);
-                        _verticalDisplacementY[cid] = w1y.FloatValue();
-                        _positionVectors[cid] = new Vector(v1x.FloatValue(), v1y.FloatValue());
+                        LOG.LogWarning("Expected three numbers, got {W1y}, {V1x}, and {V1y}", w1y, v1x, v1y);
+                        break;
                     }
+
+                    int cid = first + j / 3;
+                    _verticalDisplacementY[cid] = displacement.FloatValue();
+                    _positionVectors[cid] = new Vector(x.FloatValue(), y.FloatValue());
                 }
 
                 continue;
             }
 
-            if (next is COSNumber lastCode &&
-                index + 3 < metrics.Size() &&
-                metrics.GetObject(index + 1) is COSNumber rangeW1y &&
-                metrics.GetObject(index + 2) is COSNumber rangeV1x &&
-                metrics.GetObject(index + 3) is COSNumber rangeV1y)
+            if (next is COSNumber lastCode)
             {
+                if (index + 3 >= metrics.Size())
+                {
+                    LOG.LogWarning("Aborting read of 3 elements of /W2 table at index {Index} with size {Size}",
+                        index, metrics.Size());
+                    break;
+                }
+
+                COSBase? w1y = metrics.GetObject(index + 1);
+                COSBase? v1x = metrics.GetObject(index + 2);
+                COSBase? v1y = metrics.GetObject(index + 3);
+                if (w1y is not COSNumber displacement || v1x is not COSNumber x || v1y is not COSNumber y)
+                {
+                    LOG.LogWarning("Expected three numbers, got {W1y}, {V1x}, and {V1y}", w1y, v1x, v1y);
+                    break;
+                }
+
                 _displacementRanges.Add(new VerticalDisplacementRange(
-                    first,
-                    lastCode.IntValue(),
-                    new Vector(rangeV1x.FloatValue(), rangeV1y.FloatValue()),
-                    rangeW1y.FloatValue()));
+                    first, lastCode.IntValue(), new Vector(x.FloatValue(), y.FloatValue()), displacement.FloatValue()));
                 index += 4;
                 continue;
             }
@@ -211,7 +319,7 @@ public abstract partial class PDCIDFont : PDFont
         }
     }
 
-    private static void ReadCIDWidths(COSArray? widths, Dictionary<int, float> widthsByCid)
+    private void ReadCIDWidths(COSArray? widths)
     {
         if (widths == null)
         {
@@ -242,7 +350,7 @@ public abstract partial class PDCIDFont : PDFont
                 {
                     if (rangeWidths.GetObject(offset) is COSNumber widthNumber)
                     {
-                        widthsByCid[startCid + offset] = widthNumber.FloatValue();
+                        _widthsByCid[startCid + offset] = widthNumber.FloatValue();
                     }
                     else
                     {
@@ -261,9 +369,9 @@ public abstract partial class PDCIDFont : PDFont
             {
                 int endCid = endNumber.IntValue();
                 float width = widthNumberForRange.FloatValue();
-                for (int cid = startCid; cid <= endCid; cid++)
+                if (endCid >= startCid)
                 {
-                    widthsByCid[cid] = width;
+                    _widthRanges.Add(new WidthRange(startCid, endCid, width));
                 }
 
                 index += 2;
@@ -276,6 +384,11 @@ public abstract partial class PDCIDFont : PDFont
                 secondCode, rangeWidth);
             index++;
         }
+    }
+
+    private readonly record struct WidthRange(int Start, int End, float Width)
+    {
+        public bool RangeMatches(int cid) => cid >= Start && cid <= End;
     }
 
     private sealed class VerticalDisplacementRange

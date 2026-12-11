@@ -233,22 +233,21 @@ public class DomXmpParser
     private static void ParseEndPacket(XMPMetadata metadata, XmlProcessingInstruction pi)
     {
         string data = pi.Data;
-        if (!data.StartsWith("end=", StringComparison.Ordinal) || data.Length < 7)
+        if (!data.StartsWith("end=", StringComparison.Ordinal))
         {
             throw new XmpParsingException(
                 ErrorType.XpacketBadEnd,
                 "Expected xpacket 'end' attribute (must be present and placed in first)");
         }
 
-        char endValue = data[5];
-        if (endValue is not ('r' or 'w'))
+        if (data.Length < 7 || data[5] is not ('r' or 'w'))
         {
             throw new XmpParsingException(
                 ErrorType.XpacketBadEnd,
                 "Expected xpacket 'end' attribute with value 'r' or 'w'");
         }
 
-        metadata.SetEndXPacket(endValue.ToString());
+        metadata.SetEndXPacket(data[5].ToString());
     }
 
     private XmlElement FindDescriptionsParent(XmlElement root)

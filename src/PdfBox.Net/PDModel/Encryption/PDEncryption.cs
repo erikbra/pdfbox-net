@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/PDEncryption.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -249,14 +249,14 @@ public partial class PDEncryption : COSObjectable
 
     public int GetRecipientsLength()
     {
-        COSArray? array = _dictionary.GetItem(RecipientsName) as COSArray;
+        COSArray? array = _dictionary.GetCOSArray(RecipientsName);
         return array?.Size() ?? 0;
     }
 
     public COSString? GetRecipientStringAt(int index)
     {
-        COSArray? array = _dictionary.GetItem(RecipientsName) as COSArray;
-        return array?.Get(index) as COSString;
+        COSArray? array = _dictionary.GetCOSArray(RecipientsName);
+        return array?.GetObject(index) as COSString;
     }
 
     public PDCryptFilterDictionary? GetStdCryptFilterDictionary()

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDFontFactory.java
  * PDFBOX_SOURCE_COMMIT: b07158974a4dbbcebf0e33d3797b9f0655cc62d9
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: cab997139d253eba7d4a520c209437b66ed12c90
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -41,6 +41,17 @@ public sealed class PDFontFactory
 
     public static PDFont CreateFont(COSDictionary dictionary)
     {
+        return CreateFont(dictionary, null);
+    }
+
+    /// <summary>
+    /// Creates a new font instance with the appropriate subclass.
+    /// </summary>
+    /// <param name="dictionary">A font dictionary.</param>
+    /// <param name="resourceCache">Resource cache; may be <see langword="null"/>.</param>
+    /// <returns>A font instance based on the SubType entry of the dictionary.</returns>
+    public static PDFont CreateFont(COSDictionary dictionary, ResourceCache? resourceCache)
+    {
         ArgumentNullException.ThrowIfNull(dictionary);
 
         COSName fontType = COSName.GetPDFName("Font");
@@ -53,13 +64,13 @@ public sealed class PDFontFactory
         string? subtype = dictionary.GetNameAsString(SubtypeKey);
         return subtype switch
         {
-            "Type0" => PDType0Font.Load(dictionary),
+            "Type0" => PDType0Font.Load(dictionary, resourceCache),
             "Type1" => (PDFont?)PDType1CFont.Load(dictionary) ?? PDType1Font.Load(dictionary),
             "MMType1" => new PDMMType1Font(dictionary),
             "Type3" => new PDType3Font(dictionary),
             "TrueType" => PDTrueTypeFont.Load(dictionary) ?? (PDFont)PDDictionaryFont.Create(dictionary),
-            "CIDFontType0" => new PDCIDFontType0(dictionary),
-            "CIDFontType2" => PDCIDFontType2.Load(dictionary),
+            "CIDFontType0" => new PDCIDFontType0(dictionary, resourceCache),
+            "CIDFontType2" => PDCIDFontType2.Load(dictionary, resourceCache),
             _ => CreateFallbackFont(dictionary, subtype),
         };
     }
@@ -72,11 +83,24 @@ public sealed class PDFontFactory
 
     internal static PDCIDFont CreateDescendantFont(COSDictionary dictionary)
     {
+        return CreateDescendantFont(dictionary, null);
+    }
+
+    /// <summary>
+    /// Creates a new descendant CID font with the appropriate subclass.
+    /// </summary>
+    /// <param name="dictionary">Descendant font dictionary.</param>
+    /// <param name="resourceCache">Resource cache; may be <see langword="null"/>.</param>
+    /// <returns>A descendant font based on the SubType entry of the dictionary.</returns>
+    internal static PDCIDFont CreateDescendantFont(
+        COSDictionary dictionary,
+        ResourceCache? resourceCache)
+    {
         string? subtype = dictionary.GetNameAsString(SubtypeKey);
         return subtype switch
         {
-            "CIDFontType2" => PDCIDFontType2.Load(dictionary),
-            _ => new PDCIDFontType0(dictionary),
+            "CIDFontType2" => PDCIDFontType2.Load(dictionary, resourceCache),
+            _ => new PDCIDFontType0(dictionary, resourceCache),
         };
     }
 }

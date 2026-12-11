@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDAbstractContentStream.java
  * PDFBOX_SOURCE_COMMIT: ddb7e78992bebc36140ba0d864c8212ec5da697b
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ddb7e78992bebc36140ba0d864c8212ec5da697b
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -170,6 +170,14 @@ public abstract class PDAbstractContentStream : ContentStreamForGlyphLayoutInter
     {
         ArgumentNullException.ThrowIfNull(tag);
         ArgumentNullException.ThrowIfNull(properties);
+        COSDictionary dictionary = properties.GetCOSObject();
+        if (dictionary.Size() == 1 && dictionary.ContainsKey(COSName.GetPDFName("ActualText")))
+        {
+            if (dictionary.GetItem(COSName.GetPDFName("ActualText")) is not COSString)
+                throw new ArgumentException("ActualText parameter must be a string");
+            WriteOperator("BDC", tag, dictionary);
+            return;
+        }
         if (Resources is null)
         {
             throw new MissingResourceException("Content stream has no resource dictionary.");

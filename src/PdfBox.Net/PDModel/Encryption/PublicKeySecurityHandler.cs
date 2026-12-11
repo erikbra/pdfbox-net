@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/PublicKeySecurityHandler.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -130,9 +130,13 @@ public sealed class PublicKeySecurityHandler : SecurityHandler<ProtectionPolicy>
             }
 
             byte[] digest = ComputePublicKeyDigest(encryption, defaultCryptFilterDictionary, shaInput);
-            byte[] encryptionKey = new byte[GetKeyLength() / 8];
-            Array.Copy(digest, 0, encryptionKey, 0, encryptionKey.Length);
-            SetEncryptionKey(encryptionKey);
+            int keyLengthInBytes = GetKeyLength() / 8;
+            if (keyLengthInBytes > digest.Length)
+            {
+                throw new IOException($"Key length in bytes ({keyLengthInBytes}) is longer than message digest length ({digest.Length}), encryption version: {encryption.GetVersion()}");
+            }
+
+            SetEncryptionKey(digest[..keyLengthInBytes]);
         }
         catch (Exception ex) when (ex is not IOException and not NotSupportedException)
         {

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox-layout-awt/src/main/java/org/apache/pdfbox/glyphlayout/awt/GlyphLayoutProcessorAwt.java
  * PDFBOX_SOURCE_COMMIT: 2902dd4e5fcca22bda75327a5570c0ea9936a904
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 2902dd4e5fcca22bda75327a5570c0ea9936a904
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -48,8 +48,17 @@ public class GlyphLayoutProcessorAwt : AbstractGlyphLayoutProcessor, GlyphLayout
 
     public GlyphLayoutProcessorAwt()
     {
-        _glyphLayoutFontLoaderAwt = new GlyphLayoutFontLoaderAwt();
+        _glyphLayoutFontLoaderAwt = CreateGlyphLayoutFontLoaderAwt();
     }
+
+    /// <summary>Constructs a glyph layout processor with options.</summary>
+    public GlyphLayoutProcessorAwt(Options options) : base(options)
+    {
+        _glyphLayoutFontLoaderAwt = CreateGlyphLayoutFontLoaderAwt();
+    }
+
+    /// <summary>Creates the font loader. Subclasses can replace it with a custom loader.</summary>
+    protected virtual GlyphLayoutFontLoaderAwt CreateGlyphLayoutFontLoaderAwt() => new();
 
     public static void CheckMissingGlyphs(string text, Font awtFont)
     {

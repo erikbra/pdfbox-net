@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/PDStream.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -114,8 +114,7 @@ public partial class PDStream : COSObjectable
 
     public COSInputStream CreateInputStream(DecodeOptions options)
     {
-        IList<FilterBase> filters = GetFilters().Select(FilterFactory.Instance.GetFilter).ToList();
-        return COSInputStream.Create(filters, _stream, _stream.CreateRawInputStream(), options);
+        return _stream.CreateInputStream(options);
     }
 
     public Stream CreateInputStream(IList<string> stopFilters)
@@ -138,7 +137,7 @@ public partial class PDStream : COSObjectable
             return _stream.CreateRawInputStream();
         }
 
-        return COSInputStream.Create(activeFilters, _stream, _stream.CreateRawInputStream(), DecodeOptions.DEFAULT);
+        return _stream.CreateInputStream(activeFilters, DecodeOptions.DEFAULT);
     }
 
     public int GetLength() => _stream.GetInt(COSName.LENGTH, 0);
@@ -154,9 +153,9 @@ public partial class PDStream : COSObjectable
         if (filters is COSArray array)
         {
             List<COSName> names = new(array.Size());
-            foreach (COSBase? item in array)
+            for (int i = 0; i < array.Size(); i++)
             {
-                if (item is COSName name)
+                if (array.GetObject(i) is COSName name)
                 {
                     names.Add(name);
                 }

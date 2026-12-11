@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDIndexed.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -82,6 +82,11 @@ public sealed class PDIndexed : PDColorSpace
 
     public override string GetName() => Indexed.GetName();
 
+    /// <summary>
+    /// Gets the color space in which the indexed lookup table values are defined.
+    /// </summary>
+    public PDColorSpace GetBaseColorSpace() => _baseColorSpace;
+
     public override int GetNumberOfComponents() => 1;
 
     public override float[] GetDefaultDecode(int bitsPerComponent) => [0f, _highValue];
@@ -106,6 +111,13 @@ public sealed class PDIndexed : PDColorSpace
         }
 
         return _baseColorSpace.ToRGB(components);
+    }
+
+    internal PDIndexed WithBaseColorSpace(PDColorSpace baseColorSpace)
+    {
+        return ReferenceEquals(baseColorSpace, _baseColorSpace)
+            ? this
+            : new PDIndexed(baseColorSpace, _highValue, _lookup, (COSArray)GetCOSObject());
     }
 
     private static byte[] ReadLookupTable(COSBase? baseValue)

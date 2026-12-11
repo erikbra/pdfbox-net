@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/text/PDFTextStripperByArea.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -82,10 +82,7 @@ public class PDFTextStripperByArea : PDFTextStripper
             _regionText[regionName] = new StringWriter();
         }
 
-        if (page.HasContents())
-        {
-            ProcessPage(page);
-        }
+        ProcessPage(page);
     }
 
     protected override void ProcessTextPosition(TextPosition text)

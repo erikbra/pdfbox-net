@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/ContentStreamForGlyphLayoutInterface.java
  * PDFBOX_SOURCE_COMMIT: ddb7e78992bebc36140ba0d864c8212ec5da697b
  * PORT_MODE: adapted-minimal
- * PORT_LAST_SYNC_COMMIT: ddb7e78992bebc36140ba0d864c8212ec5da697b
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -24,6 +24,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
+using PdfBox.Net.COS;
+using PdfBox.Net.PDModel.DocumentInterchange.MarkedContent;
 
 namespace PdfBox.Net.PDModel;
 
@@ -46,4 +49,10 @@ public interface ContentStreamForGlyphLayoutInterface
     /// </summary>
     /// <param name="rise">Distance in unscaled text space units to move the baseline.</param>
     void SetTextRise(float rise);
+
+    /// <summary>Begins marked content with a property list.</summary>
+    void BeginMarkedContent(COSName tag, PDPropertyList propertyList);
+
+    /// <summary>Ends a marked content sequence.</summary>
+    void EndMarkedContent();
 }

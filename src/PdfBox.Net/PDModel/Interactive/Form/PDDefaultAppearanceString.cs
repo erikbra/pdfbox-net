@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/form/PDDefaultAppearanceString.java
  * PDFBOX_SOURCE_COMMIT: ddb7e78992bebc36140ba0d864c8212ec5da697b
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ddb7e78992bebc36140ba0d864c8212ec5da697b
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -138,7 +138,9 @@ public sealed class PDDefaultAppearanceString
 
         PDResources resources = appearanceStream.GetResources() ?? new PDResources();
         appearanceStream.SetResources(resources);
-        if (resources.GetFont(FontName) == null)
+        // Avoid parsing the existing font from appearance resources, which have no resource cache.
+        COSDictionary? streamFonts = resources.GetCOSObject().GetCOSDictionary(COSName.GetPDFName("Font"));
+        if (streamFonts?.GetDictionaryObject(FontName) is not COSDictionary)
         {
             resources.Put(FontName, Font);
         }

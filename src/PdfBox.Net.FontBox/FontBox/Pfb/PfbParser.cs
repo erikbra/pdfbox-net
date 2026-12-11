@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/pfb/PfbParser.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -36,11 +36,11 @@ public sealed class PfbParser
 {
     private static ILogger<PfbParser> LOG => PdfBoxLogging.CreateLogger<PfbParser>();
 
-    private const int PfbHeaderLength = 18;
-    private const int StartMarker = 0x80;
-    private const int AsciiMarker = 0x01;
-    private const int BinaryMarker = 0x02;
-    private const int EofMarker = 0x03;
+    internal const int PfbHeaderLength = 18;
+    internal const int StartMarker = 0x80;
+    internal const int AsciiMarker = 0x01;
+    internal const int BinaryMarker = 0x02;
+    internal const int EofMarker = 0x03;
 
     private byte[] _pfbData = [];
     private readonly int[] _lengths = new int[3];

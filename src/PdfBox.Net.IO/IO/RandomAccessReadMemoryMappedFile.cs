@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: io/src/main/java/org/apache/pdfbox/io/RandomAccessReadMemoryMappedFile.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -78,7 +78,15 @@ public class RandomAccessReadMemoryMappedFile : RandomAccessRead
                 mapName: null,
                 capacity: 0,
                 MemoryMappedFileAccess.Read);
-            _accessor = _mappedFile.CreateViewAccessor(0, _size, MemoryMappedFileAccess.Read);
+            try
+            {
+                _accessor = _mappedFile.CreateViewAccessor(0, _size, MemoryMappedFileAccess.Read);
+            }
+            catch
+            {
+                IOUtils.CloseQuietly(_mappedFile);
+                throw;
+            }
         }
 
         _ownsMapping = true;
@@ -190,10 +198,23 @@ public class RandomAccessReadMemoryMappedFile : RandomAccessRead
 
     public RandomAccessReadView CreateView(long startPosition, long streamLength)
     {
-        return new RandomAccessReadView(
-            new RandomAccessReadMemoryMappedFile(this),
-            startPosition,
-            streamLength,
-            closeInput: true);
+        try
+        {
+            CheckClosed();
+        }
+        catch (IOException exception)
+        {
+            throw new InvalidOperationException(exception.Message, exception);
+        }
+        RandomAccessReadMemoryMappedFile reader = new(this);
+        try
+        {
+            return new RandomAccessReadView(reader, startPosition, streamLength, closeInput: true);
+        }
+        catch
+        {
+            IOUtils.CloseQuietly(reader);
+            throw;
+        }
     }
 }

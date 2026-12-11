@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: tools/src/main/java/org/apache/pdfbox/tools/PDFBox.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -70,6 +70,7 @@ public static class PDFBox
             "encrypt" => Encrypt.Run(commandArgs, error),
             "decode" => WriteDecodedDoc.Run(commandArgs, error),
             "writedecodeddoc" => WriteDecodedDoc.Run(commandArgs, error),
+            "decompress" => DecompressObjectstreams.RunDecompressCommand(commandArgs, error),
             "decompressobjectstreams" => DecompressObjectstreams.Run(commandArgs, error),
             "export:fdf" => ExportFDF.Run(commandArgs, error),
             "exportfdf" => ExportFDF.Run(commandArgs, error),
@@ -78,7 +79,7 @@ public static class PDFBox
             "export:images" => ExtractImages.Run(commandArgs, error),
             "extractimages" => ExtractImages.Run(commandArgs, error),
             "export:xmp" => ExtractXMP.Run(commandArgs, output, error),
-            "extractxmp" => ExtractXMP.Run(commandArgs, output, error),
+            "extract:xmp" or "extractxmp" => ExtractXMP.Run(commandArgs, output, error),
             "export:text" => ExtractText.Run(commandArgs, output, error),
             "extracttext" => ExtractText.Run(commandArgs, output, error),
             "overlay" => OverlayPDF.Run(commandArgs, error),
@@ -117,18 +118,19 @@ public static class PDFBox
             "decrypt" => "Usage: pdfbox decrypt -i <input.pdf> [-o <output.pdf>] [-password <password>] [-keyStore <file> -alias <alias>]",
             "encrypt" => "Usage: pdfbox encrypt -i <input.pdf> [-o <output.pdf>] [-O <owner>] [-U <user>] [-keyLength <40|128|256>]",
             "decode" or "writedecodeddoc" => "Usage: pdfbox decode [-password <password>] [-skipImages] <input.pdf> [output.pdf]",
+            "decompress" => "Usage: pdfbox decompress -i <input.pdf> [-o <output.pdf>] [-password <owner-password>]",
             "export:images" => "Usage: pdfbox export:images -i <input.pdf> -o <output-prefix>",
             "export:xmp" => "Usage: pdfbox export:xmp -i <input.pdf> [-o <output.xml>]",
             "export:text" => "Usage: pdfbox export:text -i <input.pdf> [-o <output.txt>] [-console] [-html|-md] [-startPage <n>] [-endPage <n>]",
-            "export:fdf" => "Usage: pdfbox export:fdf -i <input.pdf> -o <output.fdf>",
-            "export:xfdf" => "Usage: pdfbox export:xfdf -i <input.pdf> -o <output.xfdf>",
-            "import:fdf" => "Usage: pdfbox import:fdf -i <input.pdf> --data <input.fdf> -o <output.pdf>",
-            "import:xfdf" => "Usage: pdfbox import:xfdf -i <input.pdf> --data <input.xfdf> -o <output.pdf>",
-            "overlay" => "Usage: pdfbox overlay -i <input.pdf> -o <output.pdf> -default <overlay.pdf> [options]",
+            "export:fdf" => "Usage: pdfbox export:fdf -i <input.pdf> -o <output.fdf> [-password <password>]",
+            "export:xfdf" => "Usage: pdfbox export:xfdf -i <input.pdf> -o <output.xfdf> [-password <password>]",
+            "import:fdf" => "Usage: pdfbox import:fdf -i <input.pdf> --data <input.fdf> -o <output.pdf> [-password <password>] [-ownerPassword <owner-password>]",
+            "import:xfdf" => "Usage: pdfbox import:xfdf -i <input.pdf> --data <input.xfdf> -o <output.pdf> [-password <password>] [-ownerPassword <owner-password>]",
+            "overlay" => "Usage: pdfbox overlay -i <input.pdf> -o <output.pdf> -default <overlay.pdf> [-password <password>] [-ownerPassword <owner-password>] [options]",
             "print" => "Usage: pdfbox print -i <input.pdf> [options]",
             "render" => "Usage: pdfbox render -i <input.pdf> [-prefix <output-prefix>] [-format jpg|png] [-startPage <n>] [-endPage <n>] [-dpi <n>]",
-            "merge" => "Usage: pdfbox merge -i <input1.pdf> <input2.pdf> [...] -o <output.pdf>",
-            "split" => "Usage: pdfbox split -i <input.pdf> [-outputPrefix <prefix>] [-split <pages>]",
+            "merge" => "Usage: pdfbox merge -i <input1.pdf> <input2.pdf> [...] -o <output.pdf> [-password <password>] [-ownerPassword <owner-password>]",
+            "split" => "Usage: pdfbox split -i <input.pdf> [-outputPrefix <prefix>] [-split <pages>] [-password <password>] [-ownerPassword <owner-password>]",
             "fromimage" => "Usage: pdfbox fromimage -i <input-image> -o <output.pdf>",
             "fromtext" => "Usage: pdfbox fromtext -i <input.txt> -o <output.pdf>",
             "debug" => "Usage: pdfbox debug <input.pdf> is not provided by the core dispatcher; use the non-packable pdfdebugger inspection app.",
@@ -141,7 +143,7 @@ public static class PDFBox
     private static void WriteUsage(TextWriter writer)
     {
         writer.WriteLine("Usage: pdfbox [COMMAND] [OPTIONS]");
-        writer.WriteLine("Commands: debug, decrypt, encrypt, decode, export:images, export:xmp, export:text, export:fdf, export:xfdf, import:fdf, import:xfdf, overlay, print, render, merge, split, fromimage, fromtext, version, help");
+        writer.WriteLine("Commands: debug, decrypt, encrypt, decode, decompress, export:images, export:xmp, export:text, export:fdf, export:xfdf, import:fdf, import:xfdf, overlay, print, render, merge, split, fromimage, fromtext, version, help");
         writer.WriteLine("See 'pdfbox help <command>' to read about a specific subcommand.");
     }
 

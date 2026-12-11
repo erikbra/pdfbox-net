@@ -5,7 +5,24 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/form/AppearanceGeneratorHelper.java
  * PDFBOX_SOURCE_COMMIT: ddb7e78992bebc36140ba0d864c8212ec5da697b
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ddb7e78992bebc36140ba0d864c8212ec5da697b
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
+ */
+
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 using PdfBox.Net.ContentStream.Operator;
@@ -184,7 +201,7 @@ internal sealed class AppearanceGeneratorHelper
 
     private static PDRectangle ComputeBBox(PDAnnotationWidget widget, int rotation)
     {
-        PDRectangle rectangle = widget.GetRectangle()!;
+        PDRectangle rectangle = widget.GetRectangle() ?? throw new IOException("Missing rectangle");
         Matrix rotationMatrix = Matrix.GetRotateInstance(Math.PI * rotation / 180.0, 0, 0);
         Vector transformedUpperRight = rotationMatrix.TransformPoint(rectangle.GetWidth(), rectangle.GetHeight());
         return new PDRectangle(Math.Abs(transformedUpperRight.GetX()), Math.Abs(transformedUpperRight.GetY()));
@@ -252,7 +269,7 @@ internal sealed class AppearanceGeneratorHelper
             }
         }
 
-        WriteToStream(buffer.ToArray(), stream);
+        WriteToStream(buffer, stream);
     }
 
     private void WriteValue(PDAnnotationWidget widget, PDAppearanceStream stream, string value, PDDefaultAppearanceString defaultAppearance)
@@ -360,7 +377,7 @@ internal sealed class AppearanceGeneratorHelper
             writer.WriteTokens(tokens.Skip(emcIndex).ToList());
         }
 
-        WriteToStream(buffer.ToArray(), stream);
+        WriteToStream(buffer, stream);
     }
 
     private float CalculateFontSize(PDDefaultAppearanceString defaultAppearance, PDFont font, PDRectangle contentRect, string value)
@@ -374,7 +391,7 @@ internal sealed class AppearanceGeneratorHelper
         if (_field is PDTextField textField && textField.IsMultiline())
         {
             PlainText textContent = new(value);
-            float multilineWidth = contentRect.GetWidth() - contentRect.GetLowerLeftX();
+            float multilineWidth = contentRect.GetWidth();
             float candidate = MinimumFontSize;
             while (candidate <= DefaultFontSize)
             {
@@ -478,10 +495,10 @@ internal sealed class AppearanceGeneratorHelper
             .Replace(")", "\\)", StringComparison.Ordinal);
     }
 
-    private static void WriteToStream(byte[] data, PDAppearanceStream stream)
+    private static void WriteToStream(MemoryStream buffer, PDAppearanceStream stream)
     {
         using Stream output = stream.GetCOSObject()!.CreateOutputStream();
-        output.Write(data);
+        buffer.WriteTo(output);
     }
 
     private static PDRectangle ResolveBoundingBox(PDAnnotationWidget widget, PDAppearanceStream stream)

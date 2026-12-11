@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: tools/src/main/java/org/apache/pdfbox/tools/PDFText2Markdown.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -33,7 +33,17 @@ public static class PDFText2Markdown
     public static string ConvertText(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        return $"```text\n{text}```\n";
+        int fenceLength = 3;
+        int backticks = 0;
+        foreach (char character in text)
+        {
+            backticks = character == '`' ? backticks + 1 : 0;
+            fenceLength = Math.Max(fenceLength, backticks + 1);
+        }
+
+        string fence = new('`', fenceLength);
+        string separator = text.Length == 0 || text.EndsWith('\n') ? string.Empty : "\n";
+        return $"{fence}text\n{text}{separator}{fence}\n";
     }
 
     public static void ConvertFile(string inputPath, string outputPath, string? password = null)

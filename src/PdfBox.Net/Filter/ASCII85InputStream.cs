@@ -4,7 +4,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/filter/ASCII85InputStream.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -74,12 +74,13 @@ public sealed class ASCII85InputStream : Stream
                 int next = _input.ReadByte();
                 if (next == -1)
                 {
+                    _count = 0;
                     _eof = true;
                     return -1;
                 }
 
                 z = (byte)next;
-            } while (z == Newline || z == Return || z == Space);
+            } while (IsWhitespace(z));
 
             if (z == Terminator)
             {
@@ -104,14 +105,9 @@ public sealed class ASCII85InputStream : Stream
                     do
                     {
                         int next = _input.ReadByte();
-                        if (next == -1)
-                        {
-                            _eof = true;
-                            return -1;
-                        }
-
-                        z = (byte)next;
-                    } while (z == Newline || z == Return || z == Space);
+                        // A missing end-of-data marker ends the last group like ~>.
+                        z = next == -1 ? Terminator : (byte)next;
+                    } while (IsWhitespace(z));
 
                     _ascii[k] = z;
                     if (z == Terminator)
@@ -211,8 +207,15 @@ public sealed class ASCII85InputStream : Stream
     public override void SetLength(long value) => throw new NotSupportedException();
     public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 
+    // PDF white-space characters: NUL, HT, LF, FF, CR and SP.
+    private static bool IsWhitespace(byte value)
+    {
+        return value is 0 or (byte)'\t' or Newline or (byte)'\f' or Return or Space;
+    }
+
     protected override void Dispose(bool disposing)
     {
+        _count = 0;
         _ascii = null;
         _decoded = null;
         _eof = true;

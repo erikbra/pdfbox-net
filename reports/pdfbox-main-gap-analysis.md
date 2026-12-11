@@ -1,9 +1,9 @@
 # PDFBox Upstream Java Gap Analysis (All Modules)
 
-Datetime (UTC): 2026-08-14T20:20:17.198Z
-Reference upstream Java repository: Apache PDFBox `2902dd4e5fcca22bda75327a5570c0ea9936a904`
-Tracked parity baseline commit: `2902dd4e5fcca22bda75327a5570c0ea9936a904`
-Latest upstream head scanned: `2902dd4e5fcca22bda75327a5570c0ea9936a904`
+Datetime (UTC): 2026-12-11T15:28:41.427Z
+Reference upstream Java repository: Apache PDFBox `3.0`
+Tracked parity baseline commit: `ef2191b0a027c49f663ac266609e041b39e43889`
+Latest upstream head scanned: `ef2191b0a027c49f663ac266609e041b39e43889`
 
 ## Scope and method
 
@@ -22,23 +22,23 @@ Excluded upstream modules:
 | Upstream module | Java files | Mapped C# ports | Missing | % Done |
 |---|---:|---:|---:|---:|
 | `benchmark` | 4 | 4 | 0 | 100.0% |
-| `debugger` | 91 | 91 | 0 | 100.0% |
-| `examples` | 94 | 94 | 0 | 100.0% |
-| `fontbox` | 143 | 143 | 0 | 100.0% |
+| `debugger` | 92 | 92 | 0 | 100.0% |
+| `examples` | 93 | 93 | 0 | 100.0% |
+| `fontbox` | 158 | 158 | 0 | 100.0% |
 | `io` | 18 | 18 | 0 | 100.0% |
-| `pdfbox` | 625 | 625 | 0 | 100.0% |
+| `pdfbox` | 627 | 627 | 0 | 100.0% |
 | `pdfbox-layout-awt` | 3 | 3 | 0 | 100.0% |
-| `tools` | 26 | 26 | 0 | 100.0% |
+| `tools` | 27 | 27 | 0 | 100.0% |
 | `xmpbox` | 74 | 74 | 0 | 100.0% |
-| **TOTAL** | **1078** | **1078** | **0** | **100.0%** |
+| **TOTAL** | **1096** | **1096** | **0** | **100.0%** |
 
-Library-core subset (`pdfbox` + `fontbox` + `xmpbox` + `io`) coverage: **860 / 860 = 100.0%**.
+Library-core subset (`pdfbox` + `fontbox` + `xmpbox` + `io`) coverage: **877 / 877 = 100.0%**.
 
 ## Traceability status for mapped upstream source rows
 
-Among **821** rows with scoped upstream `source_path`:
-- `in-sync`: **821**
-- `partially-in-sync`: **0**
+Among **928** rows with scoped upstream `source_path`:
+- `in-sync`: **907**
+- `partially-in-sync`: **21**
 - `partial`: **0**
 
 ## 100% parity gate
@@ -55,14 +55,14 @@ The generated `reports/upstream-file-comparison.json` contains one row for each 
 |---|---:|
 | `missing-port` | 0 |
 | `missing-provenance-marker` | 1 |
-| `missing-traceability-row` | 263 |
-| `none` | 814 |
+| `missing-traceability-row` | 188 |
+| `none` | 907 |
 
 | Gap category | Module | Files |
 |---|---|---:|
 | `missing-provenance-marker` | `pdfbox` | 1 |
 | `missing-traceability-row` | `benchmark` | 3 |
-| `missing-traceability-row` | `fontbox` | 93 |
-| `missing-traceability-row` | `io` | 8 |
-| `missing-traceability-row` | `pdfbox` | 133 |
-| `missing-traceability-row` | `tools` | 26 |
+| `missing-traceability-row` | `fontbox` | 79 |
+| `missing-traceability-row` | `io` | 5 |
+| `missing-traceability-row` | `pdfbox` | 96 |
+| `missing-traceability-row` | `tools` | 5 |

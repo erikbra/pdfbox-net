@@ -5,11 +5,30 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/PDSignature.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
+ */
+
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 using System.Text;
 using PdfBox.Net.COS;
+using PdfBox.Net.Util;
+using PdfBox.Net.IO;
 using PdfBox.Net.PDModel.Common;
 
 namespace PdfBox.Net.PDModel.Interactive.DigitalSignature;
@@ -149,6 +168,77 @@ public partial class PDSignature : COSObjectable
     {
         using COSFilterInputStream stream = new(pdfFile, GetByteRange());
         return stream.ToByteArray();
+    }
+
+    /// <summary>Checks that the two signature ranges surround exactly the encoded Contents value.</summary>
+    /// <remarks>This operation changes the supplied file's read position.</remarks>
+    /// <param name="pdfFile">The signed PDF.</param>
+    /// <returns>Whether the byte range is valid for the supplied PDF.</returns>
+    public bool IsByteRangeValid(RandomAccessRead pdfFile)
+    {
+        ArgumentNullException.ThrowIfNull(pdfFile);
+        return IsByteRangeValid(pdfFile, out _);
+    }
+
+    /// <summary>Checks that the byte range is valid and includes the end of the supplied PDF.</summary>
+    /// <remarks>This operation changes the supplied file's read position.</remarks>
+    /// <param name="pdfFile">The signed PDF.</param>
+    /// <returns>Whether the valid signature range covers the entire supplied PDF.</returns>
+    public bool CoversWholeDocument(RandomAccessRead pdfFile)
+    {
+        ArgumentNullException.ThrowIfNull(pdfFile);
+        return IsByteRangeValid(pdfFile, out long end) && end == pdfFile.Length();
+    }
+
+    private bool IsByteRangeValid(RandomAccessRead pdfFile, out long end)
+    {
+        end = 0;
+        COSArray? range = _dictionary.GetCOSArray(COSName.GetPDFName("ByteRange"));
+        if (range is null || range.Size() != 4)
+        {
+            return false;
+        }
+
+        Span<int> positions = stackalloc int[4];
+        for (int i = 0; i < positions.Length; i++)
+        {
+            if (range.GetObject(i) is not COSInteger value || value.LongValue() is < 0 or > int.MaxValue)
+            {
+                return false;
+            }
+
+            positions[i] = value.IntValue();
+        }
+
+        byte[] contents = GetContents();
+        long gapStart = positions[1];
+        long gapLength = positions[2] - gapStart;
+        end = (long)positions[2] + positions[3];
+        if (positions[0] != 0 || gapStart <= 0 || contents.Length == 0 ||
+            gapLength != 2L * contents.Length + 2 || end > pdfFile.Length())
+        {
+            return false;
+        }
+
+        pdfFile.Seek(gapStart);
+        if (pdfFile.Read() != '<')
+        {
+            return false;
+        }
+
+        foreach (byte value in contents)
+        {
+            int highByte = pdfFile.Read();
+            int lowByte = pdfFile.Read();
+            int highNibble = highByte < 0 ? -1 : Hex.GetHexValue((char)highByte);
+            int lowNibble = lowByte < 0 ? -1 : Hex.GetHexValue((char)lowByte);
+            if (highNibble < 0 || lowNibble < 0 || ((highNibble << 4) | lowNibble) != value)
+            {
+                return false;
+            }
+        }
+
+        return pdfFile.Read() == '>';
     }
 
     public PDPropBuild? GetPropBuild()

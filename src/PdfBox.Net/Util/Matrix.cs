@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/util/Matrix.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -228,8 +228,9 @@ public sealed class Matrix
     }
 
     /// <summary>
-    /// Creates a Matrix from an AffineTransform.
+    /// Creates a matrix with the same elements as the given affine transform.
     /// </summary>
+    /// <param name="at">The affine transform used to initialize the matrix elements.</param>
     public Matrix(AffineTransform at)
     {
         ArgumentNullException.ThrowIfNull(at);

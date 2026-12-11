@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: tools/src/main/java/org/apache/pdfbox/tools/PDFSplit.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -44,7 +44,9 @@ public static class PDFSplit
                 options.SplitAtPage,
                 options.Password,
                 options.StartPage,
-                options.EndPage);
+                options.EndPage,
+                options.OwnerPassword,
+                error);
             return 0;
         }
         catch (ArgumentException ex)
@@ -58,25 +60,15 @@ public static class PDFSplit
     }
 
     public static IReadOnlyList<string> Split(string inputFileName, string outputDirectory, int splitAtPage = 1)
+        => Split(inputFileName, outputDirectory, splitAtPage, password: null);
+
+    /// <summary>Splits a PDF and keeps the source encryption permissions in each part.</summary>
+    public static IReadOnlyList<string> Split(string inputFileName, string outputDirectory, int splitAtPage,
+        string? password, string? ownerPassword = null, TextWriter? messages = null)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(inputFileName);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
-        Directory.CreateDirectory(outputDirectory);
-
-        using PDDocument source = Loader.LoadPDF(inputFileName);
-        Splitter splitter = new() { SplitAtPage = splitAtPage };
-        IList<PDDocument> parts = splitter.Split(source);
-
-        List<string> paths = new(parts.Count);
-        for (int i = 0; i < parts.Count; i++)
-        {
-            using PDDocument part = parts[i];
-            string path = Path.Combine(outputDirectory, $"split-{i + 1}.pdf");
-            part.Save(path);
-            paths.Add(path);
-        }
-
-        return paths;
+        return SplitToPrefix(inputFileName, Path.Combine(outputDirectory, "split"), splitAtPage, password,
+            1, int.MaxValue, ownerPassword, messages);
     }
 
     public static IReadOnlyList<string> SplitToPrefix(
@@ -86,6 +78,12 @@ public static class PDFSplit
         string? password = null,
         int startPage = 1,
         int endPage = int.MaxValue)
+        => SplitToPrefix(inputFileName, outputPrefix, splitAtPage, password, startPage, endPage,
+            ownerPassword: null, messages: null);
+
+    private static IReadOnlyList<string> SplitToPrefix(
+        string inputFileName, string outputPrefix, int splitAtPage, string? password,
+        int startPage, int endPage, string? ownerPassword, TextWriter? messages)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(inputFileName);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPrefix);
@@ -94,13 +92,25 @@ public static class PDFSplit
             throw new ArgumentException("Split page interval must be at least 1.", nameof(splitAtPage));
         }
 
+        using PDDocument source = Loader.LoadPDF(inputFileName, ownerPassword ?? password);
+        if (ownerPassword is not null && !OutputEncryption.IsOwner(source))
+        {
+            throw new ArgumentException("Error: The owner password is not correct.");
+        }
+        if (!source.GetCurrentAccessPermission().CanAssembleDocument())
+        {
+            throw new ArgumentException("You do not have permission to split the document.");
+        }
+
+        OutputEncryption encryption = new(password, ownerPassword);
+        encryption.AddInput(source);
+        messages ??= Console.Error;
         string? directory = Path.GetDirectoryName(outputPrefix);
         if (!string.IsNullOrEmpty(directory))
         {
             Directory.CreateDirectory(directory);
         }
 
-        using PDDocument source = Loader.LoadPDF(inputFileName, password);
         Splitter splitter = new()
         {
             SplitAtPage = splitAtPage,
@@ -108,17 +118,27 @@ public static class PDFSplit
             EndPage = endPage,
         };
         IList<PDDocument> parts = splitter.Split(source);
-
         List<string> paths = new(parts.Count);
-        for (int i = 0; i < parts.Count; i++)
+        try
         {
-            using PDDocument part = parts[i];
-            string path = $"{outputPrefix}-{i + 1}.pdf";
-            part.Save(path);
-            paths.Add(path);
-        }
+            for (int i = 0; i < parts.Count; i++)
+            {
+                PDDocument part = parts[i];
+                string path = $"{outputPrefix}-{i + 1}.pdf";
+                encryption.Apply(part, messages);
+                part.Save(path);
+                paths.Add(path);
+            }
 
-        return paths;
+            return paths;
+        }
+        finally
+        {
+            foreach (PDDocument part in parts)
+            {
+                part.Dispose();
+            }
+        }
     }
 
     private static SplitOptions ParseOptions(string[]? args)
@@ -127,6 +147,7 @@ public static class PDFSplit
         string? input = null;
         string? outputPrefix = null;
         string? password = null;
+        string? ownerPassword = null;
         int splitAtPage = 1;
         int startPage = 1;
         int endPage = int.MaxValue;
@@ -142,6 +163,9 @@ public static class PDFSplit
                     break;
                 case "-password":
                     password = ToolSupport.ReadOptionValue(args, ref i, arg);
+                    break;
+                case "-ownerPassword":
+                    ownerPassword = ToolSupport.ReadOptionValue(args, ref i, arg);
                     break;
                 case "-split":
                     splitAtPage = ToolSupport.ReadIntOption(args, ref i, arg);
@@ -169,7 +193,7 @@ public static class PDFSplit
             Path.GetDirectoryName(Path.GetFullPath(input)) ?? string.Empty,
             Path.GetFileNameWithoutExtension(input));
 
-        return new SplitOptions(input, outputPrefix, splitAtPage, password, startPage, endPage);
+        return new SplitOptions(input, outputPrefix, splitAtPage, password, ownerPassword, startPage, endPage);
     }
 
     private sealed record SplitOptions(
@@ -177,6 +201,7 @@ public static class PDFSplit
         string OutputPrefix,
         int SplitAtPage,
         string? Password,
+        string? OwnerPassword,
         int StartPage,
         int EndPage);
 }

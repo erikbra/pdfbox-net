@@ -209,7 +209,17 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
     {
         if (font is PDVectorFont vectorFont)
         {
-            GeneralPath path = GetGlyphCache(vectorFont).GetPathForCharacterCode(code);
+            int ppem = 0;
+            if (_parameters.IsHintingEnabled())
+            {
+                Matrix glyphToUser = Matrix.Concatenate(textRenderingMatrix, font.GetFontMatrix());
+                AffineTransform glyphToDevice = _xform.Clone();
+                glyphToDevice.Concatenate(glyphToUser.CreateAffineTransform());
+                ppem = PageDrawer.HintingPpem(glyphToDevice);
+            }
+
+            GeneralPath path = ppem > 0 ? GetGlyphCache(vectorFont).GetPathForCharacterCode(code, ppem)
+                : GetGlyphCache(vectorFont).GetPathForCharacterCode(code);
             if (path.Segments.Count > 0)
             {
                 Matrix glyphMatrix = Matrix.Concatenate(textRenderingMatrix, font.GetFontMatrix());
@@ -713,14 +723,14 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         return form is PDTransparencyGroup || form.GetCOSObject()?.GetCOSDictionary(COSName.GetPDFName("Group")) is not null;
     }
 
-    public void ShowForm(PDFormXObject form)
+    public override void ShowForm(PDFormXObject form)
     {
         if (!IsContentRendered())
         {
             return;
         }
 
-        base.XObject(form);
+        base.ShowForm(form);
     }
 
     private void ShowAnnotationAppearance(PDAnnotation annotation, PDAppearanceStream appearance)
@@ -742,7 +752,7 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         try
         {
             GetGraphicsState().SetCurrentTransformationMatrix(placement);
-            base.XObject(appearance);
+            base.ShowForm(appearance);
         }
         finally
         {
@@ -790,7 +800,7 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         return (minX, minY, maxX - minX, maxY - minY);
     }
 
-    public void ShowTransparencyGroup(PDTransparencyGroup form)
+    public override void ShowTransparencyGroup(PDTransparencyGroup form)
     {
         if (form.GetBBox() is null)
         {

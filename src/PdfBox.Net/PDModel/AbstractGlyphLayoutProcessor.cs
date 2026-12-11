@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/AbstractGlyphLayoutProcessor.java
  * PDFBOX_SOURCE_COMMIT: 90813af0b681b8ea7592a8ad05be470641bec13d
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 2902dd4e5fcca22bda75327a5570c0ea9936a904
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -26,6 +26,8 @@
  */
 
 using PdfBox.Net.PDModel.Font;
+using PdfBox.Net.COS;
+using PdfBox.Net.PDModel.DocumentInterchange.MarkedContent;
 using Unicode.Bidi;
 
 namespace PdfBox.Net.PDModel;
@@ -35,6 +37,54 @@ namespace PdfBox.Net.PDModel;
 /// </summary>
 public abstract class AbstractGlyphLayoutProcessor : GlyphLayoutProcessorInterface
 {
+    private readonly bool _useActualText;
+
+    /// <summary>Options for glyph layout processing.</summary>
+    public class Options
+    {
+        private bool _useActualText;
+
+        /// <summary>Turns on ActualText to improve extraction with non-Latin fonts, at a small file size cost.</summary>
+        public Options UseActualText()
+        {
+            _useActualText = true;
+            return this;
+        }
+
+        /// <summary>Returns whether ActualText is used.</summary>
+        public bool GetUseActualText() => _useActualText;
+    }
+
+    /// <summary>Compatibility name for the glyph layout options.</summary>
+    public class GlyphLayoutProcessorOptions : Options
+    {
+        public new GlyphLayoutProcessorOptions UseActualText()
+        {
+            base.UseActualText();
+            return this;
+        }
+    }
+
+    protected AbstractGlyphLayoutProcessor(Options options)
+    {
+        _useActualText = options.GetUseActualText();
+    }
+
+    protected AbstractGlyphLayoutProcessor(GlyphLayoutProcessorOptions options) : this((Options)options) { }
+
+    protected AbstractGlyphLayoutProcessor() { }
+
+    /// <summary>Begins a marked content sequence for ActualText.</summary>
+    protected void BeginMarkedContentForActualText(ContentStreamForGlyphLayoutInterface contentStream, string text)
+    {
+        COSDictionary dictionary = new();
+        dictionary.SetItem(COSName.GetPDFName("ActualText"), new COSString(text));
+        contentStream.BeginMarkedContent(COSName.GetPDFName("Span"), PDPropertyList.Create(dictionary));
+    }
+
+    /// <summary>Ends a marked content sequence.</summary>
+    protected void EndMarkedContent(ContentStreamForGlyphLayoutInterface contentStream) => contentStream.EndMarkedContent();
+
     /// <summary>
     /// Class for text and Bidi-Level.
     /// </summary>
@@ -65,11 +115,6 @@ public abstract class AbstractGlyphLayoutProcessor : GlyphLayoutProcessorInterfa
     /// <summary>
     /// Computes the string width for a unidirectional string.
     /// </summary>
-    /// <param name="font">Font to be used.</param>
-    /// <param name="fontSize">Font size.</param>
-    /// <param name="text">Text.</param>
-    /// <param name="bidiLevel">Bidi level.</param>
-    /// <returns>The string width.</returns>
     protected abstract float GetStringWidthUni(
         PDType0Font font,
         float fontSize,
@@ -79,10 +124,6 @@ public abstract class AbstractGlyphLayoutProcessor : GlyphLayoutProcessorInterfa
     /// <summary>
     /// Computes the width for text.
     /// </summary>
-    /// <param name="font">Font to be used.</param>
-    /// <param name="fontSize">Font size.</param>
-    /// <param name="text">Text.</param>
-    /// <returns>The string width.</returns>
     public float GetStringWidth(PDType0Font font, float fontSize, string text)
     {
         float width = 0f;
@@ -101,11 +142,6 @@ public abstract class AbstractGlyphLayoutProcessor : GlyphLayoutProcessorInterfa
     /// <summary>
     /// Shows unidirectional text using glyph positioning if needed.
     /// </summary>
-    /// <param name="contentStream">The content stream.</param>
-    /// <param name="font">Font to be used.</param>
-    /// <param name="fontSize">Font size.</param>
-    /// <param name="text">Text to show.</param>
-    /// <param name="bidiLevel">Bidi level.</param>
     protected abstract void ShowTextUni(
         ContentStreamForGlyphLayoutInterface contentStream,
         PDType0Font font,
@@ -116,16 +152,13 @@ public abstract class AbstractGlyphLayoutProcessor : GlyphLayoutProcessorInterfa
     /// <summary>
     /// Shows text using glyph positioning if needed.
     /// </summary>
-    /// <param name="contentStream">The content stream.</param>
-    /// <param name="font">Font to be used.</param>
-    /// <param name="fontSize">Font size.</param>
-    /// <param name="text">Text to show.</param>
     public void ShowText(
         ContentStreamForGlyphLayoutInterface contentStream,
         PDType0Font font,
         float fontSize,
         string text)
     {
+        if (_useActualText) BeginMarkedContentForActualText(contentStream, text);
         IReadOnlyList<TextAndBidiLevel> textAndBidiLevels = DoBidiSplittingAndReordering(text);
         foreach (TextAndBidiLevel textAndBidiLevel in textAndBidiLevels)
         {
@@ -136,13 +169,12 @@ public abstract class AbstractGlyphLayoutProcessor : GlyphLayoutProcessorInterfa
                 textAndBidiLevel.GetText(),
                 textAndBidiLevel.GetBidiLevel());
         }
+        if (_useActualText) EndMarkedContent(contentStream);
     }
 
     /// <summary>
     /// Performs Bidi splitting and visual reordering.
     /// </summary>
-    /// <param name="text">Text.</param>
-    /// <returns>Visual-order text runs and their Bidi levels.</returns>
     protected IReadOnlyList<TextAndBidiLevel> DoBidiSplittingAndReordering(string text)
     {
         if (text is null)

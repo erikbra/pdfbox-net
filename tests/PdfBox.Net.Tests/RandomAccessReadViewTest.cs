@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: io/src/test/java/org/apache/pdfbox/io/RandomAccessReadViewTest.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -168,6 +168,9 @@ public class RandomAccessReadViewTest
         Assert.Equal(16, readBytes[5]);
         Assert.Equal(7, randomAccessReadView.GetPosition());
         randomAccessReadView.Rewind(4);
+        Assert.Equal(3, randomAccessReadView.GetPosition());
+        IOException error = Assert.Throws<IOException>(() => randomAccessReadView.Rewind(4));
+        Assert.Equal("Invalid rewind parameter 4 at position 3 would go before the beginning", error.Message);
         Assert.Equal(3, randomAccessReadView.GetPosition());
 
         randomAccessReadView.Close();

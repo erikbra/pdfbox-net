@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/ttf/KerningSubtable.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -58,7 +58,7 @@ public class KerningSubtable
         {
             ReadSubtable0(data);
         }
-        else if (version == 1)
+        else if (version == KerningTable.AppleVersion)
         {
             ReadSubtable1(data);
         }
@@ -180,7 +180,57 @@ public class KerningSubtable
 
     private static void ReadSubtable1(TTFDataStream data)
     {
-        LOG.LogInformation("Kerning subtable format 1 not yet supported");
+        long subtableStart = data.GetCurrentPosition();
+        long length = data.ReadUnsignedInt();
+        int coverage = data.ReadUnsignedShort();
+        _ = data.ReadUnsignedShort(); // tuple index
+        if (length < 8)
+        {
+            throw new IOException($"Invalid kerning subtable length: {length}");
+        }
+
+        int format = coverage & 0xFF;
+        if (format == 1)
+        {
+            ConsumeFormat1(data, subtableStart + length);
+        }
+        else
+        {
+            LOG.LogDebug("Skipped Apple kerning subtable with unsupported format: {Format}", format);
+        }
+        data.Seek(subtableStart + length);
+    }
+
+    private static void ConsumeFormat1(TTFDataStream data, long subtableEnd)
+    {
+        long stateTableStart = data.GetCurrentPosition();
+        if (subtableEnd - stateTableStart < 10)
+        {
+            throw new IOException("Incomplete Apple kerning state table header");
+        }
+
+        _ = data.ReadUnsignedShort(); // bytes per state row
+        int classTableOffset = data.ReadUnsignedShort();
+        _ = data.ReadUnsignedShort(); // state array offset
+        _ = data.ReadUnsignedShort(); // entry table offset
+        _ = data.ReadUnsignedShort(); // value list offset
+
+        long classTableStart = stateTableStart + classTableOffset;
+        if (subtableEnd - classTableStart < 4)
+        {
+            throw new IOException("Incomplete Apple kerning class table header");
+        }
+        data.Seek(classTableStart);
+        _ = data.ReadUnsignedShort(); // first glyph
+        int glyphCount = data.ReadUnsignedShort();
+        if (glyphCount > subtableEnd - data.GetCurrentPosition())
+        {
+            throw new IOException("Apple kerning class table extends beyond the subtable");
+        }
+        for (int i = 0; i < glyphCount; i++)
+        {
+            _ = data.ReadUnsignedByte(); // class code
+        }
     }
 
     private static bool IsBitsSet(int bits, int mask, int shift)

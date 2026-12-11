@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType2.java
  * PDFBOX_SOURCE_COMMIT: 10950c29006e36cfba48e74d4031784e31562cbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 10950c29006e36cfba48e74d4031784e31562cbf
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -26,6 +26,7 @@
  */
 
 using PdfBox.Net.COS;
+using PdfBox.Net.FontBox.CFF;
 using PdfBox.Net.FontBox.TTF;
 using PdfBox.Net.PDModel.Font.Encoding;
 using PdfBox.Net.Util.Geometry;
@@ -46,17 +47,86 @@ public partial class PDCIDFontType2 : PDCIDFont
     private readonly CmapLookup? _unicodeCmap;
     private readonly int[]? _cidToGid;
     private readonly bool _isEmbedded;
+    // PDFBOX-6293: substitute is CID-keyed with a different ROS: this font's CIDs are meaningless
+    // in it; resolve glyphs via Unicode instead (only when ordering is Identity).
+    private readonly bool _isForeignCIDSubstitute;
+    private readonly bool _hasEqualName;
+    private int _warnedForNonEmbeddedGid;
 
     public PDCIDFontType2(COSDictionary dictionary, TrueTypeFont? trueTypeFont = null)
-        : base(dictionary)
+        : this(dictionary, trueTypeFont, null)
     {
-        _isEmbedded = trueTypeFont is not null;
+    }
+
+    /// <summary>
+    /// Constructor.
+    /// </summary>
+    /// <param name="dictionary">The font dictionary according to the PDF specification.</param>
+    /// <param name="trueTypeFont">The true type font used to create the parent font.</param>
+    /// <param name="resourceCache">Resource cache; may be <see langword="null"/>.</param>
+    public PDCIDFontType2(
+        COSDictionary dictionary,
+        TrueTypeFont? trueTypeFont,
+        ResourceCache? resourceCache)
+        : this(dictionary, trueTypeFont, resourceCache, trueTypeFont is not null)
+    {
+    }
+
+    internal PDCIDFontType2(COSDictionary dictionary, TrueTypeFont? trueTypeFont, ResourceCache? resourceCache, bool isEmbedded)
+        : base(dictionary, resourceCache)
+    {
+        _isEmbedded = isEmbedded;
         _trueTypeFont = trueTypeFont ?? new TrueTypeFont();
         _unicodeCmap = _trueTypeFont.GetUnicodeCmapLookup(false);
         _cidToGid = ReadCidToGidMap(dictionary);
+        _isForeignCIDSubstitute = !_isEmbedded && IsForeignCIDFont(_trueTypeFont as OpenTypeFont);
+        _hasEqualName = HasEqualName(GetName(), _trueTypeFont.GetName());
+    }
+
+    private bool HasEqualName(string name, string trueTypeName)
+    {
+        if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(trueTypeName))
+        {
+            return false;
+        }
+
+        if (name == trueTypeName)
+        {
+            return true;
+        }
+
+        name = name.Replace(",", "").Replace("-", "");
+        trueTypeName = trueTypeName.Replace(",", "").Replace("-", "");
+        // Arial/ArialMT, Tahoma,Italic/Tahoma, etc.
+        bool equal = name.Length > 0 && trueTypeName.Length > 0 &&
+            (trueTypeName.StartsWith(name, StringComparison.Ordinal) ||
+             name.StartsWith(trueTypeName, StringComparison.Ordinal));
+        if (!_isEmbedded && !equal)
+        {
+            LOG.LogDebug("Name {FontName} and TTF name {TrueTypeName} do not match", name, trueTypeName);
+        }
+
+        return equal;
+    }
+
+    private bool IsForeignCIDFont(OpenTypeFont? substitute)
+    {
+        if (substitute is null || !substitute.IsPostScript ||
+            substitute.GetCFF().GetFont() is not CFFCIDFont cff)
+        {
+            return false;
+        }
+        PDCIDSystemInfo? ros = GetCIDSystemInfo();
+        return cff.Ordering == "Identity" && (ros is null ||
+            ros.Registry != cff.Registry || ros.Ordering != cff.Ordering);
     }
 
     internal static PDCIDFontType2 Load(COSDictionary dictionary)
+    {
+        return Load(dictionary, null);
+    }
+
+    internal static PDCIDFontType2 Load(COSDictionary dictionary, ResourceCache? resourceCache)
     {
         TrueTypeFont? ttf = null;
         try
@@ -73,7 +143,11 @@ public partial class PDCIDFontType2 : PDCIDFont
             // Keep non-throwing CID font construction behavior.
         }
 
-        return new PDCIDFontType2(dictionary, ttf);
+        if (ttf is not null) return new PDCIDFontType2(dictionary, ttf, resourceCache);
+        PDCIDFontType2 placeholder = new(dictionary, null, resourceCache);
+        CIDFontMapping? mapping = FontMappers.Instance.GetCIDFont(placeholder.GetName(), placeholder.GetFontDescriptor(), placeholder.GetCIDSystemInfo());
+        TrueTypeFont? substitute = mapping?.GetFont() as TrueTypeFont;
+        return substitute is null ? placeholder : new PDCIDFontType2(dictionary, substitute, resourceCache, isEmbedded: false);
     }
 
     private static TrueTypeFont? TryParseEmbeddedFont(COSDictionary descriptor, COSName key, bool preferOpenType)
@@ -173,14 +247,47 @@ public partial class PDCIDFontType2 : PDCIDFont
     public override bool IsDamaged() => false;
 
     /// <summary>
-    /// Maps a CID to a glyph ID (GID) using the CIDToGIDMap entry.
-    /// When the CIDToGIDMap is "Identity" or absent, returns the CID as the GID.
+    /// Maps a character code to a glyph ID (GID) in the embedded or substitute font.
     /// </summary>
+    internal int CodeToGID(int code, PDType0Font parent)
+    {
+        int cid = parent.CodeToCID(code);
+        if (_isEmbedded)
+        {
+            return CodeToGID(cid);
+        }
+
+        if (_cidToGid == null && parent.GetCMap()?.Ordering == "Identity" && _hasEqualName)
+        {
+            // Treat CID as GID when the matching font is available as a substitute.
+            if (Interlocked.Exchange(ref _warnedForNonEmbeddedGid, 1) == 0)
+            {
+                LOG.LogWarning("Using non-embedded CID2GID identity for font {FontName} / {TrueTypeName}",
+                    GetName(), _trueTypeFont.GetName());
+            }
+
+            return code >= 0 && code < _trueTypeFont.GetNumberOfGlyphs() ? code : 0;
+        }
+
+        if (_cidToGid != null && !IsDamaged() && _hasEqualName)
+        {
+            return CodeToGID(cid);
+        }
+
+        string? unicode = parent.ToUnicode(code);
+        if (!string.IsNullOrEmpty(unicode) && _unicodeCmap is not null)
+        {
+            if (_trueTypeFont is OpenTypeFont otf && otf.IsPostScript && !_isForeignCIDSubstitute) return cid;
+            return _unicodeCmap.GetGlyphId(char.ConvertToUtf32(unicode, 0));
+        }
+        return 0;
+    }
+
     public int CodeToGID(int cid)
     {
         if (_cidToGid != null)
         {
-            if (!_isEmbedded)
+            if (!_isEmbedded && Interlocked.Exchange(ref _warnedForNonEmbeddedGid, 1) == 0)
             {
                 LOG.LogWarning("Using non-embedded GIDs in font {FontName}", GetName());
             }
@@ -214,7 +321,7 @@ public partial class PDCIDFontType2 : PDCIDFont
     /// </summary>
     public override float GetWidth(int code)
     {
-        if (HasExplicitCidWidth(code))
+        if (HasExplicitCidWidth(code) || FontDictionary.ContainsKey(COSName.GetPDFName("DW")))
         {
             return base.GetWidth(code);
         }
@@ -237,16 +344,27 @@ public partial class PDCIDFontType2 : PDCIDFont
         return GetBoundingBox().GetHeight();
     }
 
-    public bool HasGlyph(int code)
-    {
-        return CodeToGID(code) != 0;
-    }
+    public bool HasGlyph(int code) => CodeToGID(code) != 0;
 
     public GeneralPath GetNormalizedPath(int code)
     {
         int gid = CodeToGID(code);
         return TrueTypePathNormalizer.GetNormalizedPath(_trueTypeFont, gid, drawGidZero: IsEmbedded());
     }
+
+    /// <summary>
+    /// Returns a grid-fitted outline for a descendant font's CID, or null when hinting does not apply.
+    /// Use the parent font's overload when starting with a character code from a content stream.
+    /// </summary>
+    /// <param name="code">The character identifier in this descendant font.</param>
+    /// <param name="ppem">The pixels per em at which the glyph is rendered.</param>
+    public GeneralPath? GetHintedNormalizedPath(int code, int ppem) => IsEmbedded()
+        ? TrueTypePathNormalizer.GetHintedNormalizedPath(_trueTypeFont, CodeToGID(code), ppem)
+        : null;
+
+    public override GeneralPath? GetHintedNormalizedPath(int code, int ppem, PDType0Font parent) => IsEmbedded()
+        ? GetHintedNormalizedPath(parent.CodeToCID(code), ppem)
+        : null;
 
     public GeneralPath GetPath(int code) => GetNormalizedPath(code);
 

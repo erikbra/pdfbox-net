@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/test/java/org/apache/fontbox/cmap/CMapStringsTest.java
  * PDFBOX_SOURCE_COMMIT: eeb5d611e0cea8beac3d7025a4dbccbef51d5caf
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: eeb5d611e0cea8beac3d7025a4dbccbef51d5caf
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -34,6 +34,12 @@ public class CMapStringsTest
 {
     private static readonly System.Text.Encoding Latin1 = System.Text.Encoding.GetEncoding("ISO-8859-1");
     private static readonly System.Text.Encoding Utf16Be = System.Text.Encoding.BigEndianUnicode;
+
+    [Fact]
+    public void GetMappingForEmptySequenceReturnsNull()
+    {
+        Assert.Null(CMapStrings.GetMapping([]));
+    }
 
     [Fact]
     public void GetNonCachedMappings()

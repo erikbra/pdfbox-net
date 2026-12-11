@@ -1,6 +1,6 @@
 # PDFBox .NET parity execution tracker
 
-Last updated (UTC): 2026-06-22 (main-branch local upstream rescan)
+Current upstream baseline is recorded below. Historical milestones retain their original evidence.
 
 ## 100% parity target (canonical)
 
@@ -30,16 +30,13 @@ Canonical scanner/report pair:
 
 ## Baseline lock (from canonical reports)
 
-Use these numbers as the current canonical baseline until the next published rescan:
+The `release/3.0` branch tracks Apache PDFBox `3.0` at `ef2191b0a027c49f663ac266609e041b39e43889`.
 
-- `mapped_java_files_total`: **1067**
-- `upstream_java_files_total`: **1067**
+- `mapped_java_files_total` and `upstream_java_files_total`: **1096**
 - `missing_java_files_total`: **0**
-- non-`in-sync` scoped traceability rows: **0** (`partial`: 0, `partially-in-sync`: 0)
-- Final parity lock: **REACHED**
-- Source of truth:
-  - `reports/upstream-port-coverage-state.json`
-  - `reports/pdfbox-main-gap-analysis.md`
+- Partially synchronized traceability rows: **21**
+- Full behavior parity remains open. The [issue #974 path log](issue-974-upstream-sync-log.json) records each outstanding production path and test or fixture.
+- Canonical inventory: [coverage state](upstream-port-coverage-state.json) and [gap analysis](pdfbox-main-gap-analysis.md)
 
 ## Mandatory execution loop for every slice
 

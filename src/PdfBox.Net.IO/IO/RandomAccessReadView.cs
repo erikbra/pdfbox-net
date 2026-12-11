@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: io/src/main/java/org/apache/pdfbox/io/RandomAccessReadView.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -126,6 +126,11 @@ public class RandomAccessReadView(RandomAccessRead randomAccessRead, long startP
     {
         CheckClosed();
         RestorePosition();
+        if (_currentPosition - bytes < 0)
+        {
+            throw new IOException(
+                $"Invalid rewind parameter {bytes} at position {_currentPosition} would go before the beginning");
+        }
         _randomAccessRead!.Rewind(bytes);
         _currentPosition -= bytes;
     }

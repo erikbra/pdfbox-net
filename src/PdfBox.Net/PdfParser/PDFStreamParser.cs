@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdfparser/PDFStreamParser.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -177,9 +177,16 @@ public sealed class PDFStreamParser
 
     private object TryReadNumberOrOperator(string token)
     {
+        char firstCharacter = token[0];
+        if (firstCharacter is not (>= '0' and <= '9' or '+' or '-' or '.'))
+        {
+            return Operator.GetOperator(token);
+        }
+
         if (token.Equals("+", StringComparison.Ordinal))
         {
             LOG.LogWarning("isolated '+' is ignored");
+            return Operator.GetOperator(token);
         }
 
         try
@@ -287,20 +294,23 @@ public sealed class PDFStreamParser
             byte[] bytes = remainder.ToArray();
             if (!TryFindInlineImageEnd(bytes, out int nonSeekDataLength, out _))
             {
-                throw new IOException("Missing inline image end marker (EI).");
+                return bytes;
             }
 
             return bytes[..nonSeekDataLength];
         }
 
-        long start = _input.Position;
+        long start = _input.Position - (_lookAhead >= 0 ? 1 : 0);
+        _input.Position = start;
+        _lookAhead = NoLookAhead;
         long count = _input.Length - start;
         byte[] remainderBytes = new byte[count];
-        _ = _input.Read(remainderBytes, 0, remainderBytes.Length);
+        _input.ReadExactly(remainderBytes);
 
         if (!TryFindInlineImageEnd(remainderBytes, out int dataLength, out int consumedLength))
         {
-            throw new IOException("Missing inline image end marker (EI).");
+            _lookAhead = NoLookAhead;
+            return remainderBytes;
         }
 
         _input.Position = start + dataLength + consumedLength;
@@ -311,16 +321,44 @@ public sealed class PDFStreamParser
 
     private static bool TryFindInlineImageEnd(byte[] bytes, out int dataLength, out int consumedLength)
     {
-        for (int i = 0; i <= bytes.Length - 4; i++)
+        for (int i = 0; i <= bytes.Length - 3; i++)
         {
             bool isEnd = (bytes[i] is (byte)'\n' or (byte)'\r') &&
                          bytes[i + 1] == (byte)'E' &&
                          bytes[i + 2] == (byte)'I' &&
-                         (bytes[i + 3] is (byte)'\n' or (byte)'\r' or (byte)' ');
+                         (i + 3 == bytes.Length || IsWhiteSpace(bytes[i + 3]));
             if (isEnd)
             {
+                int followingStart = i + 3;
+                int followingCount = Math.Min(10, bytes.Length - followingStart);
+                if (LOG.IsEnabled(LogLevel.Debug))
+                {
+                    LOG.LogDebug("String after EI: '{StringAfterEi}'",
+                        Encoding.ASCII.GetString(bytes, followingStart, followingCount));
+                }
+
+                if (followingCount == 10)
+                {
+                    int startOpIdx = followingStart;
+                    while (startOpIdx < bytes.Length && IsWhiteSpace(bytes[startOpIdx]))
+                    {
+                        startOpIdx++;
+                    }
+                    int endOpIdx = startOpIdx;
+                    while (endOpIdx < bytes.Length && !IsWhiteSpace(bytes[endOpIdx]))
+                    {
+                        endOpIdx++;
+                    }
+                    if (LOG.IsEnabled(LogLevel.Debug))
+                    {
+                        string candidate = Encoding.ASCII.GetString(bytes, startOpIdx, endOpIdx - startOpIdx);
+                        LOG.LogDebug("startOpIdx: {StartOperatorIndex} endOpIdx: {EndOperatorIndex} s = '{Candidate}'",
+                            startOpIdx - followingStart, endOpIdx - followingStart, candidate);
+                    }
+                }
+
                 dataLength = i;
-                consumedLength = 4;
+                consumedLength = Math.Min(4, bytes.Length - i);
                 return true;
             }
         }
@@ -503,6 +541,18 @@ public sealed class PDFStreamParser
                         break;
                 }
 
+                continue;
+            }
+
+            if (b == '\r')
+            {
+                // An unescaped CR, LF, or CRLF in a PDF literal string represents one LF.
+                if (PeekByte() == '\n')
+                {
+                    _ = ReadByte();
+                }
+
+                bytes.Add((byte)'\n');
                 continue;
             }
 

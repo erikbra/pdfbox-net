@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: io/src/main/java/org/apache/pdfbox/io/MemoryUsageSetting.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -107,6 +107,14 @@ public sealed class MemoryUsageSetting
 
     public static MemoryUsageSetting SetupMixed(long maxMainMemoryBytes, long maxStorageBytes)
     {
+        if (maxMainMemoryBytes == -1)
+        {
+            return SetupMainMemoryOnly();
+        }
+        if (maxMainMemoryBytes == 0)
+        {
+            return SetupTempFileOnly();
+        }
         return new MemoryUsageSetting(true, true, maxMainMemoryBytes, maxStorageBytes);
     }
 

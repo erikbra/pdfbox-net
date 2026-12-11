@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/PDXObject.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -126,7 +126,9 @@ public class PDXObject : COSObjectable
             return;
         }
 
-        cos.SetName(COSName.TYPE, "XObject");
-        cos.SetName(SubtypeName, subtype);
+        COSName typeName = COSName.GetPDFName("XObject");
+        COSName subtypeName = COSName.GetPDFName(subtype);
+        if (!typeName.Equals(cos.GetItem(COSName.TYPE))) cos.SetItem(COSName.TYPE, typeName);
+        if (!subtypeName.Equals(cos.GetItem(SubtypeName))) cos.SetItem(SubtypeName, subtypeName);
     }
 }

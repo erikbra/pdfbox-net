@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/encoding/Encoding.java
  * PDFBOX_SOURCE_COMMIT: f8cc16e52e491045247032049a2691f2631703e1
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: f8cc16e52e491045247032049a2691f2631703e1
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -43,6 +43,19 @@ public class Encoding
 
     protected void AddCharacterEncoding(int code, string name)
     {
+        _codeToName[code] = name;
+        _nameToCode.TryAdd(name, code);
+    }
+
+    protected void OverwriteCharacterEncoding(int code, string name)
+    {
+        if (_codeToName.TryGetValue(code, out string? oldName) &&
+            _nameToCode.TryGetValue(oldName, out int oldCode) &&
+            oldCode == code)
+        {
+            _nameToCode.Remove(oldName);
+        }
+
         _codeToName[code] = name;
         _nameToCode[name] = code;
     }

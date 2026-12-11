@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: tools/src/main/java/org/apache/pdfbox/tools/ImportFDF.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -41,7 +41,7 @@ public static class ImportFDF
         try
         {
             ImportFDFOptions options = ParseOptions(args);
-            Import(options.InputFile, options.DataFile, options.OutputFile);
+            Import(options.InputFile, options.DataFile, options.OutputFile, options.Password, options.OwnerPassword, error);
             return 0;
         }
         catch (ArgumentException ex)
@@ -57,13 +57,29 @@ public static class ImportFDF
     }
 
     public static void Import(string inputFile, string dataFile, string? outputFile = null)
+        => Import(inputFile, dataFile, outputFile, password: null, ownerPassword: null);
+
+    public static void Import(string inputFile, string dataFile, string? outputFile, string? password,
+        string? ownerPassword = null, TextWriter? messages = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(inputFile);
         ArgumentException.ThrowIfNullOrWhiteSpace(dataFile);
 
-        using PDDocument pdf = Loader.LoadPDF(inputFile);
+        using PDDocument pdf = Loader.LoadPDF(inputFile, ownerPassword ?? password);
+        if (ownerPassword is not null && !OutputEncryption.IsOwner(pdf))
+        {
+            throw new ArgumentException("Error: The owner password is not correct.");
+        }
+        if (!pdf.GetCurrentAccessPermission().CanFillInForm())
+        {
+            throw new ArgumentException("You do not have permission to fill in the form.");
+        }
+
+        OutputEncryption encryption = new(password, ownerPassword);
+        encryption.AddInput(pdf);
         using FDFDocument fdf = Loader.LoadFDF(dataFile);
         ImportFDFDocument(pdf, fdf);
+        encryption.Apply(pdf, messages ?? Console.Error);
         pdf.Save(outputFile ?? inputFile);
     }
 
@@ -87,6 +103,8 @@ public static class ImportFDF
         string? input = null;
         string? output = null;
         string? data = null;
+        string? password = null;
+        string? ownerPassword = null;
 
         for (int i = 0; i < args.Length; i++)
         {
@@ -104,6 +122,12 @@ public static class ImportFDF
                 case "--data":
                     data = ReadOptionValue(args, ref i, arg);
                     break;
+                case "-password":
+                    password = ReadOptionValue(args, ref i, arg);
+                    break;
+                case "-ownerPassword":
+                    ownerPassword = ReadOptionValue(args, ref i, arg);
+                    break;
                 default:
                     throw new ArgumentException($"Unknown option: {arg}");
             }
@@ -118,7 +142,7 @@ public static class ImportFDF
             throw new ArgumentException("Missing required option --data.");
         }
 
-        return new ImportFDFOptions(input, output, data);
+        return new ImportFDFOptions(input, output, data, password, ownerPassword);
     }
 
     private static string ReadOptionValue(string[] args, ref int index, string optionName)
@@ -131,5 +155,5 @@ public static class ImportFDF
         return args[++index];
     }
 
-    private sealed record ImportFDFOptions(string InputFile, string? OutputFile, string DataFile);
+    private sealed record ImportFDFOptions(string InputFile, string? OutputFile, string DataFile, string? Password, string? OwnerPassword);
 }

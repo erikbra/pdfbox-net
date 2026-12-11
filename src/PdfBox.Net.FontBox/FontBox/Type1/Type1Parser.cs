@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/type1/Type1Parser.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -27,6 +27,8 @@
 
 using System.Globalization;
 using System.Text;
+using Microsoft.Extensions.Logging;
+using PdfBox.Net.Logging;
 using PdfBuiltInEncoding = PdfBox.Net.FontBox.Encoding.BuiltInEncoding;
 using PdfStandardEncoding = PdfBox.Net.FontBox.Encoding.StandardEncoding;
 
@@ -34,6 +36,8 @@ namespace PdfBox.Net.FontBox.Type1;
 
 public sealed class Type1Parser
 {
+    private static ILogger<Type1Parser> LOG => PdfBoxLogging.CreateLogger<Type1Parser>();
+
     private const ushort Type1Key = 4330;
     private const ushort EexecKey = 55665;
 
@@ -250,7 +254,7 @@ public sealed class Type1Parser
             string key = token.GetText();
             if (key == "Subrs")
             {
-                ParseSubrs(font, lexer);
+                ParseSubrs(font, lexer, decrypted.Length);
             }
             else if (key == "CharStrings")
             {
@@ -264,7 +268,7 @@ public sealed class Type1Parser
         }
     }
 
-    private static void ParseSubrs(Type1Font font, Type1Lexer lexer)
+    private static void ParseSubrs(Type1Font font, Type1Lexer lexer, int binaryLength)
     {
         _ = lexer.NextToken(); // count
         _ = lexer.NextToken(); // array
@@ -276,6 +280,13 @@ public sealed class Type1Parser
                 int index = Require(lexer.NextToken(), Token.INTEGER).IntValue();
                 _ = Require(lexer.NextToken(), Token.INTEGER);
                 Token data = Require(lexer.NextToken(), Token.CHARSTRING);
+                // Each subroutine occupies multiple bytes in the binary segment.
+                if (index < 0 || index >= binaryLength)
+                {
+                    LOG.LogWarning("Ignoring subroutine index {Index} outside the binary segment of length {BinaryLength}",
+                        index, binaryLength);
+                    continue;
+                }
                 font.AddSubr(index, Decrypt(data.GetData(), Type1Key, font.GetIntPropertyForParser("lenIV", 4)));
                 continue;
             }

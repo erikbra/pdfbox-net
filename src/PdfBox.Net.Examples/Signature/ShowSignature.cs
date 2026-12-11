@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: examples/src/main/java/org/apache/pdfbox/examples/signature/ShowSignature.java
  * PDFBOX_SOURCE_COMMIT: 10950c29006e36cfba48e74d4031784e31562cbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 10950c29006e36cfba48e74d4031784e31562cbf
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -28,6 +28,7 @@
 using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
 using PdfBox.Net.Logging;
+using PdfBox.Net.IO;
 using System.Security.Cryptography.Pkcs;
 using System.Security.Cryptography.X509Certificates;
 using PdfBox.Net.PDModel;
@@ -97,6 +98,17 @@ public class ShowSignature
             Console.WriteLine("Contents: (non-CMS signature, cannot decode)");
             return;
         }
+
+        using RandomAccessReadBuffer source = new(pdfBytes);
+        if (!sig.IsByteRangeValid(source))
+        {
+            Console.Error.WriteLine("Signature byte range is invalid, possible manipulation");
+            return;
+        }
+
+        Console.WriteLine(sig.CoversWholeDocument(source)
+            ? "Signature covers whole document"
+            : "Signature does not cover whole document");
 
         try
         {

@@ -3,9 +3,9 @@
  * Mechanically converted from Apache PDFBox Java source with AI assistance.
  *
  * PDFBOX_SOURCE_PATH: examples/src/main/java/org/apache/pdfbox/examples/signature/SigUtils.java
- * PDFBOX_SOURCE_COMMIT: 2902dd4e5fcca22bda75327a5570c0ea9936a904
+ * PDFBOX_SOURCE_COMMIT: 1187c45f9dcee38ed5ac12bc15df04913b348875
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 2902dd4e5fcca22bda75327a5570c0ea9936a904
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -41,10 +41,41 @@ namespace PdfBox.Net.Examples.Signature;
 public sealed class SigUtils
 {
     private static ILogger<SigUtils> LOG => PdfBoxLogging.CreateLogger<SigUtils>();
-    private static readonly HttpClient HttpClient = new(new HttpClientHandler
+    private static readonly HttpClient HttpClient = new(new SocketsHttpHandler
     {
-        AllowAutoRedirect = true
-    });
+        AllowAutoRedirect = false,
+        ConnectTimeout = TimeSpan.FromMilliseconds(10_000)
+    }) { Timeout = TimeSpan.FromMilliseconds(20_000) };
+
+    // Certificates / CRLs / LDAP needed for the upstream unit tests; add yours
+    // or create your own logic in CheckAccess().
+    private static readonly HashSet<string> ALLOW_URL_SET = new(StringComparer.Ordinal)
+    {
+        "http://www.pki.admin.ch/aia/RegularCA01.crt",
+        "http://www.pki.admin.ch/aia/RootCAII.crt",
+        "http://www.pki.admin.ch/aia/RootCAIV.crt",
+        "http://www.pki.admin.ch/crl/RegularCA01.crl",
+        "http://www.pki.admin.ch/crl/RootCAII.crl",
+        "http://www.pki.admin.ch/crl/RootCAIV.crl",
+        "http://www.pki.admin.ch/aia/RegulatedCA02.crt",
+        "http://www.pki.admin.ch/aia/ocsp",
+        "http://www.pki.admin.ch/crl/RegulatedCA02.crl",
+        "http://repository.certum.pl/ctnca2.cer",
+        "http://repository.certum.pl/ctnca.cer",
+        "http://subca.repository.certum.pl/ctsca2021.cer",
+        "http://crl.geotrust.com/crls/adobeca1.crl",
+        "http://crl.adobe.com/cds.crl",
+        "http://subca.crl.certum.pl/ctsca2021.crl",
+        "http://subca.ocsp-certum.com",
+        "http://crl.certum.pl/ctnca2.crl",
+        "http://www.freetsa.org/tsa.crt",
+        "http://www.freetsa.org:2560",
+        "http://www.freetsa.org/crl/root_ca.crl",
+        "http://www.gemboxsoftware.com/test/pki/cert/GemBoxCA.crt",
+        "http://www.gemboxsoftware.com/test/pki/cert/GemBoxRSA.crt",
+        "http://www.ca.gov.si/crt/si-trust-root.crt",
+        "ldap://x500.gov.si/cn=SI-TRUST%20Root,oi=VATSI-17659957,o=Republika%20Slovenija,c=SI?certificateRevocationList"
+    };
 
     private SigUtils()
     {
@@ -62,38 +93,34 @@ public sealed class SigUtils
     public static int GetMDPPermission(PDDocument doc)
     {
         ArgumentNullException.ThrowIfNull(doc);
-        foreach (PDSignature sig in doc.GetSignatureDictionaries())
+        COSDictionary catalog = (COSDictionary)doc.GetDocumentCatalog().GetCOSObject();
+        COSDictionary? signature = catalog.GetCOSDictionary(COSName.GetPDFName("Perms"))
+            ?.GetCOSDictionary(COSName.GetPDFName("DocMDP"));
+        COSArray? references = signature?.GetCOSArray(COSName.GetPDFName("Reference"));
+        if (references is null)
         {
-            COSBase? cosObj = ((COSDictionary)sig.GetCOSObject())
-                .GetDictionaryObject(COSName.GetPDFName("Reference"));
-            if (cosObj is not COSArray refArray || refArray.IsEmpty())
+            return 0;
+        }
+        foreach (COSBase? entry in references)
+        {
+            if (GetDocMdpTransformParams(entry) is COSDictionary parameters)
             {
-                continue;
-            }
-
-            for (int i = 0; i < refArray.Size(); i++)
-            {
-                if (refArray.GetObject(i) is not COSDictionary transformDict)
-                {
-                    continue;
-                }
-
-                string? transformMethod = transformDict.GetNameAsString(
-                    COSName.GetPDFName("TransformMethod"));
-                if ("DocMDP".Equals(transformMethod, StringComparison.Ordinal))
-                {
-                    COSDictionary? transformParams = transformDict.GetCOSDictionary(
-                        COSName.GetPDFName("TransformParams"));
-                    if (transformParams != null)
-                    {
-                        int p = transformParams.GetInt(COSName.GetPDFName("P"), 2);
-                        return p;
-                    }
-                }
+                int permission = parameters.GetInt(COSName.P, 2);
+                return permission < 1 || permission > 3 ? 2 : permission;
             }
         }
-
         return 0;
+    }
+
+    /// <summary>Returns transform parameters only for a DocMDP signature reference entry.</summary>
+    private static COSDictionary? GetDocMdpTransformParams(COSBase? entry)
+    {
+        if (entry is not COSDictionary reference ||
+            reference.GetNameAsString(COSName.GetPDFName("TransformMethod")) != "DocMDP")
+        {
+            return null;
+        }
+        return reference.GetCOSDictionary(COSName.GetPDFName("TransformParams"));
     }
 
     /// <summary>
@@ -107,6 +134,22 @@ public sealed class SigUtils
     {
         ArgumentNullException.ThrowIfNull(doc);
         ArgumentNullException.ThrowIfNull(signature);
+        if (accessPermissions is not (1 or 2 or 3))
+        {
+            throw new ArgumentException("The permissions value must be 1, 2 or 3");
+        }
+        foreach (PDSignature existing in doc.GetSignatureDictionaries())
+        {
+            COSDictionary dictionary = (COSDictionary)existing.GetCOSObject();
+            if (dictionary.GetNameAsString(COSName.TYPE) == "DocTimeStamp")
+            {
+                continue;
+            }
+            if (dictionary.ContainsKey(COSName.CONTENTS))
+            {
+                throw new IOException("DocMDP transform method not allowed if an approval signature exists");
+            }
+        }
 
         // Build the TransformParams dictionary.
         COSDictionary transformParams = new();
@@ -198,8 +241,8 @@ public sealed class SigUtils
     }
 
     /// <summary>
-    /// Returns the most recently applied, document-level signature from <paramref name="doc"/>
-    /// that covers the entire original file (i.e., ByteRange starts at 0).
+    /// Returns the signature at the highest byte-range offset when its type is absent, Sig,
+    /// or DocTimeStamp. Unknown types are logged and ignored.
     /// </summary>
     public static PDSignature? GetLastRelevantSignature(PDDocument doc)
     {
@@ -210,14 +253,37 @@ public sealed class SigUtils
         foreach (PDSignature sig in doc.GetSignatureDictionaries())
         {
             int[] range = sig.GetByteRange();
-            if (range.Length >= 2 && range[0] == 0 && range[1] > lastByteRange1)
+            if (range.Length >= 2 && range[1] > lastByteRange1)
             {
                 lastByteRange1 = range[1];
                 last = sig;
             }
         }
 
-        return last;
+        if (last is not null)
+        {
+            COSBase? type = ((COSDictionary)last.GetCOSObject()).GetItem(COSName.TYPE);
+            if (type is null || type.Equals(COSName.GetPDFName("Sig")) || type.Equals(COSName.GetPDFName("DocTimeStamp")))
+            {
+                return last;
+            }
+            LOG.LogWarning("Signature with unknown type ignored: {Type}", type);
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// A simple but very restrictive access control logic. Create your own using a zero-trust mindset.
+    /// </summary>
+    /// <param name="uri">The URI to check against the example allowlist.</param>
+    /// <exception cref="IOException">The URI is not in the allowlist.</exception>
+    public static void CheckAccess(Uri uri)
+    {
+        ArgumentNullException.ThrowIfNull(uri);
+        if (!ALLOW_URL_SET.Contains(uri.OriginalString))
+        {
+            throw new IOException($"URL '{uri.OriginalString}' not in ALLOW_URL_SET");
+        }
     }
 
     /// <summary>
@@ -226,7 +292,9 @@ public sealed class SigUtils
     /// <param name="urlString">HTTP URL string.</param>
     /// <returns>A readable stream containing the URL response body.</returns>
     /// <exception cref="IOException">If the scheme is not HTTP(S) or the request fails.</exception>
-    public static Stream OpenURL(string urlString)
+    public static Stream OpenURL(string urlString) => OpenURL(urlString, HttpClient);
+
+    internal static Stream OpenURL(string urlString, HttpClient client)
     {
         ArgumentNullException.ThrowIfNull(urlString);
 
@@ -241,14 +309,44 @@ public sealed class SigUtils
             throw new IOException(url.Scheme + " protocol not supported");
         }
 
+        CheckAccess(url);
+
         try
         {
-            byte[] response = HttpClient.GetByteArrayAsync(url).GetAwaiter().GetResult();
-            return new MemoryStream(response, writable: false);
+            using HttpResponseMessage response = client.GetAsync(url).GetAwaiter().GetResult();
+            LOG.LogInformation("{StatusCode} {ReasonPhrase}", (int)response.StatusCode, response.ReasonPhrase);
+            if (response.StatusCode is System.Net.HttpStatusCode.MovedPermanently or
+                System.Net.HttpStatusCode.Found or System.Net.HttpStatusCode.SeeOther or
+                System.Net.HttpStatusCode.TemporaryRedirect or System.Net.HttpStatusCode.PermanentRedirect &&
+                response.Headers.Location is Uri location &&
+                urlString.StartsWith("http://", StringComparison.Ordinal) &&
+                location.OriginalString.StartsWith("https://", StringComparison.Ordinal) &&
+                urlString[7..] == location.OriginalString[8..])
+            {
+                LOG.LogInformation("redirection to {Location} followed", location);
+                using HttpResponseMessage redirected = client.GetAsync(location).GetAwaiter().GetResult();
+                return ReadResponse(redirected);
+            }
+
+            if (response.Headers.Location is Uri ignoredLocation)
+            {
+                LOG.LogInformation("redirection to {Location} ignored", ignoredLocation);
+            }
+            return ReadResponse(response);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
             throw new IOException("Could not open URL: " + url, ex);
         }
+    }
+
+    private static Stream ReadResponse(HttpResponseMessage response)
+    {
+        if ((int)response.StatusCode >= 400)
+        {
+            response.EnsureSuccessStatusCode();
+        }
+        byte[] data = response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult();
+        return new MemoryStream(data, writable: false);
     }
 }

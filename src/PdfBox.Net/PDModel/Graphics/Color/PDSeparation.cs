@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDSeparation.java
  * PDFBOX_SOURCE_COMMIT: ddb7e78992bebc36140ba0d864c8212ec5da697b
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ddb7e78992bebc36140ba0d864c8212ec5da697b
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -52,9 +52,7 @@ public sealed partial class PDSeparation : PDColorSpace
     {
     }
 
-    [Obsolete("Use PDSeparation(COSArray, PDResources?) instead.")]
-    public PDSeparation(COSArray array)
-        : this(array, null)
+    public PDSeparation(COSArray array) : this(array, null)
     {
     }
 
@@ -64,6 +62,11 @@ public sealed partial class PDSeparation : PDColorSpace
         _alternateColorSpace = alternateColorSpace is null or COSNull
             ? PDDeviceGray.Instance
             : Create(alternateColorSpace, resources);
+        if (_alternateColorSpace is PDSpecialColorSpace or PDSeparation or PDDeviceN or PDIndexed or PDPattern)
+        {
+            throw new IOException("Special color space not allowed as alternate in a Separation color space");
+        }
+
         COSBase? tintTransform = array.GetObject(TintTransformIndex);
         _tintTransform = tintTransform is null or COSNull
             ? new PDFunctionTypeIdentity(COSName.IDENTITY)
@@ -99,10 +102,13 @@ public sealed partial class PDSeparation : PDColorSpace
         ((COSArray)GetCOSObject()).Set(ColorSpaceNameIndex, COSName.GetPDFName(name));
     }
 
+    /// <summary>Returns the tint transform function.</summary>
+    internal PDFunction GetTintTransform() => _tintTransform;
+
     public void SetTintTransform(PDFunction? tint)
     {
         _tintTransform = tint ?? new PDFunctionTypeIdentity(COSName.IDENTITY);
-        ((COSArray)GetCOSObject()).Set(TintTransformIndex, tint?.GetCOSObject());
+        ((COSArray)GetCOSObject()).Set(TintTransformIndex, tint is PDFunctionTypeIdentity ? COSName.IDENTITY : tint?.GetCOSObject());
     }
 
     public override int GetNumberOfComponents() => 1;
@@ -127,7 +133,7 @@ public sealed partial class PDSeparation : PDColorSpace
         array.Add(Separation);
         array.Add(COSName.GetPDFName(name));
         array.Add(alternateCS.GetCOSObject());
-        array.Add(tintTransform.GetCOSObject());
+        array.Add(tintTransform is PDFunctionTypeIdentity ? COSName.IDENTITY : tintTransform.GetCOSObject());
         return array;
     }
 

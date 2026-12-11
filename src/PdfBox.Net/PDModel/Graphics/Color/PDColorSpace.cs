@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDColorSpace.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
  */
 
 /*
@@ -49,6 +49,12 @@ public abstract class PDColorSpace : COSObjectable
     protected PDColorSpace(COSBase cosObject)
     {
         _cosObject = cosObject;
+    }
+
+    /// <summary>Clamps color components to their allowed ranges, normally zero to one.</summary>
+    public virtual void Clamp(float[] values)
+    {
+        for (int i = 0; i < values.Length; i++) values[i] = Math.Clamp(values[i], 0, 1);
     }
 
     public static PDColorSpace Create(COSBase? colorSpace)
@@ -128,6 +134,14 @@ public abstract class PDColorSpace : COSObjectable
     public abstract PDColor GetInitialColor();
 
     public abstract float[] ToRGB(float[] value);
+
+    internal virtual bool TryConvertToRgb8(byte[] samples, int width, int height, out byte[] rgb)
+    {
+        rgb = [];
+        return false;
+    }
+
+    internal virtual bool SupportsBatchConversion => false;
 
     public virtual COSBase GetCOSObject() => _cosObject;
 
