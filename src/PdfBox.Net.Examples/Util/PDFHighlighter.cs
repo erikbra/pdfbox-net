@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: examples/src/main/java/org/apache/pdfbox/examples/util/PDFHighlighter.java
  * PDFBOX_SOURCE_COMMIT: eeb5d611e0cea8beac3d7025a4dbccbef51d5caf
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: eeb5d611e0cea8beac3d7025a4dbccbef51d5caf
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -25,7 +25,6 @@
  * limitations under the License.
  */
 
-using System.Text;
 using System.Text.RegularExpressions;
 using PdfBox.Net;
 using PdfBox.Net.PDModel;
@@ -43,9 +42,7 @@ public class PDFHighlighter : PDFTextStripper
     private TextWriter? _highlighterOutput = null;
 
     private string[]? _searchedWords;
-    private MemoryStream? _textOS = null;
-    private TextWriter? _textWriter = null;
-    private static readonly Encoding Encoding = Encoding.Unicode; // UTF-16
+    private StringWriter? _textWriter;
 
     /// <summary>
     /// Default constructor.
@@ -81,9 +78,9 @@ public class PDFHighlighter : PDFTextStripper
         _searchedWords = sWords;
         _highlighterOutput.Write("<XML>\n<Body units=characters " +
                                  " version=2>\n<Highlight>\n");
-        _textOS = new MemoryStream();
-        _textWriter = new StreamWriter(_textOS, Encoding);
-        WriteText(pdDocument, _textWriter);
+        using StringWriter pageText = new();
+        _textWriter = pageText;
+        WriteText(pdDocument, pageText);
         _highlighterOutput.Write("</Highlight>\n</Body>\n</XML>");
         _highlighterOutput.Flush();
     }
@@ -91,10 +88,8 @@ public class PDFHighlighter : PDFTextStripper
     /// <inheritdoc/>
     protected override void EndPage(PDPage pdPage)
     {
-        _textWriter!.Flush();
-
-        string page = Encoding.GetString(_textOS!.ToArray());
-        _textOS.SetLength(0);
+        string page = _textWriter!.ToString();
+        _textWriter.GetStringBuilder().Clear();
 
         // Traitement des listes à puces (caractères spéciaux)
         if (page.IndexOf('a') != -1)
@@ -104,7 +99,8 @@ public class PDFHighlighter : PDFTextStripper
 
         foreach (string searchedWord in _searchedWords!)
         {
-            Regex pattern = new Regex(searchedWord, RegexOptions.IgnoreCase);
+            // Match the search terms as literal, Unicode-aware text.
+            Regex pattern = new(Regex.Escape(searchedWord), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
             foreach (Match matcher in pattern.Matches(page))
             {
                 int begin = matcher.Index;

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/cff/Type2CharStringParser.java
  * PDFBOX_SOURCE_COMMIT: 1517eedc66d2a4a4d2f4097b779cb0422edbcdc8
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -39,7 +39,10 @@ public class Type2CharStringParser
 
     // The format allows 10 nested subroutine calls, but fonts in use exceed that.
     // This is only a safeguard against endless recursion.
-    protected const int MAX_SUBR_NESTING = 150;
+    protected const int MAX_SUBR_NESTING = 50;
+
+    // Limit the total number of subroutine bytes parsed for each glyph.
+    protected const long MAX_SUBR_BYTES = 1L << 20;
 
     private readonly string _fontName;
 
@@ -139,8 +142,14 @@ public class Type2CharStringParser
             throw new IOException($"Subroutines are nested more than {MAX_SUBR_NESTING} levels deep in font {_fontName}");
         }
 
+        glyphData.SubrBytesRead += subrBytes.Length;
+        if (glyphData.SubrBytesRead > MAX_SUBR_BYTES)
+        {
+            throw new IOException($"Subroutines exceed the limit of {MAX_SUBR_BYTES} bytes in font {_fontName}");
+        }
         glyphData.SubrNesting++;
         ParseSequence(subrBytes, globalSubrIndex, localSubrIndex, glyphData);
+        glyphData.SubrNesting--;
         if (glyphData.Sequence.Count > 0
             && glyphData.Sequence[glyphData.Sequence.Count - 1] is CharStringCommand lastCmd
             && lastCmd.GetType2KeyWord() == Type2KeyWord.RET)
@@ -254,5 +263,6 @@ public class Type2CharStringParser
         public int HstemCount { get; set; }
         public int VstemCount { get; set; }
         public int SubrNesting { get; set; }
+        public long SubrBytesRead { get; set; }
     }
 }

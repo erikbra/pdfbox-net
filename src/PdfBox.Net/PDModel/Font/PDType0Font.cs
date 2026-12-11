@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType0Font.java
  * PDFBOX_SOURCE_COMMIT: bf37c60dfa43cb9fb21497b44a667d091d809084
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -129,9 +129,44 @@ public partial class PDType0Font : PDVectorFont
 
     // Shared by glyph-layout loaders that have already buffered the font for two consumers.
     internal static PDType0Font Load(PDDocument document, byte[] fontBytes)
+        => new(document, fontBytes, embedSubset: false, vertical: false);
+
+    /// <summary>Creates a composite font from TrueType font bytes.</summary>
+    /// <remarks>The native loader embeds the complete font.</remarks>
+    protected PDType0Font(PDDocument document, byte[] fontBytes, bool embedSubset, bool vertical)
+        : this(BuildEmbeddedFont(document, new TTFParser().Parse(fontBytes), fontBytes, closeTtf: true, vertical))
+    {
+    }
+
+    /// <summary>Creates a composite font from a parsed TrueType font.</summary>
+    /// <remarks>The native loader embeds the complete font.</remarks>
+    protected PDType0Font(PDDocument document, TrueTypeFont trueTypeFont, bool embedSubset, bool closeTtf, bool vertical)
+        : this(BuildEmbeddedFont(document, trueTypeFont, ReadOriginalFont(trueTypeFont), closeTtf, vertical))
+    {
+    }
+
+    private PDType0Font((COSDictionary Dictionary, PDCIDFont Descendant) font)
+        : this(font.Dictionary, font.Descendant)
+    {
+    }
+
+    private static byte[] ReadOriginalFont(TrueTypeFont trueTypeFont)
+    {
+        ArgumentNullException.ThrowIfNull(trueTypeFont);
+        using Stream input = trueTypeFont.GetOriginalData();
+        using MemoryStream bytes = new();
+        input.CopyTo(bytes);
+        return bytes.ToArray();
+    }
+
+    private static (COSDictionary Dictionary, PDCIDFont Descendant) BuildEmbeddedFont(
+        PDDocument document, TrueTypeFont trueTypeFont, byte[] fontBytes, bool closeTtf, bool vertical)
     {
         ArgumentNullException.ThrowIfNull(document);
-        TrueTypeFont trueTypeFont = new TTFParser().Parse(fontBytes);
+        if (closeTtf)
+        {
+            document.RegisterTrueTypeFontForClosing(trueTypeFont);
+        }
 
         string baseFontName = trueTypeFont.GetName();
         if (string.IsNullOrWhiteSpace(baseFontName))
@@ -163,7 +198,7 @@ public partial class PDType0Font : PDVectorFont
         type0Dictionary.SetItem(COSName.TYPE, COSName.GetPDFName("Font"));
         type0Dictionary.SetName(COSName.SUBTYPE, "Type0");
         type0Dictionary.SetName(BaseFontKey, baseFontName);
-        type0Dictionary.SetItem(EncodingKey, COSName.GetPDFName("Identity-H"));
+        type0Dictionary.SetItem(EncodingKey, COSName.GetPDFName(vertical ? "Identity-V" : "Identity-H"));
 
         COSArray descendants = new();
         descendants.Add(descendantDictionary);
@@ -178,7 +213,7 @@ public partial class PDType0Font : PDVectorFont
         type0Dictionary.SetItem(ToUnicodeKey, toUnicode);
 
         PDCIDFontType2 descendantFont = new(descendantDictionary, trueTypeFont);
-        return new PDType0Font(type0Dictionary, descendantFont);
+        return (type0Dictionary, descendantFont);
     }
 
     private static COSDictionary CreateIdentitySystemInfo()

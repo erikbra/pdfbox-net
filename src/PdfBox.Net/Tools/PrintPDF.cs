@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: tools/src/main/java/org/apache/pdfbox/tools/PrintPDF.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -26,6 +26,7 @@
  */
 
 using PdfBox.Net.PDModel;
+using PdfBox.Net.PDModel.Encryption;
 using PdfBox.Net.Printing;
 using PdfBox.Net.Rendering;
 
@@ -33,6 +34,8 @@ namespace PdfBox.Net.Tools;
 
 public static class PrintPDF
 {
+    private const int LowQualityDpi = 150;
+
     public static void Run() => throw ToolSupport.NotSupported(nameof(PrintPDF));
 
     public static int Run(string[] args, TextWriter? error = null)
@@ -69,6 +72,12 @@ public static class PrintPDF
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(inputFile);
         using PDDocument document = Loader.LoadPDF(inputFile, password);
+        AccessPermission permission = document.GetCurrentAccessPermission();
+        if (!permission.CanPrint())
+        {
+            throw new ArgumentException("You do not have permission to print the document.");
+        }
+
         var form = document.GetDocumentCatalog().GetAcroForm();
         if (form is not null && form.GetNeedAppearances())
         {
@@ -81,6 +90,11 @@ public static class PrintPDF
         {
             PrinterName = printerName
         };
+        // Faithful printing permission first applies at security handler revision 3.
+        if (document.IsEncrypted() && document.GetEncryption()!.GetRevision() >= 3 && !permission.CanPrintFaithful())
+        {
+            printer.Dpi = LowQualityDpi;
+        }
         printer.Print();
     }
 

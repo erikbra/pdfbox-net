@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDPattern.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -38,11 +38,13 @@ public class PDPattern : PDColorSpace
     private readonly PDColorSpace? _underlyingColorSpace;
     private readonly PDColor _initialColor;
 
+    /// <summary>Creates a colored pattern whose content stream sets its own color.</summary>
     public PDPattern(PDResources? resources)
         : this(resources, null)
     {
     }
 
+    /// <summary>Creates an uncolored tiling pattern that receives its color from outside the content stream.</summary>
     public PDPattern(PDResources? resources, PDColorSpace? underlyingColorSpace)
         : base(Pattern)
     {

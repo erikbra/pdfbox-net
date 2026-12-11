@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: tools/src/main/java/org/apache/pdfbox/tools/PDFToImage.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -38,11 +38,21 @@ public static class PDFToImage
 
     /// <summary>Renders a PDF using optional image subsampling and TrueType font hinting.</summary>
     public static IReadOnlyList<string> RenderPng(string inputFile, string outputPrefix, float dpi, bool subsampling, bool hinting)
+        => RenderPng(inputFile, outputPrefix, dpi, subsampling, hinting, password: null);
+
+    /// <summary>Renders an encrypted PDF when the supplied password grants extraction permission.</summary>
+    public static IReadOnlyList<string> RenderPng(string inputFile, string outputPrefix, float dpi,
+        bool subsampling, bool hinting, string? password)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(inputFile);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputPrefix);
 
-        using PDDocument document = Loader.LoadPDF(inputFile);
+        using PDDocument document = Loader.LoadPDF(inputFile, password);
+        if (!document.GetCurrentAccessPermission().CanExtractContent())
+        {
+            throw new ArgumentException("You do not have permission to render the document.");
+        }
+
         PDFRenderer renderer = new(document);
         renderer.SetSubsamplingAllowed(subsampling);
         renderer.SetHintingEnabled(hinting);

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/cos/COSArray.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -430,12 +430,12 @@ public class COSArray : COSBase, IEnumerable<COSBase?>, COSUpdateInfo
 
     public List<string> ToCOSNameStringList()
     {
-        return _objects.Select(o => ((COSName)o!).GetName()).ToList();
+        return _objects.OfType<COSName>().Select(o => o.GetName()).ToList();
     }
 
     public List<string> ToCOSStringStringList()
     {
-        return _objects.Select(o => ((COSString)o!).GetString()).ToList();
+        return _objects.OfType<COSString>().Select(o => o.GetString()).ToList();
     }
 
     public List<float?> ToCOSNumberFloatList()

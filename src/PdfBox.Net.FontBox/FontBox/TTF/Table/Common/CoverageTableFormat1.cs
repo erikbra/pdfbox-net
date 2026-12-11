@@ -14,7 +14,7 @@ namespace PdfBox.Net.FontBox.TTF.Table.Common;
 
 public class CoverageTableFormat1(int coverageFormat, int[] glyphArray) : CoverageTable(coverageFormat)
 {
-    public int[] GlyphArray { get; } = glyphArray;
+    public virtual int[] GlyphArray { get; } = glyphArray;
 
     public override int GetCoverageIndex(int gid) => Array.BinarySearch(GlyphArray, gid);
     public override int GetGlyphId(int index) => GlyphArray[index];

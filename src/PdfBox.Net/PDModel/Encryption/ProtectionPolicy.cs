@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/ProtectionPolicy.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -29,11 +29,15 @@ namespace PdfBox.Net.PDModel.Encryption;
 
 public abstract partial class ProtectionPolicy
 {
-    private const short DefaultKeyLength = 40;
+    private const short DefaultKeyLength = 256;
 
     private short _encryptionKeyLength = DefaultKeyLength;
     private bool _preferAes;
 
+    /// <summary>
+    /// Sets the encryption key length. The default is 256-bit AES. A 40- or 128-bit key
+    /// remains available for compatibility with older PDF readers.
+    /// </summary>
     public void SetEncryptionKeyLength(int keyLength)
     {
         if (keyLength != 40 && keyLength != 128 && keyLength != 256)

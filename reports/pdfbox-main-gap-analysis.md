@@ -1,9 +1,9 @@
 # PDFBox Upstream Java Gap Analysis (All Modules)
 
-Datetime (UTC): 2026-12-10T23:42:11.238Z
+Datetime (UTC): 2026-12-11T15:02:48.407Z
 Reference upstream Java repository: Apache PDFBox `trunk`
-Tracked parity baseline commit: `90275c4c8adc779dca4cde73c1fd50fbd288d48e`
-Latest upstream head scanned: `ab1dc7e7654a746ba69231c91070eecb54f663b2`
+Tracked parity baseline commit: `facfdc392c3da773eccd878bcd23128d826bf9cb`
+Latest upstream head scanned: `facfdc392c3da773eccd878bcd23128d826bf9cb`
 
 ## Scope and method
 
@@ -26,16 +26,16 @@ Excluded upstream modules:
 | `io` | 18 | 18 | 0 | 100.0% |
 | `pdfbox` | 625 | 625 | 0 | 100.0% |
 | `pdfbox-layout-awt` | 3 | 3 | 0 | 100.0% |
-| `tools` | 27 | 26 | 1 | 96.3% |
+| `tools` | 27 | 27 | 0 | 100.0% |
 | `xmpbox` | 74 | 74 | 0 | 100.0% |
-| **TOTAL** | **1093** | **1092** | **1** | **99.9%** |
+| **TOTAL** | **1093** | **1093** | **0** | **100.0%** |
 
 Library-core subset (`pdfbox` + `fontbox` + `xmpbox` + `io`) coverage: **875 / 875 = 100.0%**.
 
 ## Traceability status for mapped upstream source rows
 
-Among **923** rows with scoped upstream `source_path`:
-- `in-sync`: **920**
+Among **948** rows with scoped upstream `source_path`:
+- `in-sync`: **935**
 - `partially-in-sync`: **0**
 - `partial`: **0**
 
@@ -51,18 +51,17 @@ The generated `reports/upstream-file-comparison.json` contains one row for each 
 
 | Gap category | Files |
 |---|---:|
-| `missing-port` | 1 |
+| `missing-port` | 0 |
 | `missing-provenance-marker` | 1 |
-| `missing-traceability-row` | 199 |
-| `none` | 892 |
+| `missing-traceability-row` | 181 |
+| `none` | 911 |
 
 | Gap category | Module | Files |
 |---|---|---:|
-| `missing-port` | `tools` | 1 |
 | `missing-provenance-marker` | `pdfbox` | 1 |
 | `missing-traceability-row` | `benchmark` | 3 |
-| `missing-traceability-row` | `fontbox` | 84 |
-| `missing-traceability-row` | `io` | 7 |
-| `missing-traceability-row` | `pdfbox` | 98 |
-| `missing-traceability-row` | `tools` | 7 |
+| `missing-traceability-row` | `fontbox` | 78 |
+| `missing-traceability-row` | `io` | 5 |
+| `missing-traceability-row` | `pdfbox` | 90 |
+| `missing-traceability-row` | `tools` | 5 |
 

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/FontMapperImpl.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -40,18 +40,18 @@ public sealed class FontMapperImpl : FontMapper
     /// <summary>PostScript name substitutes for the standard 14 fonts, in priority order.</summary>
     private static readonly IReadOnlyDictionary<string, string[]> Substitutes = new Dictionary<string, string[]>(StringComparer.Ordinal)
     {
-        ["Courier"] = ["CourierNew", "CourierNewPSMT", "LiberationMono", "NimbusMonL-Regu"],
-        ["Courier-Bold"] = ["CourierNewPS-BoldMT", "CourierNew-Bold", "LiberationMono-Bold", "NimbusMonL-Bold"],
-        ["Courier-Oblique"] = ["CourierNewPS-ItalicMT", "CourierNew-Italic", "LiberationMono-Italic", "NimbusMonL-ReguObli"],
-        ["Courier-BoldOblique"] = ["CourierNewPS-BoldItalicMT", "CourierNew-BoldItalic", "LiberationMono-BoldItalic", "NimbusMonL-BoldObli"],
-        ["Helvetica"] = ["ArialMT", "Arial", "LiberationSans", "NimbusSanL-Regu"],
-        ["Helvetica-Bold"] = ["Arial-BoldMT", "Arial-Bold", "LiberationSans-Bold", "NimbusSanL-Bold"],
-        ["Helvetica-Oblique"] = ["Arial-ItalicMT", "Arial-Italic", "Helvetica-Italic", "LiberationSans-Italic", "NimbusSanL-ReguItal"],
-        ["Helvetica-BoldOblique"] = ["Arial-BoldItalicMT", "Helvetica-BoldItalic", "LiberationSans-BoldItalic", "NimbusSanL-BoldItal"],
-        ["Times-Roman"] = ["TimesNewRomanPSMT", "TimesNewRoman", "TimesNewRomanPS", "LiberationSerif", "NimbusRomNo9L-Regu"],
-        ["Times-Bold"] = ["TimesNewRomanPS-BoldMT", "TimesNewRomanPS-Bold", "TimesNewRoman-Bold", "LiberationSerif-Bold", "NimbusRomNo9L-Medi"],
-        ["Times-Italic"] = ["TimesNewRomanPS-ItalicMT", "TimesNewRomanPS-Italic", "TimesNewRoman-Italic", "LiberationSerif-Italic", "NimbusRomNo9L-ReguItal"],
-        ["Times-BoldItalic"] = ["TimesNewRomanPS-BoldItalicMT", "TimesNewRomanPS-BoldItalic", "TimesNewRoman-BoldItalic", "LiberationSerif-BoldItalic", "NimbusRomNo9L-MediItal"],
+        ["Courier"] = ["CourierNew", "CourierNewPSMT", "LiberationMono", "Cousine-Regular", "NimbusMonL-Regu"],
+        ["Courier-Bold"] = ["CourierNewPS-BoldMT", "CourierNew-Bold", "LiberationMono-Bold", "Cousine-Bold", "NimbusMonL-Bold"],
+        ["Courier-Oblique"] = ["CourierNewPS-ItalicMT", "CourierNew-Italic", "LiberationMono-Italic", "Cousine-Italic", "NimbusMonL-ReguObli"],
+        ["Courier-BoldOblique"] = ["CourierNewPS-BoldItalicMT", "CourierNew-BoldItalic", "LiberationMono-BoldItalic", "Cousine-BoldItalic", "NimbusMonL-BoldObli"],
+        ["Helvetica"] = ["ArialMT", "Arial", "LiberationSans", "Arimo-Regular", "NimbusSanL-Regu"],
+        ["Helvetica-Bold"] = ["Arial-BoldMT", "Arial-Bold", "LiberationSans-Bold", "Arimo-Bold", "NimbusSanL-Bold"],
+        ["Helvetica-Oblique"] = ["Arial-ItalicMT", "Arial-Italic", "Helvetica-Italic", "LiberationSans-Italic", "Arimo-Italic", "NimbusSanL-ReguItal"],
+        ["Helvetica-BoldOblique"] = ["Arial-BoldItalicMT", "Helvetica-BoldItalic", "LiberationSans-BoldItalic", "Arimo-BoldItalic", "NimbusSanL-BoldItal"],
+        ["Times-Roman"] = ["TimesNewRomanPSMT", "TimesNewRoman", "TimesNewRomanPS", "LiberationSerif", "Tinos-Regular", "NimbusRomNo9L-Regu"],
+        ["Times-Bold"] = ["TimesNewRomanPS-BoldMT", "TimesNewRomanPS-Bold", "TimesNewRoman-Bold", "LiberationSerif-Bold", "Tinos-Bold", "NimbusRomNo9L-Medi"],
+        ["Times-Italic"] = ["TimesNewRomanPS-ItalicMT", "TimesNewRomanPS-Italic", "TimesNewRoman-Italic", "LiberationSerif-Italic", "Tinos-Italic", "NimbusRomNo9L-ReguItal"],
+        ["Times-BoldItalic"] = ["TimesNewRomanPS-BoldItalicMT", "TimesNewRomanPS-BoldItalic", "TimesNewRoman-BoldItalic", "LiberationSerif-BoldItalic", "Tinos-BoldItalic", "NimbusRomNo9L-MediItal"],
         ["Symbol"] = ["Symbol", "SymbolMT", "StandardSymL"],
         ["ZapfDingbats"] = ["ZapfDingbatsITCbyBT-Regular", "ZapfDingbatsITC", "Dingbats", "MS-Gothic", "DejaVuSans"]
     };
@@ -111,6 +111,7 @@ public sealed class FontMapperImpl : FontMapper
 
     private FontInfo? FindFont(FontFormat format, string postScriptName)
     {
+        LOG.LogDebug("Looking up font {PostScriptName} in format {Format}", postScriptName, format);
         int subset = postScriptName.IndexOf('+');
         if (subset >= 0)
         {

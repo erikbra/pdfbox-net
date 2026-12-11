@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDDocument.java
  * PDFBOX_SOURCE_COMMIT: a2ca944312187dd809c4b203001d4b782fd5b0b0
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5b8f299279455a437488cf47ea67139a85a3b75f
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -1205,7 +1205,25 @@ public sealed partial class PDDocument : IDisposable
                 "SaveIncrementalForExternalSigning requires the document to have been loaded from a stream or file.");
         }
 
+        if (_pendingSignature is null)
+        {
+            throw new InvalidOperationException("AddSignature must be called before saving for external signing.");
+        }
+
         var buffer = new MemoryStream();
+        try
+        {
+            return PrepareExternalSigning(output, buffer);
+        }
+        catch
+        {
+            buffer.Dispose();
+            throw;
+        }
+    }
+
+    private ExternalSigningSupport PrepareExternalSigning(Stream output, MemoryStream buffer)
+    {
         WriteIncrementalUpdate(buffer,
             out long sigByteRangeValueOffset,
             out long sigContentsHexOffset,
@@ -1345,6 +1363,11 @@ public sealed partial class PDDocument : IDisposable
             }
 
             buffer.Write(Encoding.ASCII.GetBytes("\nendobj\n"));
+        }
+
+        if (pendingSigCosDict is not null && (sigByteRangeValueOffset < 0 || sigContentsHexOffset < 0))
+        {
+            throw new IOException("The signature dictionary was not written or does not have a valid placeholder.");
         }
 
         // Write the incremental cross-reference table.

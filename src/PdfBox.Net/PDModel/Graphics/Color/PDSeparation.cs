@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDSeparation.java
  * PDFBOX_SOURCE_COMMIT: fee11b453d66725c2b3a28b6f862a8dc24d33177
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -58,6 +58,11 @@ public sealed partial class PDSeparation : PDColorSpace
         _alternateColorSpace = alternateColorSpace is null or COSNull
             ? PDDeviceGray.Instance
             : Create(alternateColorSpace, resources);
+        if (_alternateColorSpace is PDSpecialColorSpace or PDSeparation or PDDeviceN or PDIndexed or PDPattern)
+        {
+            throw new IOException("Special color space not allowed as alternate in a Separation color space");
+        }
+
         COSBase? tintTransform = array.GetObject(TintTransformIndex);
         _tintTransform = tintTransform is null or COSNull
             ? new PDFunctionTypeIdentity(COSName.IDENTITY)

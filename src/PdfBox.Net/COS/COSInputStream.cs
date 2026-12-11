@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/cos/COSInputStream.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -64,6 +64,12 @@ public sealed class COSInputStream : Stream
     /// <exception cref="IOException">If the stream could not be read.</exception>
     public static COSInputStream Create(IList<FilterBase> filters, COSDictionary parameters, Stream input, DecodeOptions options)
     {
+        return Create(filters, parameters, input, options, null);
+    }
+
+    internal static COSInputStream Create(IList<FilterBase> filters, COSDictionary parameters, Stream input,
+        DecodeOptions options, RandomAccessStreamCache? streamCache)
+    {
         ArgumentNullException.ThrowIfNull(filters);
         ArgumentNullException.ThrowIfNull(parameters);
         ArgumentNullException.ThrowIfNull(input);
@@ -75,8 +81,24 @@ public sealed class COSInputStream : Stream
         }
 
         List<DecodeResult> results = new(filters.Count);
-        RandomAccessRead decoded = FilterBase.Decode(input, filters, parameters, options, results);
-        return new COSInputStream(new RandomAccessInputStream(decoded), results);
+        using (input)
+        {
+            RandomAccessRead decoded = FilterBase.Decode(input, filters, parameters, options, results, streamCache);
+            return new COSInputStream(new DecodedInputStream(decoded), results);
+        }
+    }
+
+    private sealed class DecodedInputStream(RandomAccessRead decoded) : RandomAccessInputStream(decoded)
+    {
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                decoded.Close();
+            }
+
+            base.Dispose(disposing);
+        }
     }
 
     private COSInputStream(Stream input, List<DecodeResult> decodeResults)

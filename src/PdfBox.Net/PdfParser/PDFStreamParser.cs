@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdfparser/PDFStreamParser.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -294,20 +294,23 @@ public sealed class PDFStreamParser
             byte[] bytes = remainder.ToArray();
             if (!TryFindInlineImageEnd(bytes, out int nonSeekDataLength, out _))
             {
-                throw new IOException("Missing inline image end marker (EI).");
+                return bytes;
             }
 
             return bytes[..nonSeekDataLength];
         }
 
-        long start = _input.Position;
+        long start = _input.Position - (_lookAhead >= 0 ? 1 : 0);
+        _input.Position = start;
+        _lookAhead = NoLookAhead;
         long count = _input.Length - start;
         byte[] remainderBytes = new byte[count];
-        _ = _input.Read(remainderBytes, 0, remainderBytes.Length);
+        _input.ReadExactly(remainderBytes);
 
         if (!TryFindInlineImageEnd(remainderBytes, out int dataLength, out int consumedLength))
         {
-            throw new IOException("Missing inline image end marker (EI).");
+            _lookAhead = NoLookAhead;
+            return remainderBytes;
         }
 
         _input.Position = start + dataLength + consumedLength;
@@ -318,12 +321,12 @@ public sealed class PDFStreamParser
 
     private static bool TryFindInlineImageEnd(byte[] bytes, out int dataLength, out int consumedLength)
     {
-        for (int i = 0; i <= bytes.Length - 4; i++)
+        for (int i = 0; i <= bytes.Length - 3; i++)
         {
             bool isEnd = (bytes[i] is (byte)'\n' or (byte)'\r') &&
                          bytes[i + 1] == (byte)'E' &&
                          bytes[i + 2] == (byte)'I' &&
-                         (bytes[i + 3] is (byte)'\n' or (byte)'\r' or (byte)' ');
+                         (i + 3 == bytes.Length || IsWhiteSpace(bytes[i + 3]));
             if (isEnd)
             {
                 int followingStart = i + 3;
@@ -355,7 +358,7 @@ public sealed class PDFStreamParser
                 }
 
                 dataLength = i;
-                consumedLength = 4;
+                consumedLength = Math.Min(4, bytes.Length - i);
                 return true;
             }
         }
@@ -538,6 +541,18 @@ public sealed class PDFStreamParser
                         break;
                 }
 
+                continue;
+            }
+
+            if (b == '\r')
+            {
+                // An unescaped CR, LF, or CRLF in a PDF literal string represents one LF.
+                if (PeekByte() == '\n')
+                {
+                    _ = ReadByte();
+                }
+
+                bytes.Add((byte)'\n');
                 continue;
             }
 

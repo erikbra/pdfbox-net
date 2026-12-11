@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/multipdf/PDFMergerUtility.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: a9ae066a942c122c9dded9bfa1b08dfae4078ba4
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -29,6 +29,7 @@ using PdfBox.Net.COS;
 using PdfBox.Net.PDModel;
 using PdfBox.Net.PDModel.Common;
 using PdfBox.Net.PDModel.Interactive.Form;
+using PdfBox.Net.PDModel.Interactive.ViewerPreferences;
 using PdfBox.Net.PDModel.Resources;
 using PdfBox.Net.PDModel.DocumentInterchange.LogicalStructure;
 using PdfBox.Net.PDModel.Graphics.Form;
@@ -40,6 +41,8 @@ namespace PdfBox.Net.MultiPdf;
 
 /// <summary>
 /// Merges multiple PDF documents into one destination document. The class is not thread-safe.
+/// Source document contents include document-level JavaScript, an open action if the
+/// destination has none, and actions on pages, annotations, and form fields.
 /// </summary>
 public class PDFMergerUtility
 {
@@ -681,7 +684,11 @@ public class PDFMergerUtility
         destination.GetCOSDictionary(COSName.NAMES)?.RemoveItem(COSName.ID_TREE);
         MergeCloneOrMergeDictionary(source, destination, COSName.DESTS, cloner);
         MergeCloneIfMissing(source, destination, COSName.OUTLINES, cloner);
-        MergeCloneIfMissing(source, destination, COSName.PAGE_MODE, cloner);
+        if (destinationCatalog.GetPageMode() == PageMode.UseNone &&
+            sourceCatalog.GetPageMode() is { } sourceMode && sourceMode != PageMode.UseNone)
+        {
+            destinationCatalog.SetPageMode(sourceMode);
+        }
         if (destinationCatalog.GetLanguage() is null && sourceCatalog.GetLanguage() is string language)
         {
             destinationCatalog.SetLanguage(language);

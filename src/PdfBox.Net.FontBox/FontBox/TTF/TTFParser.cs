@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/ttf/TTFParser.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -59,7 +59,17 @@ public class TTFParser
     /// <returns>The parsed TrueType font.</returns>
     public virtual TrueTypeFont Parse(RandomAccessRead randomAccessRead)
     {
-        return Parse(randomAccessRead, new MemoryTTFDataStream(randomAccessRead));
+        MemoryTTFDataStream dataStream;
+        try
+        {
+            dataStream = new MemoryTTFDataStream(randomAccessRead);
+        }
+        catch
+        {
+            IOUtils.CloseQuietly(randomAccessRead);
+            throw;
+        }
+        return Parse(randomAccessRead, dataStream);
     }
 
     public virtual TrueTypeFont Parse(byte[] bytes)

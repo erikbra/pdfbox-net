@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: io/src/main/java/org/apache/pdfbox/io/RandomAccessRead.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -123,7 +123,7 @@ public interface RandomAccessRead : IDisposable
     /// <returns>the number of bytes that can be read</returns>
     int Available()
     {
-        return (int)Math.Min(Length() - GetPosition(), int.MaxValue);
+        return (int)Math.Clamp(Length() - GetPosition(), 0, int.MaxValue);
     }
 
     /// <summary>

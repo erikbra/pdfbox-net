@@ -295,7 +295,8 @@ public class EncryptionTest
             byte[] saved = output.ToArray();
             string raw = Encoding.Latin1.GetString(saved);
             Assert.Contains("/Filter /Adobe.PubSec", raw, StringComparison.Ordinal);
-            Assert.Contains("/SubFilter /adbe.pkcs7.s4", raw, StringComparison.Ordinal);
+            Assert.Contains("/SubFilter /adbe.pkcs7.s5", raw, StringComparison.Ordinal);
+            Assert.Contains("/CFM /AESV3", raw, StringComparison.Ordinal);
             Assert.DoesNotContain(title, raw, StringComparison.Ordinal);
 
             using MemoryStream keyStoreStream = new(keyStore);

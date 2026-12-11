@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: tools/src/main/java/org/apache/pdfbox/tools/PDFSplit.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -33,24 +33,52 @@ namespace PdfBox.Net.Tools;
 public static class PDFSplit
 {
     public static IReadOnlyList<string> Split(string inputFileName, string outputDirectory, int splitAtPage = 1)
+        => Split(inputFileName, outputDirectory, splitAtPage, password: null);
+
+    /// <summary>Splits a PDF and keeps the source encryption permissions in each part.</summary>
+    public static IReadOnlyList<string> Split(string inputFileName, string outputDirectory, int splitAtPage,
+        string? password, string? ownerPassword = null, TextWriter? messages = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(inputFileName);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
-        Directory.CreateDirectory(outputDirectory);
 
-        using PDDocument source = Loader.LoadPDF(inputFileName);
+        using PDDocument source = Loader.LoadPDF(inputFileName, ownerPassword ?? password);
+        if (ownerPassword is not null && !OutputEncryption.IsOwner(source))
+        {
+            throw new ArgumentException("Error: The owner password is not correct.");
+        }
+        if (!source.GetCurrentAccessPermission().CanAssembleDocument())
+        {
+            throw new ArgumentException("You do not have permission to split the document.");
+        }
+
+        OutputEncryption encryption = new(password, ownerPassword);
+        encryption.AddInput(source);
+        messages ??= Console.Error;
+        Directory.CreateDirectory(outputDirectory);
         Splitter splitter = new() { SplitAtPage = splitAtPage };
         IList<PDDocument> parts = splitter.Split(source);
 
         List<string> paths = new(parts.Count);
-        for (int i = 0; i < parts.Count; i++)
+        try
         {
-            using PDDocument part = parts[i];
-            string path = Path.Combine(outputDirectory, $"split-{i + 1}.pdf");
-            part.Save(path);
-            paths.Add(path);
-        }
+            for (int i = 0; i < parts.Count; i++)
+            {
+                PDDocument part = parts[i];
+                string path = Path.Combine(outputDirectory, $"split-{i + 1}.pdf");
+                encryption.Apply(part, messages);
+                part.Save(path);
+                paths.Add(path);
+            }
 
-        return paths;
+            return paths;
+        }
+        finally
+        {
+            foreach (PDDocument part in parts)
+            {
+                part.Dispose();
+            }
+        }
     }
 }

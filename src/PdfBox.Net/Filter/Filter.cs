@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/filter/Filter.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -49,19 +49,18 @@ public abstract class Filter
     public static RandomAccessRead Decode(Stream input, IList<Filter> filters, COSDictionary parameters,
         DecodeOptions options, IList<DecodeResult> results)
     {
+        ArgumentNullException.ThrowIfNull(results);
+        return Decode(input, filters, parameters, options, results, null);
+    }
+
+    /// <summary>Decodes data into a caller-owned buffer, optionally using the document stream cache.</summary>
+    public static RandomAccessRead Decode(Stream input, IList<Filter> filters, COSDictionary parameters,
+        DecodeOptions options, IList<DecodeResult>? results, RandomAccessStreamCache? streamCache)
+    {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(filters);
         ArgumentNullException.ThrowIfNull(parameters);
         ArgumentNullException.ThrowIfNull(options);
-        ArgumentNullException.ThrowIfNull(results);
-
-        if (filters.Count == 0)
-        {
-            RandomAccessReadWriteBuffer passthrough = new();
-            CopyTo(input, passthrough);
-            passthrough.Seek(0);
-            return passthrough;
-        }
 
         if (filters.Count > 1)
         {
@@ -80,39 +79,50 @@ public abstract class Filter
             }
         }
 
-        Stream currentInput = input;
-        RandomAccessReadWriteBuffer? currentBuffer = null;
-        for (int i = 0; i < filters.Count; i++)
+        IO.RandomAccess? buffer = null;
+        try
         {
-            Filter filter = filters[i];
-            long length = currentBuffer?.Length() ?? (input.CanSeek ? input.Length - input.Position : 0);
-            int chunkSize = length <= 0 ? 4096 : (int)(Math.Min(length, (1 << 20) / 4) * 4);
-            RandomAccessReadWriteBuffer nextBuffer = new(chunkSize);
-            using (RandomAccessOutputStream output = new(nextBuffer))
+            if (filters.Count == 0)
             {
-                DecodeResult result = filter.Decode(currentInput, output, parameters, i, options);
-                results.Add(result);
+                buffer = CreateDecodeBuffer(streamCache, 4096);
+                using RandomAccessOutputStream output = new(buffer);
+                input.CopyTo(output);
             }
 
-            if (!ReferenceEquals(currentInput, input))
+            for (int i = 0; i < filters.Count; i++)
             {
-                currentInput.Dispose();
+                IO.RandomAccess? previousBuffer = buffer;
+                long length = previousBuffer?.Length() ?? (input.CanSeek ? input.Length - input.Position : 0);
+                int chunkSize = length <= 0 ? 4096 : (int)(Math.Min(length, (1 << 20) / 4) * 4);
+                buffer = CreateDecodeBuffer(streamCache, chunkSize);
+                try
+                {
+                    using RandomAccessInputStream? decodedInput = previousBuffer is null ? null : new(previousBuffer);
+                    using RandomAccessOutputStream output = new(buffer);
+                    DecodeResult result = filters[i].Decode(decodedInput ?? input, output, parameters, i, options);
+                    results?.Add(result);
+                }
+                finally
+                {
+                    IOUtils.CloseQuietly(previousBuffer);
+                }
             }
 
-            currentBuffer?.Close();
-            currentBuffer = nextBuffer;
-            currentBuffer.Seek(0);
-            currentInput = new RandomAccessInputStream(currentBuffer);
+            buffer!.Seek(0);
+            return buffer;
         }
-
-        if (!ReferenceEquals(currentInput, input))
+        catch
         {
-            currentInput.Dispose();
+            IOUtils.CloseQuietly(buffer);
+            throw;
         }
+    }
 
-        currentBuffer ??= new RandomAccessReadWriteBuffer();
-        currentBuffer.Seek(0);
-        return currentBuffer;
+    private static IO.RandomAccess CreateDecodeBuffer(RandomAccessStreamCache? streamCache, int chunkSize)
+    {
+        return streamCache is null or RandomAccessStreamCacheImpl
+            ? new RandomAccessReadWriteBuffer(chunkSize)
+            : streamCache.CreateBuffer();
     }
 
     protected COSDictionary GetDecodeParams(COSDictionary dictionary, int index)

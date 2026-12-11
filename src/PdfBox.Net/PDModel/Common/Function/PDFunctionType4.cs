@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/PDFunctionType4.java
  * PDFBOX_SOURCE_COMMIT: fee11b453d66725c2b3a28b6f862a8dc24d33177
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -60,7 +60,7 @@ public class PDFunctionType4 : PDFunction
         {
             _instructions.Execute(context);
         }
-        catch (Exception ex) when (ex is ArgumentOutOfRangeException or InvalidCastException)
+        catch (Exception ex) when (ex is ArgumentOutOfRangeException or InvalidCastException or InvalidOperationException)
         {
             throw new IOException("Unable to execute the type 4 function.", ex);
         }

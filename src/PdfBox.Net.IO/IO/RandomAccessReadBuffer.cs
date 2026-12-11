@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: io/src/main/java/org/apache/pdfbox/io/RandomAccessReadBuffer.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -216,6 +216,11 @@ public class RandomAccessReadBuffer : RandomAccessRead
             _bufferListIndex = _bufferListMaxIndex;
             _currentBuffer = _bufferList[_bufferListIndex];
             _currentBufferPointer = _chunkSize > 0 ? (int)(_size % _chunkSize) : 0;
+            if (_size > 0 && _currentBufferPointer == 0)
+            {
+                // PDFBOX-6389
+                _currentBufferPointer = _chunkSize;
+            }
         }
     }
 
@@ -272,7 +277,12 @@ public class RandomAccessReadBuffer : RandomAccessRead
                 NextBuffer();
             }
 
-            bytesRead += ReadRemainingBytes(b, offset + bytesRead, length - bytesRead);
+            int read = ReadRemainingBytes(b, offset + bytesRead, length - bytesRead);
+            if (read <= 0)
+            {
+                break;
+            }
+            bytesRead += read;
         }
 
         return bytesRead;

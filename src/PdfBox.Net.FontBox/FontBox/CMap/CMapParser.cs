@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/cmap/CMapParser.java
  * PDFBOX_SOURCE_COMMIT: 746cf4e103f4c5ef3897edd3715088ca43beee42
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 046747da99a870902217efabf1c41297de157059
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -27,7 +27,9 @@
 
 using System.Globalization;
 using System.Text;
+using Microsoft.Extensions.Logging;
 using PdfBox.Net.IO;
+using PdfBox.Net.Logging;
 
 namespace PdfBox.Net.FontBox.CMap;
 
@@ -36,6 +38,12 @@ namespace PdfBox.Net.FontBox.CMap;
 /// </summary>
 public class CMapParser
 {
+    private static ILogger<CMapParser> LOG => PdfBoxLogging.CreateLogger<CMapParser>();
+
+    // Allow a full 16-bit identity entry for compatibility with existing fonts.
+    private const int MaxMappingsPerBfRange = 0x10000;
+    private const int MaxBfRangeMappings = 4 * MaxMappingsPerBfRange;
+
     private const string MarkEndOfDictionary = ">>";
     private const string MarkEndOfArray = "]";
 
@@ -61,6 +69,7 @@ public class CMapParser
     public CMap Parse(RandomAccessRead randomAccessRead)
     {
         CMap result = new();
+        MappingCounter bfrangeMappings = new();
         object? previousToken = null;
         object? token = ParseNextToken(randomAccessRead);
 
@@ -90,7 +99,7 @@ public class CMapParser
                     }
                     else if (op.Op == "beginbfrange")
                     {
-                        ParseBeginbfrange(countValue, randomAccessRead, result);
+                        ParseBeginbfrange(countValue, randomAccessRead, result, bfrangeMappings);
                     }
                     else if (op.Op == "begincidchar")
                     {
@@ -331,7 +340,8 @@ public class CMapParser
         }
     }
 
-    private void ParseBeginbfrange(int cosCount, RandomAccessRead randomAccessRead, CMap result)
+    private void ParseBeginbfrange(int cosCount, RandomAccessRead randomAccessRead, CMap result,
+        MappingCounter counter)
     {
         for (int j = 0; j < cosCount; j++)
         {
@@ -366,20 +376,21 @@ public class CMapParser
                 break;
             }
 
+            long span = (long)end - start + 1;
             nextToken = ParseNextToken(randomAccessRead);
             if (nextToken is List<object> array)
             {
                 List<byte[]> byteArray = array.OfType<byte[]>().ToList();
-                if (byteArray.Count != 0 && byteArray.Count >= end - start)
+                if (byteArray.Count != 0 && byteArray.Count >= span - 1)
                 {
-                    AddMappingFrombfrange(result, startCode, byteArray);
+                    AddMappingFrombfrange(result, startCode, byteArray, counter);
                 }
             }
             else if (nextToken is byte[] tokenBytes)
             {
                 if (tokenBytes.Length > 0)
                 {
-                    if (tokenBytes.Length == 2 && start == 0 && end == 0xffff && tokenBytes[0] == 0 && tokenBytes[1] == 0)
+                    if (startCode.Length == 2 && tokenBytes.Length == 2 && start == 0 && end == 0xffff && tokenBytes[0] == 0 && tokenBytes[1] == 0)
                     {
                         for (int i = 0; i < 256; i++)
                         {
@@ -387,32 +398,51 @@ public class CMapParser
                             startCode[1] = 0;
                             tokenBytes[0] = (byte)i;
                             tokenBytes[1] = 0;
-                            AddMappingFrombfrange(result, startCode, 256, tokenBytes);
+                            AddMappingFrombfrange(result, startCode, 256, tokenBytes, counter);
                         }
                     }
                     else
                     {
-                        AddMappingFrombfrange(result, startCode, end - start + 1, tokenBytes);
+                        if (span > MaxMappingsPerBfRange)
+                        {
+                            WarnLimitReached(counter,
+                                $"bfrange entry spans {span} codes, only the first {MaxMappingsPerBfRange} are mapped");
+                            span = MaxMappingsPerBfRange;
+                        }
+                        AddMappingFrombfrange(result, startCode, (int)span, tokenBytes, counter);
                     }
                 }
             }
         }
     }
 
-    private static void AddMappingFrombfrange(CMap cmap, byte[] startCode, List<byte[]> tokenBytesList)
+    private static void AddMappingFrombfrange(CMap cmap, byte[] startCode, List<byte[]> tokenBytesList,
+        MappingCounter counter)
     {
         foreach (byte[] tokenBytes in tokenBytesList)
         {
+            if (!CountMapping(counter))
+            {
+                break;
+            }
             string value = CreateStringFromBytes(tokenBytes);
             cmap.AddCharMapping(startCode, value);
-            Increment(startCode, startCode.Length - 1, useStrictMode: false);
+            if (!Increment(startCode, startCode.Length - 1, useStrictMode: false))
+            {
+                break;
+            }
         }
     }
 
-    private void AddMappingFrombfrange(CMap cmap, byte[] startCode, int values, byte[] tokenBytes)
+    private void AddMappingFrombfrange(CMap cmap, byte[] startCode, int values, byte[] tokenBytes,
+        MappingCounter counter)
     {
         for (int i = 0; i < values; i++)
         {
+            if (!CountMapping(counter))
+            {
+                break;
+            }
             string value = CreateStringFromBytes(tokenBytes);
             cmap.AddCharMapping(startCode, value);
             if (!Increment(tokenBytes, tokenBytes.Length - 1, _strictMode))
@@ -420,7 +450,31 @@ public class CMapParser
                 break;
             }
 
-            Increment(startCode, startCode.Length - 1, useStrictMode: false);
+            if (!Increment(startCode, startCode.Length - 1, useStrictMode: false))
+            {
+                break;
+            }
+        }
+    }
+
+    private static bool CountMapping(MappingCounter counter)
+    {
+        if (counter.Count >= MaxBfRangeMappings)
+        {
+            WarnLimitReached(counter,
+                $"More than {MaxBfRangeMappings} mappings in bfrange entries, the remaining ones are ignored");
+            return false;
+        }
+        counter.Count++;
+        return true;
+    }
+
+    private static void WarnLimitReached(MappingCounter counter, string message)
+    {
+        if (!counter.LimitReported)
+        {
+            counter.LimitReported = true;
+            LOG.LogWarning("{Message}", message);
         }
     }
 
@@ -705,21 +759,22 @@ public class CMapParser
 
     private static bool Increment(byte[] data, int position, bool useStrictMode)
     {
-        if (position > 0 && (data[position] & 0xFF) == 255)
+        if (position < 0)
         {
-            if (useStrictMode)
+            return false;
+        }
+        if (data[position] == byte.MaxValue)
+        {
+            // In strict mode a carry is invalid; in either mode an overflow exhausts the code.
+            if (useStrictMode || position == 0)
             {
                 return false;
             }
-
             data[position] = 0;
-            Increment(data, position - 1, useStrictMode);
-        }
-        else
-        {
-            data[position] = (byte)(data[position] + 1);
+            return Increment(data, position - 1, useStrictMode);
         }
 
+        data[position]++;
         return true;
     }
 
@@ -731,6 +786,12 @@ public class CMapParser
         }
 
         return System.Text.Encoding.BigEndianUnicode.GetString(bytes);
+    }
+
+    private sealed class MappingCounter
+    {
+        internal int Count;
+        internal bool LimitReported;
     }
 
     private sealed class LiteralName(string name)

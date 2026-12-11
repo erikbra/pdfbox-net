@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/filter/ASCIIHexFilter.java
  * PDFBOX_SOURCE_COMMIT: fee11b453d66725c2b3a28b6f862a8dc24d33177
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -53,6 +53,7 @@ public sealed class ASCIIHexFilter : Filter
             {
                 LOG.LogError("Invalid hex, int: {ByteValue} char: {Character} (1st byte)",
                     firstByte, (char)firstByte);
+                firstNibble = 0;
             }
             int value = firstNibble * 16;
             int secondByte = input.ReadByte();
@@ -71,6 +72,7 @@ public sealed class ASCIIHexFilter : Filter
             {
                 LOG.LogError("Invalid hex, int: {ByteValue} char: {Character} (2nd byte)",
                     secondByte, (char)secondByte);
+                secondNibble = 0;
             }
             value += secondNibble;
             output.WriteByte(unchecked((byte)value));

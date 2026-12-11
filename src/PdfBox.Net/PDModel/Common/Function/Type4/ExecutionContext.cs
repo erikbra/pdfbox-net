@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/type4/ExecutionContext.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -29,12 +29,54 @@ namespace PdfBox.Net.PDModel.Common.Function.Type4;
 
 public class ExecutionContext
 {
+    private const int MaxStackSize = 1000;
+    private const int MaxDepth = 100;
+    private const int MaxExecutionsPerInstruction = 10;
+
+    private int _depth;
+    private long _maxInstructions;
+    private long _executedInstructions;
+
     private readonly Operators _operators;
     private readonly ExecutionStack _stack = new();
 
     public ExecutionContext(Operators operatorSet)
     {
         _operators = operatorSet;
+    }
+
+    internal void EnterSequence(InstructionSequence sequence)
+    {
+        if (_depth == 0)
+        {
+            _maxInstructions = MaxExecutionsPerInstruction * sequence.CountInstructions();
+            _executedInstructions = 0;
+        }
+
+        if (_depth == MaxDepth)
+        {
+            throw new InvalidOperationException($"Procedures are nested deeper than {MaxDepth} levels.");
+        }
+
+        _depth++;
+    }
+
+    internal void LeaveSequence()
+    {
+        _depth--;
+    }
+
+    internal void InstructionExecuted()
+    {
+        if (++_executedInstructions > _maxInstructions)
+        {
+            throw new InvalidOperationException($"More than {_maxInstructions} instructions executed.");
+        }
+
+        if (_stack.Count > MaxStackSize)
+        {
+            throw new InvalidOperationException($"Stack has more than {MaxStackSize} entries.");
+        }
     }
 
     public ExecutionStack GetStack() => _stack;

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/function/PDFunctionType0.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -140,6 +140,12 @@ public partial class PDFunctionType0 : PDFunction
         return _decode;
     }
 
+    private int[] GetSample(int index)
+    {
+        int[][] samples = GetSamples();
+        return index >= 0 && index < samples.Length ? samples[index] : new int[GetNumberOfOutputParameters()];
+    }
+
     private int[][] GetSamples()
     {
         if (_samples is not null)
@@ -147,40 +153,55 @@ public partial class PDFunctionType0 : PDFunction
             return _samples;
         }
 
-        int arraySize = 1;
+        long declaredCount = 1;
         int nIn = GetNumberOfInputParameters();
         int nOut = GetNumberOfOutputParameters();
         COSArray sizes = GetSize();
         for (int i = 0; i < nIn; i++)
         {
-            arraySize *= sizes.GetInt(i);
+            declaredCount = Math.Min(declaredCount * Math.Max(sizes.GetInt(i), 0), int.MaxValue);
         }
 
-        _samples = new int[arraySize][];
-        for (int i = 0; i < arraySize; i++)
+        int bitsPerSample = GetBitsPerSample();
+        if (bitsPerSample is < 1 or > 32 || nOut <= 0)
         {
-            _samples[i] = new int[nOut];
+            return _samples = [];
         }
 
+        byte[] data;
         try
         {
-            using Stream input = GetPDStream()?.CreateInputStream() ?? Stream.Null;
-            using BitStreamReader reader = new(input);
-            int bitsPerSample = GetBitsPerSample();
-            for (int i = 0; i < arraySize; i++)
-            {
-                for (int k = 0; k < nOut; k++)
-                {
-                    _samples[i][k] = reader.ReadBits(bitsPerSample);
-                }
-            }
+            data = GetPDStream()?.ToByteArray() ?? [];
         }
         catch (IOException ex)
         {
             LOG.LogError(ex, "IOException while reading the sample values of this function.");
+            return _samples = [];
         }
 
-        return _samples;
+        // Allocate the samples present in the stream. Missing declared samples read as zeros.
+        long available = data.LongLength * 8 / ((long)bitsPerSample * nOut);
+        if (available < declaredCount)
+        {
+            LOG.LogError("Sampled function has {Available} of {Declared} samples. Missing values are zero.",
+                available, declaredCount);
+        }
+
+        int[][] samples = new int[(int)Math.Min(available, declaredCount)][];
+        using MemoryStream input = new(data, writable: false);
+        using BitStreamReader reader = new(input);
+        for (int i = 0; i < samples.Length; i++)
+        {
+            int[] sample = new int[nOut];
+            for (int k = 0; k < nOut; k++)
+            {
+                sample[k] = reader.ReadBits(bitsPerSample);
+            }
+
+            samples[i] = sample;
+        }
+
+        return _samples = samples;
     }
 
     private sealed class Rinterpol
@@ -210,7 +231,7 @@ public partial class PDFunctionType0 : PDFunction
                 if (_inputPrev[step] == _inputNext[step])
                 {
                     coord[step] = _inputPrev[step];
-                    int[] tmpSample = _owner.GetSamples()[CalcSampleIndex(coord)];
+                    int[] tmpSample = _owner.GetSample(CalcSampleIndex(coord));
                     for (int i = 0; i < _numberOfOutputValues; i++)
                     {
                         resultSample[i] = tmpSample[i];
@@ -219,9 +240,9 @@ public partial class PDFunctionType0 : PDFunction
                 }
 
                 coord[step] = _inputPrev[step];
-                int[] sample1 = _owner.GetSamples()[CalcSampleIndex(coord)];
+                int[] sample1 = _owner.GetSample(CalcSampleIndex(coord));
                 coord[step] = _inputNext[step];
-                int[] sample2 = _owner.GetSamples()[CalcSampleIndex(coord)];
+                int[] sample2 = _owner.GetSample(CalcSampleIndex(coord));
                 for (int i = 0; i < _numberOfOutputValues; i++)
                 {
                     resultSample[i] = _owner.Interpolate(_input[step], _inputPrev[step], _inputNext[step], sample1[i], sample2[i]);
@@ -250,24 +271,25 @@ public partial class PDFunctionType0 : PDFunction
 
         private int CalcSampleIndex(int[] vector)
         {
-            float[] sizeValues = _owner.GetSize().ToFloatArray();
-            int index = 0;
-            int sizeProduct = 1;
-            for (int i = vector.Length - 2; i >= 0; i--)
-            {
-                sizeProduct *= (int)sizeValues[i];
-            }
-
+            COSArray sizes = _owner.GetSize();
+            long index = 0;
             for (int i = vector.Length - 1; i >= 0; i--)
             {
-                index += sizeProduct * vector[i];
-                if (i - 1 >= 0)
+                int size = sizes.GetInt(i);
+                int coordinate = vector[i];
+                if (coordinate < 0 || coordinate >= size)
                 {
-                    sizeProduct /= (int)sizeValues[i - 1];
+                    return -1;
+                }
+
+                index = index * size + coordinate;
+                if (index > int.MaxValue)
+                {
+                    return -1;
                 }
             }
 
-            return index;
+            return (int)index;
         }
     }
 

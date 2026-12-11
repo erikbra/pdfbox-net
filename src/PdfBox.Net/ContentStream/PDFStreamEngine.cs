@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/contentstream/PDFStreamEngine.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5b8f299279455a437488cf47ea67139a85a3b75f
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -80,6 +80,15 @@ public class PDFStreamEngine
         float X3,
         float Y3);
 
+    // Nested streams can multiply work even when their recursion depth is limited.
+    private const long MinNestedOperators = 10_000_000;
+    private const long NestedOperatorsPerOperator = 100;
+
+    private int _streamDepth;
+    private long _operatorCount;
+    private long _nestedOperatorCount;
+    private bool _nestedOperatorLimitReached;
+
     private readonly Dictionary<string, OperatorProcessor> _operatorsByName = new();
     private readonly Stack<PDGraphicsState> _graphicsStateStack = new();
     private readonly List<PathSegment> _currentPath = [];
@@ -126,6 +135,9 @@ public class PDFStreamEngine
     public virtual void ProcessPage(PDPage page)
     {
         _currentPage = page;
+        _operatorCount = 0;
+        _nestedOperatorCount = 0;
+        _nestedOperatorLimitReached = false;
         IsTextObjectActive = false;
         _currentGraphicsState = new PDGraphicsState(page.GetCropBox());
         _graphicsStateStack.Clear();
@@ -143,7 +155,8 @@ public class PDFStreamEngine
             COSBase? contents = page.GetContents();
             if (contents is COSStream stream)
             {
-                ProcessStream(stream.CreateInputStream());
+                using Stream content = stream.CreateInputStream();
+                ProcessStream(content);
             }
             else if (contents is COSArray array)
             {
@@ -168,21 +181,63 @@ public class PDFStreamEngine
     /// </summary>
     protected void ProcessStream(Stream contentStream)
     {
-        IList<object> tokens = PDFStreamParser.Parse(contentStream);
-        var operands = new List<COSBase>();
-        foreach (object token in tokens)
+        if (_streamDepth > 0 && _nestedOperatorLimitReached)
         {
-            if (token is ContentOperator op)
+            return;
+        }
+
+        _streamDepth++;
+        try
+        {
+            IList<object> tokens = PDFStreamParser.Parse(contentStream);
+            var operands = new List<COSBase>();
+            foreach (object token in tokens)
             {
-                // Pass a snapshot so processors and callers can safely retain references.
-                ProcessOperator(op, new List<COSBase>(operands));
-                operands.Clear();
-            }
-            else if (token is COSBase cosBase)
-            {
-                operands.Add(cosBase);
+                if (token is ContentOperator op)
+                {
+                    if (!CountOperator())
+                    {
+                        return;
+                    }
+
+                    // Pass a snapshot so processors and callers can safely retain references.
+                    ProcessOperator(op, new List<COSBase>(operands));
+                    operands.Clear();
+                }
+                else if (token is COSBase cosBase)
+                {
+                    operands.Add(cosBase);
+                }
             }
         }
+        finally
+        {
+            _streamDepth--;
+        }
+    }
+
+    private bool CountOperator()
+    {
+        if (_streamDepth <= 1)
+        {
+            _operatorCount++;
+            return true;
+        }
+
+        if (_nestedOperatorLimitReached)
+        {
+            return false;
+        }
+
+        if (++_nestedOperatorCount <= Math.Max(MinNestedOperators, NestedOperatorsPerOperator * _operatorCount))
+        {
+            return true;
+        }
+
+        _nestedOperatorLimitReached = true;
+        LOG.LogError("Too many operators in nested streams on this page, skipping the remaining nested streams ({OperatorCount} operators, {NestedOperatorCount} operators in nested streams)",
+            _operatorCount, _nestedOperatorCount - 1);
+        return false;
     }
 
     protected void ProcessTilingPattern(PDTilingPattern tilingPattern, PDColor? color, PDColorSpace? colorSpace, Matrix patternMatrix)
