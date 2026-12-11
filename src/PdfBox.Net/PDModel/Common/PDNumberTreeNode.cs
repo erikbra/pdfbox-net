@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/common/PDNumberTreeNode.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: a9ae066a942c122c9dded9bfa1b08dfae4078ba4
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -56,11 +56,19 @@ public partial class PDNumberTreeNode : COSObjectable
 
     COSBase COSObjectable.GetCOSObject() => _node;
 
-    public IList<PDNumberTreeNode>? GetKids()
+    public IList<PDNumberTreeNode>? GetKids() => GetKids(new HashSet<COSArray>(ReferenceEqualityComparer.Instance));
+
+    private IList<PDNumberTreeNode>? GetKids(HashSet<COSArray> visited)
     {
         COSArray? kids = _node.GetCOSArray(COSName.KIDS);
         if (kids is null)
         {
+            return null;
+        }
+
+        if (!visited.Add(kids))
+        {
+            LOG.LogWarning("Skip cycle in number tree");
             return null;
         }
 
@@ -262,16 +270,18 @@ public partial class PDNumberTreeNode : COSObjectable
         return arr;
     }
     /// <summary>Returns a flattened recursive map of values on all levels, never null.</summary>
-    public Dictionary<int, COSObjectable?> GetTreeAsMap()
+    public Dictionary<int, COSObjectable?> GetTreeAsMap() => GetTreeAsMap(new HashSet<COSArray>(ReferenceEqualityComparer.Instance));
+
+    private Dictionary<int, COSObjectable?> GetTreeAsMap(HashSet<COSArray> visited)
     {
         IReadOnlyDictionary<int, COSObjectable?>? values = GetNumbers();
         Dictionary<int, COSObjectable?> result = values is null ? new() : new(values);
-        IList<PDNumberTreeNode>? kids = GetKids();
+        IList<PDNumberTreeNode>? kids = GetKids(visited);
         if (kids is not null)
         {
             foreach (PDNumberTreeNode kid in kids)
             {
-                foreach (var entry in kid.GetTreeAsMap())
+                foreach (var entry in kid.GetTreeAsMap(visited))
                 {
                     result[entry.Key] = entry.Value;
                 }

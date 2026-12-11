@@ -39,4 +39,23 @@ public class TTFNameRecordTest
         Assert.Equal("mac name", record.GetString());
         Assert.Equal("mac name", record.Value);
     }
+
+    [Fact]
+    public void ReadsNameAtTheDeclaredStringStorageOffset()
+    {
+        // Format 0, one name record, and two padding bytes before string storage.
+        byte[] bytes = [
+            0, 0, 0, 1, 0, 20,
+            0, 3, 0, 1, 4, 9, 0, 1, 0, 4, 0, 0,
+            0, 0, 0, (byte)'O', 0, (byte)'K'
+        ];
+        using MemoryTTFDataStream data = new(bytes);
+        using TrueTypeFont font = new(data);
+        NamingTable table = new();
+        table.SetLength((uint)bytes.Length);
+
+        table.Read(font, data);
+
+        Assert.Equal("OK", table.GetName(1, 3, 1, 0x0409));
+    }
 }

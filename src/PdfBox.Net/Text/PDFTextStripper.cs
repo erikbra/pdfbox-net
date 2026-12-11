@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/text/PDFTextStripper.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: dc5fbb31a9c3aeba8260a2ae1719ddb547e910e7
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -67,6 +67,9 @@ public partial class PDFTextStripper : LegacyPDFStreamEngine
     private string _pageEnd = LINE_SEPARATOR;
     private string _articleStart = string.Empty;
     private string _articleEnd = string.Empty;
+    // Each glyph is tested against the beads on its page.
+    private const int MaxBeadsPerPage = 1000;
+
     private int _currentPageNo = 1;
     private int _startPage = 1;
     private int _endPage = int.MaxValue;
@@ -215,17 +218,19 @@ public partial class PDFTextStripper : LegacyPDFStreamEngine
             numberOfArticleSections += (_beadRectangles?.Count ?? 0) * 2;
         }
 
-        if (charactersByArticle.Count < numberOfArticleSections)
+        if (charactersByArticle.Count > numberOfArticleSections)
         {
-            while (charactersByArticle.Count < numberOfArticleSections)
-            {
-                charactersByArticle.Add(new List<TextPosition>());
-            }
+            charactersByArticle.RemoveRange(numberOfArticleSections, charactersByArticle.Count - numberOfArticleSections);
         }
 
         foreach (List<TextPosition> article in charactersByArticle)
         {
             article.Clear();
+        }
+
+        while (charactersByArticle.Count < numberOfArticleSections)
+        {
+            charactersByArticle.Add(new List<TextPosition>());
         }
 
         _overlappingTextFilter.Clear();
@@ -240,6 +245,14 @@ public partial class PDFTextStripper : LegacyPDFStreamEngine
     private void FillBeadRectangles(PDPage page)
     {
         _beadRectangles = new List<PDRectangle?>();
+        if (page.GetCOSObject() is COSDictionary pageDictionary &&
+            pageDictionary.GetCOSArray(COSName.B) is { } beadArray && beadArray.Size() > MaxBeadsPerPage)
+        {
+            LOG.LogWarning("Page {PageNumber} has {BeadCount} beads, more than {Limit}, so its text is not separated by beads",
+                _currentPageNo, beadArray.Size(), MaxBeadsPerPage);
+            return;
+        }
+
         PDRectangle cropBox = page.GetCropBox();
         int rotation = page.GetRotation();
         foreach (PDThreadBead bead in page.GetThreadBeads())

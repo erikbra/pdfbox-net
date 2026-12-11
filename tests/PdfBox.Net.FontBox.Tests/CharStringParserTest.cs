@@ -445,4 +445,21 @@ public class CharStringParserTest
             Assert.DoesNotContain("sid", name);
         }
     }
+
+    [Fact]
+    public void Type2ParserResetsDepthAfterEachNonNestedSubroutine()
+    {
+        List<byte> bytes = [];
+        for (int i = 0; i < 60; i++)
+        {
+            bytes.Add(32); // subroutine zero with the small-font bias
+            bytes.Add(29); // callgsubr
+        }
+        bytes.Add(14);
+
+        Type2CharStringParser parser = new("TestFont");
+        List<object> sequence = parser.Parse(bytes.ToArray(), [[11]], null);
+
+        Assert.Equal(CharStringCommand.ENDCHAR, Assert.Single(sequence));
+    }
 }

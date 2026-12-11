@@ -7,23 +7,21 @@
   "excluded_upstream_module_counts": {
     "pdfbox-layout-fop": 4
   },
-  "upstream_head_commit": "ab1dc7e7654a746ba69231c91070eecb54f663b2",
-  "tracked_parity_baseline_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
-  "last_scan_utc": "2026-12-10T23:42:11.238Z",
+  "upstream_head_commit": "facfdc392c3da773eccd878bcd23128d826bf9cb",
+  "tracked_parity_baseline_commit": "facfdc392c3da773eccd878bcd23128d826bf9cb",
+  "last_scan_utc": "2026-12-11T15:02:48.407Z",
   "upstream_java_files_total": 1093,
-  "mapped_java_files_total": 1092,
-  "missing_java_files_total": 1,
-  "mapped_java_files_provenance_total": 1091,
-  "mapped_java_files_traceability_total": 893,
+  "mapped_java_files_total": 1093,
+  "missing_java_files_total": 0,
+  "mapped_java_files_provenance_total": 1092,
+  "mapped_java_files_traceability_total": 912,
   "canonical_mapping_method": "mapped = provenance(PDFBOX_SOURCE_PATH) UNION traceability(source_path)",
-  "missing_source_paths_sha256": "7056cc556bf886473cafd6c4876ac377f735e80d3f018866c8d2ad1d6ba4a030",
-  "missing_source_paths_sample": [
-    "tools/src/main/java/org/apache/pdfbox/tools/OutputEncryption.java"
-  ],
+  "missing_source_paths_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "missing_source_paths_sample": [],
   "missing_source_paths_sample_truncated": false,
   "target_100_percent_parity": {
-    "mapped_equals_total": false,
-    "missing_equals_zero": false,
+    "mapped_equals_total": true,
+    "missing_equals_zero": true,
     "traceability_non_insync_rows": 0,
     "definition": "100% parity requires mapped==total, missing==0, and no scoped traceability rows with status partial/partially-in-sync."
   }

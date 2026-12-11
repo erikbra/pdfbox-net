@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/ToUnicodeWriter.java
  * PDFBOX_SOURCE_COMMIT: 650cbade750e522dcc8dd46b3db42e11c33c608e
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 650cbade750e522dcc8dd46b3db42e11c33c608e
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -156,7 +156,8 @@ public sealed class ToUnicodeWriter
             return false;
         }
 
-        return AllowCodeRange(prevRune.Value, nextRune.Value) && prev.Length == prevRune.Utf16SequenceLength;
+        return AllowCodeRange(prevRune.Value, nextRune.Value) &&
+            prev.Length == prevRune.Utf16SequenceLength && next.Length == nextRune.Utf16SequenceLength;
     }
 
     private static void WriteLine(StreamWriter writer, string text)

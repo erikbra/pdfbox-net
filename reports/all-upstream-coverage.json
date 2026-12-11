@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-10T23:42:11.238Z",
+  "generated_at_utc": "2026-12-11T15:02:48.407Z",
   "upstream_repository": "apache/pdfbox",
   "upstream_branch": "trunk",
   "excluded_upstream_modules": [
@@ -8,12 +8,12 @@
   "excluded_upstream_module_counts": {
     "pdfbox-layout-fop": 4
   },
-  "upstream_head": "ab1dc7e7654a746ba69231c91070eecb54f663b2",
-  "tracked_parity_baseline_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+  "upstream_head": "facfdc392c3da773eccd878bcd23128d826bf9cb",
+  "tracked_parity_baseline_commit": "facfdc392c3da773eccd878bcd23128d826bf9cb",
   "canonical_mapping_method": "mapped = provenance(PDFBOX_SOURCE_PATH) UNION traceability(source_path)",
   "total": 1093,
-  "mapped": 1092,
-  "missing": 1,
+  "mapped": 1093,
+  "missing": 0,
   "modules": [
     {
       "module": "benchmark",
@@ -67,9 +67,9 @@
     {
       "module": "tools",
       "java_files": 27,
-      "mapped": 26,
-      "missing": 1,
-      "pct": 96.3
+      "mapped": 27,
+      "missing": 0,
+      "pct": 100.0
     },
     {
       "module": "xmpbox",
@@ -265,9 +265,9 @@
     {
       "family": "tools:tools",
       "java_files": 27,
-      "mapped": 26,
-      "missing": 1,
-      "pct": 96.3
+      "mapped": 27,
+      "missing": 0,
+      "pct": 100.0
     },
     {
       "family": "xmpbox:(root)",
@@ -299,14 +299,10 @@
     }
   ],
   "traceability_status_counts": {
-    "total_rows": 923,
-    "in-sync": 920,
+    "total_rows": 948,
+    "in-sync": 935,
     "partially-in-sync": 0,
     "partial": 0
   },
-  "top_missing_modules": {
-    "tools": [
-      "tools/src/main/java/org/apache/pdfbox/tools/OutputEncryption.java"
-    ]
-  }
+  "top_missing_modules": {}
 }

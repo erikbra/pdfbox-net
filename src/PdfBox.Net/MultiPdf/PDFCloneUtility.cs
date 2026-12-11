@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/multipdf/PDFCloneUtility.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -97,7 +97,7 @@ public class PDFCloneUtility
             return;
         }
 
-        CloneMergeCOSBase(source.GetCOSObject(), target.GetCOSObject());
+        CloneMergeCOSBase(source.GetCOSObject(), target.GetCOSObject(), []);
     }
 
     private COSBase CloneCOSBaseForNewDocument(COSBase baseObject)
@@ -217,10 +217,16 @@ public class PDFCloneUtility
         return newDictionary;
     }
 
-    private void CloneMergeCOSBase(COSBase source, COSBase target)
+    private void CloneMergeCOSBase(COSBase source, COSBase target, HashSet<(COSBase Source, COSBase Target)> merged)
     {
         COSBase sourceBase = source is COSObject sourceObject ? sourceObject.GetObject() ?? COSNull.NULL : source;
         COSBase targetBase = target is COSObject targetObject ? targetObject.GetObject() ?? COSNull.NULL : target;
+
+        if (ReferenceEquals(sourceBase, targetBase) ||
+            (sourceBase is COSArray or COSDictionary && !merged.Add((sourceBase, targetBase))))
+        {
+            return;
+        }
 
         if (sourceBase is COSArray sourceArray && targetBase is COSArray targetArray)
         {
@@ -239,7 +245,7 @@ public class PDFCloneUtility
                 COSBase? existingValue = targetDictionary.GetItem(key);
                 if (existingValue is not null)
                 {
-                    CloneMergeCOSBase(value, existingValue);
+                    CloneMergeCOSBase(value, existingValue, merged);
                 }
                 else
                 {

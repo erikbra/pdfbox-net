@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/rendering/TilingPaintFactory.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -36,28 +36,67 @@ namespace PdfBox.Net.Rendering;
 
 internal class TilingPaintFactory
 {
-    private static ILogger<TilingPaintFactory> LOG => PdfBoxLogging.CreateLogger<TilingPaintFactory>();
-
     private readonly SkiaPageDrawerPeer _drawer;
     private readonly Dictionary<TilingPaintParameter, WeakReference<IPaint>> _weakCache = [];
+    private int _hits;
+    private int _misses;
 
     internal TilingPaintFactory(SkiaPageDrawerPeer drawer)
     {
         _drawer = drawer;
     }
 
+    /// <summary>Creates a tiling paint or returns a cached paint for the same parameters.</summary>
     internal IPaint Create(PDTilingPattern pattern, PDColorSpace? colorSpace, PDColor? color, AffineTransform xform)
     {
         TilingPaintParameter parameter = new(_drawer.GetInitialMatrix(), pattern.GetCOSObject(), colorSpace, color, xform);
         if (_weakCache.TryGetValue(parameter, out WeakReference<IPaint>? weakReference) && weakReference.TryGetTarget(out IPaint? cached))
         {
+            _hits++;
             return cached;
         }
 
+        _misses++;
         IPaint paint = new TilingPaint(_drawer, pattern, colorSpace, color, xform);
         _weakCache[parameter] = new WeakReference<IPaint>(paint);
         return paint;
     }
 
-    private sealed record TilingPaintParameter(Matrix Matrix, COSDictionary PatternDict, PDColorSpace? ColorSpace, PDColor? Color, AffineTransform Xform);
+    internal string GetStatistic()
+    {
+        return _hits == 0 && _misses == 0 ? string.Empty : $"hits: {_hits}, misses: {_misses}";
+    }
+
+    private sealed record TilingPaintParameter(
+        Matrix Matrix, COSDictionary PatternDict, PDColorSpace? ColorSpace, PDColor? Color, AffineTransform Xform)
+    {
+        public bool Equals(TilingPaintParameter? other)
+        {
+            return other is not null && Equals(Matrix, other.Matrix) && Equals(PatternDict, other.PatternDict) &&
+                Equals(ColorSpace, other.ColorSpace) && Equals(Xform, other.Xform) &&
+                (ReferenceEquals(Color, other.Color) ||
+                    (Color is not null && other.Color is not null &&
+                        Equals(Color.GetPatternName(), other.Color.GetPatternName()) &&
+                        Color.GetComponents().AsSpan().SequenceEqual(other.Color.GetComponents())));
+        }
+
+        public override int GetHashCode()
+        {
+            HashCode hash = new();
+            hash.Add(Matrix);
+            hash.Add(PatternDict);
+            hash.Add(ColorSpace);
+            hash.Add(Xform);
+            if (Color is not null)
+            {
+                hash.Add(Color.GetPatternName());
+                foreach (float component in Color.GetComponents())
+                {
+                    hash.Add(component);
+                }
+            }
+
+            return hash.ToHashCode();
+        }
+    }
 }

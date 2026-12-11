@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/fdf/FDFAnnotationFreeText.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -117,10 +117,7 @@ public partial class FDFAnnotationFreeText : FDFAnnotation
 
     public void SetRotation(int rotation) => Annot.SetInt(COSName.ROTATE, rotation);
 
-    public int? GetRotation()
-    {
-        return Annot.GetDictionaryObject(COSName.ROTATE) is COSNumber rotation ? rotation.IntValue() : null;
-    }
+    public int GetRotation() => Annot.GetInt(COSName.ROTATE, 0);
 
     public void SetDefaultAppearance(string? appearance) => Annot.SetString(DaName, appearance);
 

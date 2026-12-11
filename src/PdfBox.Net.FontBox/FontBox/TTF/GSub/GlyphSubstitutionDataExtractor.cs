@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/ttf/gsub/GlyphSubstitutionDataExtractor.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -43,6 +43,23 @@ public class GlyphSubstitutionDataExtractor
 {
     private static ILogger<GlyphSubstitutionDataExtractor> LOG => PdfBoxLogging.CreateLogger<GlyphSubstitutionDataExtractor>();
 
+    private const long DefaultMaxEntries = 0x10000;
+
+    private readonly long _maxEntries;
+    private long _entries;
+
+    /// <summary>Creates an extractor with a limit of 65,536 substitutions.</summary>
+    public GlyphSubstitutionDataExtractor() : this(DefaultMaxEntries)
+    {
+    }
+
+    /// <summary>Creates an extractor with the given substitution limit.</summary>
+    /// <param name="maxEntries">The maximum number of substitutions to extract.</param>
+    public GlyphSubstitutionDataExtractor(long maxEntries)
+    {
+        _maxEntries = maxEntries;
+    }
+
     public IGsubData GetGsubData(Dictionary<string, ScriptTable> scriptList,
         FeatureListTable featureListTable, LookupListTable lookupListTable)
     {
@@ -75,14 +92,23 @@ public class GlyphSubstitutionDataExtractor
 
         var gsubData = new Dictionary<string, Dictionary<IList<int>, IList<int>>>();
 
-        if (scriptTable.GetDefaultLangSysTable() != null)
+        // Multiple language systems can reference the same feature record.
+        Dictionary<int, Dictionary<IList<int>, IList<int>>> featureMaps = [];
+        _entries = 0;
+        try
         {
-            PopulateGsubData(gsubData, scriptTable.GetDefaultLangSysTable()!, featureListTable,
-                lookupListTable);
+            if (scriptTable.GetDefaultLangSysTable() is { } defaultLangSysTable)
+            {
+                PopulateGsubData(gsubData, featureMaps, defaultLangSysTable, featureListTable, lookupListTable);
+            }
+            foreach (LangSysTable langSysTable in scriptTable.GetLangSysTables().Values)
+            {
+                PopulateGsubData(gsubData, featureMaps, langSysTable, featureListTable, lookupListTable);
+            }
         }
-        foreach (var langSysTable in scriptTable.GetLangSysTables().Values)
+        catch (EntryLimitException)
         {
-            PopulateGsubData(gsubData, langSysTable, featureListTable, lookupListTable);
+            LOG.LogWarning("More than {Limit} GSUB substitutions, the remaining ones are ignored", _maxEntries);
         }
 
         return new MapBackedGsubData(scriptTableDetails.GetLanguage(),
@@ -106,6 +132,7 @@ public class GlyphSubstitutionDataExtractor
     }
 
     private void PopulateGsubData(Dictionary<string, Dictionary<IList<int>, IList<int>>> gsubData,
+        Dictionary<int, Dictionary<IList<int>, IList<int>>> featureMaps,
         LangSysTable langSysTable, FeatureListTable featureListTable,
         LookupListTable lookupListTable)
     {
@@ -114,12 +141,18 @@ public class GlyphSubstitutionDataExtractor
         {
             if (featureIndex < featureRecords.Length)
             {
-                PopulateGsubData(gsubData, featureRecords[featureIndex], lookupListTable);
+                FeatureRecord featureRecord = featureRecords[featureIndex];
+                if (!featureMaps.TryGetValue(featureIndex, out Dictionary<IList<int>, IList<int>>? substitutions))
+                {
+                    substitutions = ExtractFeature(featureRecord, lookupListTable);
+                    featureMaps.Add(featureIndex, substitutions);
+                }
+                gsubData[featureRecord.GetFeatureTag()] = substitutions;
             }
         }
     }
 
-    private void PopulateGsubData(Dictionary<string, Dictionary<IList<int>, IList<int>>> gsubData,
+    private Dictionary<IList<int>, IList<int>> ExtractFeature(
         FeatureRecord featureRecord, LookupListTable lookupListTable)
     {
         LookupTable[] lookups = lookupListTable.GetLookups();
@@ -135,7 +168,7 @@ public class GlyphSubstitutionDataExtractor
         LOG.LogDebug(
             "*********** extracting GSUB data for the feature: {FeatureTag}, glyphSubstitutionMap: {GlyphSubstitutionMap}",
             featureRecord.GetFeatureTag(), glyphSubstitutionMap);
-        gsubData[featureRecord.GetFeatureTag()] = glyphSubstitutionMap;
+        return glyphSubstitutionMap;
     }
 
     private void ExtractData(Dictionary<IList<int>, IList<int>> glyphSubstitutionMap,
@@ -172,7 +205,7 @@ public class GlyphSubstitutionDataExtractor
         }
     }
 
-    private static void ExtractDataFromSingleSubstTableFormat1Table(
+    private void ExtractDataFromSingleSubstTableFormat1Table(
         Dictionary<IList<int>, IList<int>> glyphSubstitutionMap,
         LookupTypeSingleSubstFormat1 singleSubstTableFormat1)
     {
@@ -187,7 +220,7 @@ public class GlyphSubstitutionDataExtractor
         }
     }
 
-    private static void ExtractDataFromSingleSubstTableFormat2Table(
+    private void ExtractDataFromSingleSubstTableFormat2Table(
         Dictionary<IList<int>, IList<int>> glyphSubstitutionMap,
         LookupTypeSingleSubstFormat2 singleSubstTableFormat2)
     {
@@ -211,7 +244,7 @@ public class GlyphSubstitutionDataExtractor
         }
     }
 
-    private static void ExtractDataFromMultipleSubstitutionFormat1Table(
+    private void ExtractDataFromMultipleSubstitutionFormat1Table(
         Dictionary<IList<int>, IList<int>> glyphSubstitutionMap,
         LookupTypeMultipleSubstitutionFormat1 multipleSubstFormat1Subtable)
     {
@@ -237,7 +270,7 @@ public class GlyphSubstitutionDataExtractor
         }
     }
 
-    private static void ExtractDataFromLigatureSubstitutionSubstFormat1Table(
+    private void ExtractDataFromLigatureSubstitutionSubstFormat1Table(
         Dictionary<IList<int>, IList<int>> glyphSubstitutionMap,
         LookupTypeLigatureSubstitutionSubstFormat1 ligatureSubstitutionTable)
     {
@@ -254,7 +287,7 @@ public class GlyphSubstitutionDataExtractor
     /// Extracts data from the AlternateSubstitutionFormat1 (lookuptype 3) table and puts it in the
     /// glyphSubstitutionMap.
     /// </summary>
-    private static void ExtractDataFromAlternateSubstitutionSubstFormat1Table(
+    private void ExtractDataFromAlternateSubstitutionSubstFormat1Table(
         Dictionary<IList<int>, IList<int>> glyphSubstitutionMap,
         LookupTypeAlternateSubstitutionFormat1 alternateSubstitutionFormat1)
     {
@@ -286,7 +319,7 @@ public class GlyphSubstitutionDataExtractor
         }
     }
 
-    private static void ExtractDataFromLigatureTable(
+    private void ExtractDataFromLigatureTable(
         Dictionary<IList<int>, IList<int>> glyphSubstitutionMap,
         LigatureTable ligatureTable)
     {
@@ -300,10 +333,15 @@ public class GlyphSubstitutionDataExtractor
             glyphsToBeSubstituted);
     }
 
-    private static void PutNewSubstitutionEntry(
+    private void PutNewSubstitutionEntry(
         Dictionary<IList<int>, IList<int>> glyphSubstitutionMap,
         IList<int> newGlyphList, IList<int> glyphsToBeSubstituted)
     {
+        if (++_entries > _maxEntries)
+        {
+            throw new EntryLimitException();
+        }
+
         glyphSubstitutionMap.TryGetValue(glyphsToBeSubstituted, out IList<int>? oldValues);
         glyphSubstitutionMap[glyphsToBeSubstituted] = newGlyphList;
 
@@ -314,6 +352,8 @@ public class GlyphSubstitutionDataExtractor
                 newGlyphList, glyphsToBeSubstituted, oldValues);
         }
     }
+
+    private sealed class EntryLimitException : Exception;
 
     private sealed class ScriptTableDetails
     {

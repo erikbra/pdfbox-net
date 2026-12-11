@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/ttf/GlyphTable.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -32,6 +32,10 @@ namespace PdfBox.Net.FontBox.TTF;
 public sealed class GlyphTable() : TTFTable(TAG)
 {
     public const string TAG = "glyf";
+    private const int MaxComponentDepth = 16;
+
+    // Component glyphs already parsed for the current composite glyph. Guarded by the data lock.
+    private readonly Dictionary<int, GlyphData> _componentGlyphs = [];
     private GlyphData?[]? _glyphs;
     private IndexToLocationTable? _loca;
     private int _numGlyphs;
@@ -52,7 +56,35 @@ public sealed class GlyphTable() : TTFTable(TAG)
             _glyphs = new GlyphData?[_numGlyphs];
         }
 
+        CheckLastGlyph();
         Initialized = true;
+    }
+
+    private void CheckLastGlyph()
+    {
+        if (_loca is null)
+        {
+            // The parser reports a missing location table.
+            return;
+        }
+
+        long[] offsets = _loca.GetOffsets();
+        int gid = _numGlyphs - 1;
+        while (gid >= 0 && offsets[gid] == offsets[gid + 1])
+        {
+            gid--;
+        }
+        if (gid >= 0)
+        {
+            try
+            {
+                GetGlyph(gid);
+            }
+            catch (IOException exception)
+            {
+                throw new IOException($"The glyph table is damaged, glyph {gid} can't be read", exception);
+            }
+        }
     }
 
     public void SetGlyphs(GlyphData[] glyphs)
@@ -69,32 +101,60 @@ public sealed class GlyphTable() : TTFTable(TAG)
             return null;
         }
 
-        if (_glyphs is not null && _glyphs[gid] is not null)
+        lock (_data)
         {
-            return _glyphs[gid];
-        }
+            if (_glyphs is not null && _glyphs[gid] is { } cached)
+            {
+                return cached;
+            }
+            if (level > 0 && _componentGlyphs.TryGetValue(gid, out GlyphData? component))
+            {
+                return component;
+            }
 
-        long[] offsets = _loca.GetOffsets();
-        GlyphData glyph;
-        if (offsets[gid] == offsets[gid + 1] || offsets[gid] == _data.GetOriginalDataSize())
-        {
-            glyph = new GlyphData();
-            glyph.InitEmptyData();
-        }
-        else
-        {
-            long currentPosition = _data.GetCurrentPosition();
-            _data.Seek(offsets[gid]);
-            glyph = GetGlyphData(gid, level);
-            _data.Seek(currentPosition);
-        }
+            try
+            {
+                long[] offsets = _loca.GetOffsets();
+                GlyphData glyph;
+                if (offsets[gid] == offsets[gid + 1] || offsets[gid] == _data.GetOriginalDataSize())
+                {
+                    // A component without an outline is still a valid, empty glyph.
+                    glyph = new GlyphData();
+                    glyph.InitEmptyData();
+                }
+                else
+                {
+                    long currentPosition = _data.GetCurrentPosition();
+                    try
+                    {
+                        _data.Seek(offsets[gid]);
+                        glyph = GetGlyphData(gid, level);
+                    }
+                    finally
+                    {
+                        _data.Seek(currentPosition);
+                    }
+                }
 
-        if (_glyphs is not null)
-        {
-            _glyphs[gid] = glyph;
-        }
+                if (_glyphs is not null)
+                {
+                    _glyphs[gid] = glyph;
+                }
+                if (level > 0)
+                {
+                    _componentGlyphs[gid] = glyph;
+                }
 
-        return glyph;
+                return glyph;
+            }
+            finally
+            {
+                if (level == 0)
+                {
+                    _componentGlyphs.Clear();
+                }
+            }
+        }
     }
 
     private GlyphData GetGlyphData(int gid, int level)
@@ -104,9 +164,10 @@ public sealed class GlyphTable() : TTFTable(TAG)
             throw new IOException("Glyph data stream is not available");
         }
 
-        if (_maxp is not null && level > _maxp.MaxComponentDepth)
+        int maxComponentDepth = Math.Min(_maxp?.MaxComponentDepth ?? MaxComponentDepth, MaxComponentDepth);
+        if (level > maxComponentDepth)
         {
-            throw new IOException($"composite glyph maximum level ({_maxp.MaxComponentDepth}) reached");
+            throw new IOException($"composite glyph maximum level ({maxComponentDepth}) reached");
         }
 
         GlyphData glyph = new();

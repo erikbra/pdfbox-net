@@ -325,6 +325,26 @@ public class XmpCoreTest
     }
 
     [Fact]
+    public void TiffArtistAndMediaManagementVersionsSerializeExpectedValues()
+    {
+        XMPMetadata metadata = XMPMetadata.CreateXMPMetadata();
+        TiffSchema tiff = new(metadata);
+        XMPMediaManagementSchema mediaManagement = new(metadata);
+        metadata.AddSchema(tiff);
+        metadata.AddSchema(mediaManagement);
+        tiff.SetArtist("Jane Doe");
+        mediaManagement.AddVersions("v1");
+        mediaManagement.AddVersions("v2");
+
+        using MemoryStream output = new();
+        new XmpSerializer().Serialize(metadata, output, withXpacket: false);
+        string serialized = Encoding.UTF8.GetString(output.ToArray());
+
+        Assert.Contains("<tiff:Artist>Jane Doe</tiff:Artist>", serialized);
+        Assert.Matches("<xmpMM:Versions>\\s*<rdf:Seq>\\s*<rdf:li>v1</rdf:li>\\s*<rdf:li>v2</rdf:li>", serialized);
+    }
+
+    [Fact]
     public void TypedSchemaSettersSerializeExpectedValues()
     {
         XMPMetadata metadata = XMPMetadata.CreateXMPMetadata();

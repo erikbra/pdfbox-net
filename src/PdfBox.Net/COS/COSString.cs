@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/cos/COSString.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -262,14 +262,27 @@ public sealed class COSString : COSBase
         }
 
         output.WriteByte((byte)'(');
-        foreach (byte b in _bytes)
+        foreach (byte value in _bytes)
         {
-            if (b is (byte)'(' or (byte)')' or (byte)'\\')
+            switch (value)
             {
-                output.WriteByte((byte)'\\');
+                // Unescaped line endings are normalized when reading a PDF literal string.
+                case (byte)'\r':
+                    output.Write("\\r"u8);
+                    break;
+                case (byte)'\n':
+                    output.Write("\\n"u8);
+                    break;
+                case (byte)'(':
+                case (byte)')':
+                case (byte)'\\':
+                    output.WriteByte((byte)'\\');
+                    output.WriteByte(value);
+                    break;
+                default:
+                    output.WriteByte(value);
+                    break;
             }
-
-            output.WriteByte(b);
         }
 
         output.WriteByte((byte)')');

@@ -1232,6 +1232,18 @@ public sealed class PDFParser
                 continue;
             }
 
+            if (b == '\r')
+            {
+                // An unescaped CR, LF, or CRLF in a PDF literal string represents one LF.
+                if (reader.PeekByte() == '\n')
+                {
+                    _ = reader.ReadByte();
+                }
+
+                bytes.Add((byte)'\n');
+                continue;
+            }
+
             if (b == '(')
             {
                 nesting++;

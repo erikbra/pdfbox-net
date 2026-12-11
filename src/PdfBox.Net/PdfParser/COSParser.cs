@@ -12,7 +12,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdfparser/COSParser.java
  * PDFBOX_SOURCE_COMMIT: a71c5679d69bc3fd3ab15e248b69441ee91dca6c
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5b8f299279455a437488cf47ea67139a85a3b75f
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -343,6 +343,18 @@ public sealed class COSParser
                         break;
                 }
 
+                continue;
+            }
+
+            if (b == '\r')
+            {
+                // An unescaped CR, LF, or CRLF in a PDF literal string represents one LF.
+                if (PeekByte() == '\n')
+                {
+                    _ = ReadByte();
+                }
+
+                bytes.Add((byte)'\n');
                 continue;
             }
 

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/text/OverlappingTextFilter.java
  * PDFBOX_SOURCE_COMMIT: a691def8b22896e8f1da490dc7ea4ab57b3459a4
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: a691def8b22896e8f1da490dc7ea4ab57b3459a4
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*

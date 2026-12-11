@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: xmpbox/src/main/java/org/apache/xmpbox/schema/TiffSchema.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -107,7 +107,7 @@ public class TiffSchema : XMPSchema
     [PropertyType(XmpTypeName.ProperName)]
     public static readonly string MODEL = "Model";
 
-public TiffSchema(XMPMetadata metadata)
+    public TiffSchema(XMPMetadata metadata)
         : this(metadata, PreferredPrefix)
     {
     }
@@ -115,5 +115,12 @@ public TiffSchema(XMPMetadata metadata)
     public TiffSchema(XMPMetadata metadata, string ownPrefix)
         : base(metadata, NamespaceUri, ownPrefix)
     {
+    }
+
+    /// <summary>Sets the name of the artist.</summary>
+    public void SetArtist(string text)
+    {
+        TextType artist = (TextType)InstantiateSimple(ARTIST, text);
+        SetTextProperty(artist);
     }
 }

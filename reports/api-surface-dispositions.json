@@ -6889,6 +6889,14 @@
       "issue": 968,
       "reviewed_at_utc": "2026-11-29T11:50:08Z",
       "reviewed_by": "Codex"
+    },
+    {
+      "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdfwriter/COSWriter.java|org.apache.pdfbox.pdfwriter.COSWriter|method|setSignatureDictionary|1|missing",
+      "disposition": "intentional-dotnet-adaptation",
+      "note": "PDDocument owns incremental signing and selects the pending signature dictionary by identity. The .NET COSWriter is a value serializer and does not manage signing state.",
+      "issue": 971,
+      "reviewed_at_utc": "2026-12-11T15:03:31Z",
+      "reviewed_by": "Codex"
     }
   ]
 }

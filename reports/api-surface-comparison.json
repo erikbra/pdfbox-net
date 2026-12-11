@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "generated_at_utc": "2026-11-29T12:00:23Z",
-  "upstream_root": "/private/tmp/pdfbox-upstream-968-api",
-  "upstream_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
-  "pdfbox_net_commit": "e2743c4c068d13a4aef919e6e503f1469e6d1502",
+  "generated_at_utc": "2026-12-11T15:05:02Z",
+  "upstream_root": "/private/tmp/pdfbox-971-audit.YToimu/git-apache",
+  "upstream_commit": "facfdc392c3da773eccd878bcd23128d826bf9cb",
+  "pdfbox_net_commit": "561e5af84861910e1776f2e239fcac6ff4504702",
   "scope": {
     "modules": [
       "io",
@@ -19,11 +19,11 @@
     "java_types": 591,
     "matched_types": 589,
     "same_name_matched_types": 583,
-    "java_members": 6360,
-    "matched_members": 5469,
+    "java_members": 6374,
+    "matched_members": 5484,
     "arity_drift_members": 45,
-    "missing_members": 846,
-    "csharp_extra_members": 1668,
+    "missing_members": 845,
+    "csharp_extra_members": 1667,
     "nonpublic_or_replacement_types": 2,
     "renamed_public_types": 6,
     "missing_types": 0
@@ -33,11 +33,11 @@
       "java_types": 114,
       "same_name_matched_types": 109,
       "matched_types": 113,
-      "java_members": 1052,
-      "matched_members": 1036,
+      "java_members": 1060,
+      "matched_members": 1044,
       "arity_drift_members": 3,
       "missing_members": 13,
-      "csharp_extra_members": 305,
+      "csharp_extra_members": 304,
       "nonpublic_or_replacement_types": 1,
       "renamed_public_types": 4,
       "missing_types": 0
@@ -59,10 +59,10 @@
       "java_types": 397,
       "same_name_matched_types": 396,
       "matched_types": 396,
-      "java_members": 4235,
-      "matched_members": 3718,
+      "java_members": 4241,
+      "matched_members": 3723,
       "arity_drift_members": 38,
-      "missing_members": 479,
+      "missing_members": 480,
       "csharp_extra_members": 1189,
       "nonpublic_or_replacement_types": 1,
       "renamed_public_types": 0,
@@ -73,9 +73,9 @@
       "same_name_matched_types": 63,
       "matched_types": 65,
       "java_members": 942,
-      "matched_members": 589,
+      "matched_members": 591,
       "arity_drift_members": 4,
-      "missing_members": 349,
+      "missing_members": 347,
       "csharp_extra_members": 137,
       "renamed_public_types": 2,
       "nonpublic_or_replacement_types": 0,
@@ -113,8 +113,8 @@
       "java_types": 14,
       "same_name_matched_types": 14,
       "matched_types": 14,
-      "java_members": 150,
-      "matched_members": 140,
+      "java_members": 152,
+      "matched_members": 142,
       "arity_drift_members": 3,
       "missing_members": 7,
       "csharp_extra_members": 19,
@@ -165,11 +165,11 @@
       "java_types": 73,
       "same_name_matched_types": 68,
       "matched_types": 72,
-      "java_members": 631,
-      "matched_members": 626,
+      "java_members": 637,
+      "matched_members": 632,
       "arity_drift_members": 0,
       "missing_members": 5,
-      "csharp_extra_members": 217,
+      "csharp_extra_members": 216,
       "nonpublic_or_replacement_types": 1,
       "renamed_public_types": 4,
       "missing_types": 0
@@ -243,8 +243,8 @@
       "java_types": 12,
       "same_name_matched_types": 12,
       "matched_types": 12,
-      "java_members": 245,
-      "matched_members": 245,
+      "java_members": 246,
+      "matched_members": 246,
       "arity_drift_members": 0,
       "missing_members": 0,
       "csharp_extra_members": 50,
@@ -295,10 +295,10 @@
       "java_types": 7,
       "same_name_matched_types": 7,
       "matched_types": 7,
-      "java_members": 95,
+      "java_members": 96,
       "matched_members": 59,
       "arity_drift_members": 4,
-      "missing_members": 32,
+      "missing_members": 33,
       "csharp_extra_members": 30,
       "renamed_public_types": 0,
       "nonpublic_or_replacement_types": 0,
@@ -308,8 +308,8 @@
       "java_types": 284,
       "same_name_matched_types": 283,
       "matched_types": 283,
-      "java_members": 3314,
-      "matched_members": 2913,
+      "java_members": 3318,
+      "matched_members": 2917,
       "arity_drift_members": 21,
       "missing_members": 380,
       "csharp_extra_members": 970,
@@ -387,9 +387,9 @@
       "same_name_matched_types": 15,
       "matched_types": 15,
       "java_members": 600,
-      "matched_members": 266,
+      "matched_members": 268,
       "arity_drift_members": 3,
-      "missing_members": 331,
+      "missing_members": 329,
       "csharp_extra_members": 35,
       "renamed_public_types": 0,
       "nonpublic_or_replacement_types": 0,
@@ -4203,12 +4203,12 @@
       "java_type_name": "Type1CharStringParser",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 3,
+      "java_member_count": 4,
       "missing_member_count": 0,
-      "matched_member_count": 3,
+      "matched_member_count": 4,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.FontBox.CFF.Type1CharStringParser",
-      "csharp_member_count": 3,
+      "csharp_member_count": 4,
       "csharp_extra_member_count": 0,
       "csharp_targets": [
         {
@@ -4228,6 +4228,15 @@
           "status": "matched",
           "matched_via": "field",
           "signature": "protected static final int MAX_SUBR_NESTING = 106"
+        },
+        {
+          "java_kind": "field",
+          "java_name": "MAX_SUBR_BYTES",
+          "java_arity": 0,
+          "java_visibility": "protected",
+          "status": "matched",
+          "matched_via": "field",
+          "signature": "protected static final long MAX_SUBR_BYTES = 1L << 20"
         },
         {
           "java_kind": "constructor",
@@ -4311,12 +4320,12 @@
       "java_type_name": "Type2CharStringParser",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 4,
+      "java_member_count": 5,
       "missing_member_count": 0,
-      "matched_member_count": 4,
+      "matched_member_count": 5,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.FontBox.CFF.Type2CharStringParser",
-      "csharp_member_count": 4,
+      "csharp_member_count": 5,
       "csharp_extra_member_count": 0,
       "csharp_targets": [
         {
@@ -4342,7 +4351,16 @@
           "java_visibility": "protected",
           "status": "matched",
           "matched_via": "field",
-          "signature": "protected static final int MAX_SUBR_NESTING = 150"
+          "signature": "protected static final int MAX_SUBR_NESTING = 50"
+        },
+        {
+          "java_kind": "field",
+          "java_name": "MAX_SUBR_BYTES",
+          "java_arity": 0,
+          "java_visibility": "protected",
+          "status": "matched",
+          "matched_via": "field",
+          "signature": "protected static final long MAX_SUBR_BYTES = 1L << 20"
         },
         {
           "java_kind": "constructor",
@@ -4655,6 +4673,13 @@
           "target_path": "src/PdfBox.Net.FontBox/FontBox/CMap/CMapParser.cs",
           "namespace": "PdfBox.Net.FontBox.CMap",
           "name": "CMapParser",
+          "kind": "class"
+        },
+        {
+          "source_path": "fontbox/src/main/java/org/apache/fontbox/cmap/CMapParser.java",
+          "target_path": "src/PdfBox.Net.FontBox/FontBox/CMap/CMapParser.cs",
+          "namespace": "PdfBox.Net.FontBox.CMap",
+          "name": "MappingCounter",
           "kind": "class"
         },
         {
@@ -6423,6 +6448,13 @@
           "namespace": "PdfBox.Net.FontBox.TTF",
           "name": "GlyphSubstitutionTable",
           "kind": "class"
+        },
+        {
+          "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/GlyphSubstitutionTable.java",
+          "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/GlyphSubstitutionTable.cs",
+          "namespace": "PdfBox.Net.FontBox.TTF",
+          "name": "EntryLimitException",
+          "kind": "class"
         }
       ],
       "members": [
@@ -6460,7 +6492,7 @@
           "java_visibility": "public",
           "status": "matched",
           "matched_via": "method",
-          "signature": "public GsubData getGsubData()"
+          "signature": "public synchronized GsubData getGsubData()"
         },
         {
           "java_kind": "method",
@@ -10779,13 +10811,13 @@
       "java_type_name": "GlyphSubstitutionDataExtractor",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 2,
+      "java_member_count": 4,
       "missing_member_count": 0,
-      "matched_member_count": 2,
+      "matched_member_count": 4,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.FontBox.TTF.GSub.GlyphSubstitutionDataExtractor",
-      "csharp_member_count": 3,
-      "csharp_extra_member_count": 1,
+      "csharp_member_count": 4,
+      "csharp_extra_member_count": 0,
       "csharp_targets": [
         {
           "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/gsub/GlyphSubstitutionDataExtractor.java",
@@ -10798,11 +10830,36 @@
           "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/gsub/GlyphSubstitutionDataExtractor.java",
           "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/GSub/GlyphSubstitutionDataExtractor.cs",
           "namespace": "PdfBox.Net.FontBox.TTF.GSub",
+          "name": "EntryLimitException",
+          "kind": "class"
+        },
+        {
+          "source_path": "fontbox/src/main/java/org/apache/fontbox/ttf/gsub/GlyphSubstitutionDataExtractor.java",
+          "target_path": "src/PdfBox.Net.FontBox/FontBox/TTF/GSub/GlyphSubstitutionDataExtractor.cs",
+          "namespace": "PdfBox.Net.FontBox.TTF.GSub",
           "name": "ScriptTableDetails",
           "kind": "class"
         }
       ],
       "members": [
+        {
+          "java_kind": "constructor",
+          "java_name": "GlyphSubstitutionDataExtractor",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "constructor",
+          "signature": "public GlyphSubstitutionDataExtractor()"
+        },
+        {
+          "java_kind": "constructor",
+          "java_name": "GlyphSubstitutionDataExtractor",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "constructor",
+          "signature": "public GlyphSubstitutionDataExtractor(long maxEntries)"
+        },
         {
           "java_kind": "method",
           "java_name": "getGsubData",
@@ -11687,12 +11744,12 @@
       "java_type_name": "CoverageTableFormat2",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 3,
+      "java_member_count": 7,
       "missing_member_count": 0,
-      "matched_member_count": 3,
+      "matched_member_count": 7,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.FontBox.TTF.Table.Common.CoverageTableFormat2",
-      "csharp_member_count": 4,
+      "csharp_member_count": 8,
       "csharp_extra_member_count": 1,
       "csharp_targets": [
         {
@@ -11721,6 +11778,42 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public RangeRecord[] getRangeRecords()"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getCoverageIndex",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int getCoverageIndex(int gid)"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getGlyphId",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int getGlyphId(int index)"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getSize",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int getSize()"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getGlyphArray",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "accessor-property",
+          "signature": "public int[] getGlyphArray()"
         },
         {
           "java_kind": "method",
@@ -14390,7 +14483,7 @@
           "java_visibility": "public",
           "status": "matched",
           "matched_via": "method",
-          "signature": "public RandomAccessReadView createView(long startPosition, long streamLength)"
+          "signature": "public RandomAccessReadView createView(long startPosition, long streamLength) throws IOException"
         }
       ]
     },
@@ -20281,12 +20374,12 @@
       "java_type_name": "COSStream",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 16,
+      "java_member_count": 17,
       "missing_member_count": 0,
-      "matched_member_count": 16,
+      "matched_member_count": 17,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.COS.COSStream",
-      "csharp_member_count": 16,
+      "csharp_member_count": 17,
       "csharp_extra_member_count": 0,
       "csharp_targets": [
         {
@@ -20301,13 +20394,6 @@
           "target_path": "src/PdfBox.Net/COS/COSStream.cs",
           "namespace": "PdfBox.Net.COS",
           "name": "COSStreamWriteWrapper",
-          "kind": "class"
-        },
-        {
-          "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSStream.java",
-          "target_path": "src/PdfBox.Net/COS/COSStream.cs",
-          "namespace": "PdfBox.Net.COS",
-          "name": "InMemoryStreamCache",
           "kind": "class"
         }
       ],
@@ -20374,6 +20460,15 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public RandomAccessRead createView() throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "createView",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public RandomAccessRead createView(List<Filter> filterList) throws IOException"
         },
         {
           "java_kind": "method",
@@ -24360,8 +24455,8 @@
       "java_type_name": "COSWriter",
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
-      "java_member_count": 53,
-      "missing_member_count": 32,
+      "java_member_count": 54,
+      "missing_member_count": 33,
       "matched_member_count": 17,
       "arity_drift_count": 4,
       "csharp_type": "PdfBox.Net.PdfWriter.COSWriter",
@@ -25132,6 +25227,24 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public void write(PDDocument doc) throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "setSignatureDictionary",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "missing",
+          "matched_via": null,
+          "signature": "public void setSignatureDictionary(COSDictionary signatureDictionary)",
+          "api_review": {
+            "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdfwriter/COSWriter.java|org.apache.pdfbox.pdfwriter.COSWriter|method|setSignatureDictionary|1|missing",
+            "state": "reviewed",
+            "disposition": "intentional-dotnet-adaptation",
+            "note": "PDDocument owns incremental signing and selects the pending signature dictionary by identity. The .NET COSWriter is a value serializer and does not manage signing state.",
+            "issue": 971,
+            "reviewed_at_utc": "2026-12-11T15:03:31Z",
+            "reviewed_by": "Codex"
+          }
         },
         {
           "java_kind": "method",
@@ -40192,7 +40305,7 @@
           "java_visibility": "public",
           "status": "matched",
           "matched_via": "method",
-          "signature": "public String getRotation()"
+          "signature": "public int getRotation()"
         },
         {
           "java_kind": "method",
@@ -44880,12 +44993,12 @@
       "java_type_name": "PDType0Font",
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
-      "java_member_count": 49,
+      "java_member_count": 51,
       "missing_member_count": 12,
-      "matched_member_count": 36,
+      "matched_member_count": 38,
       "arity_drift_count": 1,
       "csharp_type": "PdfBox.Net.PDModel.Font.PDType0Font",
-      "csharp_member_count": 36,
+      "csharp_member_count": 38,
       "csharp_extra_member_count": 2,
       "csharp_targets": [
         {
@@ -44905,6 +45018,24 @@
           "status": "matched",
           "matched_via": "constructor",
           "signature": "public PDType0Font(COSDictionary fontDictionary, ResourceCache resourceCache) throws IOException"
+        },
+        {
+          "java_kind": "constructor",
+          "java_name": "PDType0Font",
+          "java_arity": 4,
+          "java_visibility": "protected",
+          "status": "matched",
+          "matched_via": "constructor",
+          "signature": "protected PDType0Font(PDDocument doc, byte[] fontBytes, boolean embedSubset, boolean vertical) throws IOException"
+        },
+        {
+          "java_kind": "constructor",
+          "java_name": "PDType0Font",
+          "java_arity": 5,
+          "java_visibility": "protected",
+          "status": "matched",
+          "matched_via": "constructor",
+          "signature": "protected PDType0Font(PDDocument document, TrueTypeFont ttf, boolean embedSubset, boolean closeTTF, boolean vertical) throws IOException"
         },
         {
           "java_kind": "method",
@@ -62035,12 +62166,12 @@
       "java_type_name": "PDSignature",
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
-      "java_member_count": 36,
+      "java_member_count": 38,
       "missing_member_count": 1,
-      "matched_member_count": 35,
+      "matched_member_count": 37,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.PDModel.Interactive.DigitalSignature.PDSignature",
-      "csharp_member_count": 43,
+      "csharp_member_count": 45,
       "csharp_extra_member_count": 10,
       "csharp_targets": [
         {
@@ -62366,6 +62497,24 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public byte[] getSignedContent(byte[] pdfFile) throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "isByteRangeValid",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public boolean isByteRangeValid(RandomAccessRead pdfFile) throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "coversWholeDocument",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public boolean coversWholeDocument(RandomAccessRead pdfFile) throws IOException"
         },
         {
           "java_kind": "method",
@@ -73574,11 +73723,11 @@
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
       "java_member_count": 40,
-      "missing_member_count": 14,
-      "matched_member_count": 26,
+      "missing_member_count": 13,
+      "matched_member_count": 27,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.XmpBox.Schema.TiffSchema",
-      "csharp_member_count": 28,
+      "csharp_member_count": 29,
       "csharp_extra_member_count": 2,
       "csharp_targets": [
         {
@@ -73883,18 +74032,9 @@
           "java_name": "setArtist",
           "java_arity": 1,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public void setArtist(String text)",
-          "api_review": {
-            "key": "member|xmpbox/src/main/java/org/apache/xmpbox/schema/TiffSchema.java|org.apache.xmpbox.schema.TiffSchema|method|setArtist|1|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "XmpBox schema JavaBean accessors and property-object overloads are represented by the C# schema property/helper surface and XML round-trip storage instead of one-for-one Java method names.",
-            "issue": 502,
-            "reviewed_at_utc": "2026-06-26T22:54:12Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public void setArtist(String text)"
         },
         {
           "java_kind": "method",
@@ -75095,11 +75235,11 @@
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
       "java_member_count": 80,
-      "missing_member_count": 60,
-      "matched_member_count": 20,
+      "missing_member_count": 59,
+      "matched_member_count": 21,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.XmpBox.Schema.XMPMediaManagementSchema",
-      "csharp_member_count": 22,
+      "csharp_member_count": 23,
       "csharp_extra_member_count": 2,
       "csharp_targets": [
         {
@@ -76214,18 +76354,9 @@
           "java_name": "addVersions",
           "java_arity": 1,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public void addVersions(String value)",
-          "api_review": {
-            "key": "member|xmpbox/src/main/java/org/apache/xmpbox/schema/XMPMediaManagementSchema.java|org.apache.xmpbox.schema.XMPMediaManagementSchema|method|addVersions|1|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "XmpBox schema JavaBean accessors and property-object overloads are represented by the C# schema property/helper surface and XML round-trip storage instead of one-for-one Java method names.",
-            "issue": 502,
-            "reviewed_at_utc": "2026-06-26T22:54:12Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public void addVersions(String value)"
         },
         {
           "java_kind": "method",
@@ -82314,8 +82445,8 @@
       "java_type": "org.apache.xmpbox.schema.XMPMediaManagementSchema",
       "csharp_type": "PdfBox.Net.XmpBox.Schema.XMPMediaManagementSchema",
       "java_member_count": 80,
-      "missing_member_count": 60,
-      "matched_member_count": 20,
+      "missing_member_count": 59,
+      "matched_member_count": 21,
       "arity_drift_count": 0
     },
     {
@@ -82357,8 +82488,8 @@
       "family": "pdfwriter",
       "java_type": "org.apache.pdfbox.pdfwriter.COSWriter",
       "csharp_type": "PdfBox.Net.PdfWriter.COSWriter",
-      "java_member_count": 53,
-      "missing_member_count": 32,
+      "java_member_count": 54,
+      "missing_member_count": 33,
       "matched_member_count": 17,
       "arity_drift_count": 4
     },
@@ -82435,8 +82566,8 @@
       "java_type": "org.apache.xmpbox.schema.TiffSchema",
       "csharp_type": "PdfBox.Net.XmpBox.Schema.TiffSchema",
       "java_member_count": 40,
-      "missing_member_count": 14,
-      "matched_member_count": 26,
+      "missing_member_count": 13,
+      "matched_member_count": 27,
       "arity_drift_count": 0
     },
     {
@@ -82445,9 +82576,9 @@
       "family": "pdmodel",
       "java_type": "org.apache.pdfbox.pdmodel.font.PDType0Font",
       "csharp_type": "PdfBox.Net.PDModel.Font.PDType0Font",
-      "java_member_count": 49,
+      "java_member_count": 51,
       "missing_member_count": 12,
-      "matched_member_count": 36,
+      "matched_member_count": 38,
       "arity_drift_count": 1
     },
     {
@@ -85232,6 +85363,28 @@
         "note": "COSWriter is intentionally a low-level COS serializer in this port; full document writing, compression, signing byte ranges, and reference emission are handled by PDDocument and writer helpers rather than Java COSWriter public methods.",
         "issue": 504,
         "reviewed_at_utc": "2026-06-26T23:49:03Z",
+        "reviewed_by": "Codex"
+      }
+    },
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfwriter/COSWriter.java",
+      "module": "pdfbox",
+      "family": "pdfwriter",
+      "java_type": "org.apache.pdfbox.pdfwriter.COSWriter",
+      "java_kind": "method",
+      "java_name": "setSignatureDictionary",
+      "java_arity": 1,
+      "java_visibility": "public",
+      "status": "missing",
+      "matched_via": null,
+      "signature": "public void setSignatureDictionary(COSDictionary signatureDictionary)",
+      "api_review": {
+        "key": "member|pdfbox/src/main/java/org/apache/pdfbox/pdfwriter/COSWriter.java|org.apache.pdfbox.pdfwriter.COSWriter|method|setSignatureDictionary|1|missing",
+        "state": "reviewed",
+        "disposition": "intentional-dotnet-adaptation",
+        "note": "PDDocument owns incremental signing and selects the pending signature dictionary by identity. The .NET COSWriter is a value serializer and does not manage signing state.",
+        "issue": 971,
+        "reviewed_at_utc": "2026-12-11T15:03:31Z",
         "reviewed_by": "Codex"
       }
     },
@@ -97292,28 +97445,6 @@
       }
     },
     {
-      "source_path": "xmpbox/src/main/java/org/apache/xmpbox/schema/TiffSchema.java",
-      "module": "xmpbox",
-      "family": "schema",
-      "java_type": "org.apache.xmpbox.schema.TiffSchema",
-      "java_kind": "method",
-      "java_name": "setArtist",
-      "java_arity": 1,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public void setArtist(String text)",
-      "api_review": {
-        "key": "member|xmpbox/src/main/java/org/apache/xmpbox/schema/TiffSchema.java|org.apache.xmpbox.schema.TiffSchema|method|setArtist|1|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "XmpBox schema JavaBean accessors and property-object overloads are represented by the C# schema property/helper surface and XML round-trip storage instead of one-for-one Java method names.",
-        "issue": 502,
-        "reviewed_at_utc": "2026-06-26T22:54:12Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
       "source_path": "xmpbox/src/main/java/org/apache/xmpbox/schema/XMPBasicJobTicketSchema.java",
       "module": "xmpbox",
       "family": "schema",
@@ -98207,28 +98338,6 @@
       "signature": "public void addIngredients(String ingredients)",
       "api_review": {
         "key": "member|xmpbox/src/main/java/org/apache/xmpbox/schema/XMPMediaManagementSchema.java|org.apache.xmpbox.schema.XMPMediaManagementSchema|method|addIngredients|1|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "XmpBox schema JavaBean accessors and property-object overloads are represented by the C# schema property/helper surface and XML round-trip storage instead of one-for-one Java method names.",
-        "issue": 502,
-        "reviewed_at_utc": "2026-06-26T22:54:12Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "xmpbox/src/main/java/org/apache/xmpbox/schema/XMPMediaManagementSchema.java",
-      "module": "xmpbox",
-      "family": "schema",
-      "java_type": "org.apache.xmpbox.schema.XMPMediaManagementSchema",
-      "java_kind": "method",
-      "java_name": "addVersions",
-      "java_arity": 1,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public void addVersions(String value)",
-      "api_review": {
-        "key": "member|xmpbox/src/main/java/org/apache/xmpbox/schema/XMPMediaManagementSchema.java|org.apache.xmpbox.schema.XMPMediaManagementSchema|method|addVersions|1|missing",
         "state": "reviewed",
         "disposition": "intentional-dotnet-adaptation",
         "note": "XmpBox schema JavaBean accessors and property-object overloads are represented by the C# schema property/helper surface and XML round-trip storage instead of one-for-one Java method names.",
@@ -101374,16 +101483,16 @@
       "not-applicable"
     ],
     "raw": {
-      "missing_members": 846,
+      "missing_members": 845,
       "arity_drift_members": 45,
       "type_name_or_visibility_gaps": 8,
-      "total": 899
+      "total": 898
     },
     "reviewed": {
-      "missing_members": 846,
+      "missing_members": 845,
       "arity_drift_members": 45,
       "type_name_or_visibility_gaps": 8,
-      "total": 899
+      "total": 898
     },
     "unreviewed": {
       "missing_members": 0,
@@ -101393,7 +101502,7 @@
     },
     "disposition_counts": {
       "behavior-covered": 102,
-      "intentional-dotnet-adaptation": 699,
+      "intentional-dotnet-adaptation": 698,
       "internal-by-design": 73,
       "not-applicable": 25
     },
@@ -101421,6 +101530,8 @@
       "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType3Font.java|org.apache.pdfbox.pdmodel.font.PDType3Font|method|readCode|1|missing",
       "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType6.java|org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType6|method|generatePatch|2|missing",
       "member|pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/PDShadingType7.java|org.apache.pdfbox.pdmodel.graphics.shading.PDShadingType7|method|generatePatch|2|missing",
+      "member|xmpbox/src/main/java/org/apache/xmpbox/schema/TiffSchema.java|org.apache.xmpbox.schema.TiffSchema|method|setArtist|1|missing",
+      "member|xmpbox/src/main/java/org/apache/xmpbox/schema/XMPMediaManagementSchema.java|org.apache.xmpbox.schema.XMPMediaManagementSchema|method|addVersions|1|missing",
       "member|xmpbox/src/main/java/org/apache/xmpbox/schema/XMPSchema.java|org.apache.xmpbox.schema.XMPSchema|method|instanciateSimple|2|missing"
     ]
   }

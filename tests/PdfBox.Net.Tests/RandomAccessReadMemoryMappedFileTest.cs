@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: io/src/test/java/org/apache/pdfbox/io/RandomAccessReadMemoryMappedFileTest.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -214,5 +214,15 @@ public class RandomAccessReadMemoryMappedFileTest : IDisposable
         using RandomAccessRead randomAccessSource =
             new RandomAccessReadMemoryMappedFile(_file1Path);
         Assert.Equal(FileContents.Length, randomAccessSource.Length());
+    }
+
+    [Fact]
+    public void CannotCreateViewAfterClosingMappedFile()
+    {
+        using RandomAccessRead source = new RandomAccessReadMemoryMappedFile(_file1Path);
+        source.Close();
+
+        IOException error = Assert.Throws<IOException>(() => source.CreateView(0, 1));
+        Assert.Equal("RandomAccessReadMemoryMappedFile already closed", error.Message);
     }
 }

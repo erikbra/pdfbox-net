@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: xmpbox/src/main/java/org/apache/xmpbox/schema/XMPMediaManagementSchema.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5b8f299279455a437488cf47ea67139a85a3b75f
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -89,7 +89,7 @@ public class XMPMediaManagementSchema : XMPSchema
     [PropertyType(XmpTypeName.Text, Cardinality.Bag)]
     public static readonly string INGREDIENTS = "Ingredients";
 
-public XMPMediaManagementSchema(XMPMetadata metadata)
+    public XMPMediaManagementSchema(XMPMetadata metadata)
         : this(metadata, PreferredPrefix)
     {
     }
@@ -97,5 +97,11 @@ public XMPMediaManagementSchema(XMPMetadata metadata)
     public XMPMediaManagementSchema(XMPMetadata metadata, string ownPrefix)
         : base(metadata, NamespaceUri, ownPrefix)
     {
+    }
+
+    /// <summary>Adds a value to the ordered Versions property.</summary>
+    public void AddVersions(string value)
+    {
+        AddSequenceValue(VERSIONS, value);
     }
 }

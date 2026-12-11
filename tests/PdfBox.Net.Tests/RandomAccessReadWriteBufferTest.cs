@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: io/src/test/java/org/apache/pdfbox/io/RandomAccessReadWriteBufferTest.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -249,5 +249,23 @@ public class RandomAccessReadWriteBufferTest
                 randomAccessReadWrite.Close();
             }
         }
+    }
+
+    [Theory]
+    [InlineData(8, 8)]
+    [InlineData(5, 20)]
+    public void WritingAfterSeekingToEndAppendsWithoutReplacingData(int length, long seekPosition)
+    {
+        using RandomAccessReadWriteBuffer buffer = new(8);
+        byte[] expected = [.. Enumerable.Range(1, length).Select(value => (byte)value), 99];
+        buffer.Write(expected, 0, length);
+
+        buffer.Seek(seekPosition);
+        buffer.Write(99);
+        buffer.Seek(0);
+
+        byte[] actual = new byte[length + 1];
+        ((RandomAccessRead)buffer).ReadFully(actual);
+        Assert.Equal(expected, actual);
     }
 }

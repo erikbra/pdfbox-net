@@ -5,7 +5,23 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/filter/LZWFilter.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
+ */
+
+/*
+ * Copyright 2014 The Apache Software Foundation.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 using PdfBox.Net.COS;
@@ -21,6 +37,8 @@ public sealed class LZWFilter : Filter
     public const int ClearTable = 256;
     public const long CLEAR_TABLE = ClearTable;
     public const int Eod = 257;
+
+    private const int MaxCodeTableSize = 4096;
 
     public override DecodeResult Decode(Stream input, Stream output, COSDictionary parameters, int index, DecodeOptions options)
     {
@@ -74,7 +92,7 @@ public sealed class LZWFilter : Filter
 
             byte[] newEntry = [..pattern, b];
             codeTable.Add(newEntry);
-            if (codeTable.Count == 4096)
+            if (codeTable.Count == MaxCodeTableSize)
             {
                 writer.WriteBits(ClearTable, chunk);
                 codeTable = CreateCodeTable();
@@ -137,7 +155,7 @@ public sealed class LZWFilter : Filter
                     current = codeTable[command.Value];
                     decoded.Write(current, 0, current.Length);
 
-                    if (previous is not null)
+                    if (previous is not null && codeTable.Count < MaxCodeTableSize)
                     {
                         byte[] entry = new byte[previous.Length + 1];
                         Buffer.BlockCopy(previous, 0, entry, 0, previous.Length);
@@ -170,7 +188,7 @@ public sealed class LZWFilter : Filter
 
     private static List<byte[]> CreateCodeTable()
     {
-        List<byte[]> table = new(4096);
+        List<byte[]> table = new(MaxCodeTableSize);
         for (int i = 0; i < 256; i++)
         {
             table.Add([(byte)i]);

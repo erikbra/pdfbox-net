@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/AbstractGlyphLayoutProcessor.java
  * PDFBOX_SOURCE_COMMIT: 29924536e079f20086049ade35adb5bfd6f29677
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -40,12 +40,12 @@ public abstract class AbstractGlyphLayoutProcessor : GlyphLayoutProcessorInterfa
     private readonly bool _useActualText;
 
     /// <summary>Options for glyph layout processing.</summary>
-    public class GlyphLayoutProcessorOptions
+    public class Options
     {
         private bool _useActualText;
 
         /// <summary>Turns on ActualText to improve extraction with non-Latin fonts, at a small file size cost.</summary>
-        public GlyphLayoutProcessorOptions UseActualText()
+        public Options UseActualText()
         {
             _useActualText = true;
             return this;
@@ -55,10 +55,22 @@ public abstract class AbstractGlyphLayoutProcessor : GlyphLayoutProcessorInterfa
         public bool GetUseActualText() => _useActualText;
     }
 
-    protected AbstractGlyphLayoutProcessor(GlyphLayoutProcessorOptions options)
+    /// <summary>Compatibility name for the glyph layout options.</summary>
+    public class GlyphLayoutProcessorOptions : Options
+    {
+        public new GlyphLayoutProcessorOptions UseActualText()
+        {
+            base.UseActualText();
+            return this;
+        }
+    }
+
+    protected AbstractGlyphLayoutProcessor(Options options)
     {
         _useActualText = options.GetUseActualText();
     }
+
+    protected AbstractGlyphLayoutProcessor(GlyphLayoutProcessorOptions options) : this((Options)options) { }
 
     protected AbstractGlyphLayoutProcessor() { }
 

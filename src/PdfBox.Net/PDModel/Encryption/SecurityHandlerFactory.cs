@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/SecurityHandlerFactory.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -59,6 +59,11 @@ public sealed class SecurityHandlerFactory
         if (_nameToHandler.ContainsKey(name))
         {
             throw new InvalidOperationException("The security handler name is already registered.");
+        }
+
+        if (_policyToHandler.ContainsKey(protectionPolicy))
+        {
+            throw new InvalidOperationException("The security handler policy is already registered.");
         }
 
         HandlerRegistration registration = new(securityHandler);

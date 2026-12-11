@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/cff/Type1CharString.java
  * PDFBOX_SOURCE_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -520,17 +520,25 @@ public class Type1CharString
         try
         {
             Type1CharString baseChar = ReadCharString(baseName);
+            if (baseChar.ContainsSeac())
+            {
+                throw new IOException($"Nested SEAC command in base glyph {baseName} for glyph {glyphName} of font {fontName} is not allowed");
+            }
             AppendPath(path!, baseChar.GetPath(), 0, 0);
         }
         catch (IOException e)
         {
-            LOG.LogWarning(e, "invalid seac character in glyph {GlyphName} of font {FontName}", glyphName, fontName);
+            LOG.LogWarning(e, "Invalid SEAC command in glyph {GlyphName} of font {FontName}", glyphName, fontName);
         }
         // accent character
         string accentName = StandardEncoding.INSTANCE.GetName(JavaIntValue(achar));
         try
         {
             Type1CharString accent = ReadCharString(accentName);
+            if (accent.ContainsSeac())
+            {
+                throw new IOException($"Nested SEAC command in accent glyph {accentName} for glyph {glyphName} of font {fontName} is not allowed");
+            }
             GeneralPath accentPath = accent.GetPath();
             if (path == accentPath)
             {
@@ -544,7 +552,7 @@ public class Type1CharString
         }
         catch (IOException e)
         {
-            LOG.LogWarning(e, "invalid seac character in glyph {GlyphName} of font {FontName}", glyphName, fontName);
+            LOG.LogWarning(e, "Invalid SEAC command in glyph {GlyphName} of font {FontName}", glyphName, fontName);
         }
     }
 
@@ -594,6 +602,8 @@ public class Type1CharString
     {
         return string.Join(", ", type1Sequence).Replace("|","\n").Replace(",", " ");
     }
+    private bool ContainsSeac() => type1Sequence.Contains(CharStringCommand.SEAC);
+
     private Type1CharString ReadCharString(string name) => font?.GetType1CharString(name)
         ?? throw new IOException("A parent font is required to resolve a seac character.");
 

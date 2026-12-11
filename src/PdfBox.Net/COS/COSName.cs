@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/cos/COSName.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 5b8f299279455a437488cf47ea67139a85a3b75f
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -60,6 +60,7 @@ public sealed class COSName : COSBase, IComparable<COSName>
     public static readonly COSName B = GetPDFName("B");
     public static readonly COSName BACKGROUND = GetPDFName("Background");
     public static readonly COSName BE = GetPDFName("BE");
+    public static readonly COSName BEAD = GetPDFName("Bead");
     public static readonly COSName BBOX = GetPDFName("BBox");
     public static readonly COSName BS = GetPDFName("BS");
     public static readonly COSName ANTI_ALIAS = GetPDFName("AntiAlias");

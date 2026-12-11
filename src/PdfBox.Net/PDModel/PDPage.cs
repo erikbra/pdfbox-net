@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDPage.java
  * PDFBOX_SOURCE_COMMIT: bf37c60dfa43cb9fb21497b44a667d091d809084
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: bf37c60dfa43cb9fb21497b44a667d091d809084
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -522,7 +522,12 @@ public sealed partial class PDPage : COSObjectable, PDContentStream
 
     RandomAccessRead? PDContentStream.GetContentsForRandomAccess()
     {
-        Stream? contents = ((PDContentStream)this).GetContents();
+        if (GetContents() is COSStream stream)
+        {
+            return stream.CreateView();
+        }
+
+        using Stream? contents = ((PDContentStream)this).GetContents();
         return contents is null ? null : new RandomAccessReadBuffer(contents);
     }
 

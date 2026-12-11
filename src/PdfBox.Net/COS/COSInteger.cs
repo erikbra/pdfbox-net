@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/cos/COSInteger.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -85,7 +85,7 @@ public sealed class COSInteger : COSNumber
 
     public override bool Equals(object? o)
     {
-        return o is COSInteger other && other.IntValue() == IntValue();
+        return o is COSInteger other && other.LongValue() == LongValue();
     }
 
     public override int GetHashCode()

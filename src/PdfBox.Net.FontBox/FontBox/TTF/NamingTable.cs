@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/ttf/NamingTable.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -25,6 +25,8 @@
  * limitations under the License.
  */
 
+using Microsoft.Extensions.Logging;
+using PdfBox.Net.Logging;
 using TextEncoding = System.Text.Encoding;
 
 namespace PdfBox.Net.FontBox.TTF;
@@ -35,6 +37,7 @@ namespace PdfBox.Net.FontBox.TTF;
 public sealed class NamingTable : TTFTable
 {
     public const string TAG = "name";
+    private static ILogger<NamingTable> LOG => PdfBoxLogging.CreateLogger<NamingTable>();
 
     private List<NameRecord> _nameRecords = [];
     private Dictionary<int, Dictionary<int, Dictionary<int, Dictionary<int, string?>>>> _lookupTable = [];
@@ -63,7 +66,16 @@ public sealed class NamingTable : TTFTable
     {
         _ = data.ReadUnsignedShort();
         int numberOfNameRecords = data.ReadUnsignedShort();
-        _ = data.ReadUnsignedShort();
+        int offsetToStringStorage = data.ReadUnsignedShort();
+
+        // Name records are 12 bytes after the six-byte table header.
+        long maxNameRecords = Math.Max(0L, ((long)Length - 6) / 12);
+        if (numberOfNameRecords > maxNameRecords)
+        {
+            LOG.LogWarning("The naming table declares {Count} name records, but has only space for {Maximum}",
+                numberOfNameRecords, maxNameRecords);
+            numberOfNameRecords = (int)maxNameRecords;
+        }
         _nameRecords = new List<NameRecord>(numberOfNameRecords);
         for (int i = 0; i < numberOfNameRecords; i++)
         {
@@ -75,17 +87,38 @@ public sealed class NamingTable : TTFTable
             }
         }
 
+        Dictionary<(long Offset, int Length, int CodePage), string> strings = [];
+        long remainingLength = 4L * Length;
         foreach (NameRecord nr in _nameRecords)
         {
-            if (nr.StringOffset > Length)
+            long stringStart = (long)offsetToStringStorage + nr.StringOffset;
+            if (stringStart + nr.StringLength > Length)
             {
                 nr.String = null;
                 continue;
             }
 
-            data.Seek(Offset + (2L * 3) + numberOfNameRecords * 2L * 6 + nr.StringOffset);
             TextEncoding charset = GetCharset(nr);
-            nr.String = data.ReadString(nr.StringLength, charset);
+            var key = (stringStart, nr.StringLength, charset.CodePage);
+            if (!strings.TryGetValue(key, out string? value))
+            {
+                if (remainingLength >= 0 && nr.StringLength > remainingLength)
+                {
+                    LOG.LogWarning("The strings of the naming table are longer than the table allows, the remaining strings are skipped");
+                    remainingLength = -1;
+                }
+                if (remainingLength < 0)
+                {
+                    nr.String = null;
+                    continue;
+                }
+                remainingLength -= nr.StringLength;
+                data.Seek(Offset + stringStart);
+                value = data.ReadString(nr.StringLength, charset);
+                strings[key] = value;
+            }
+
+            nr.String = value;
         }
 
         _lookupTable = new Dictionary<int, Dictionary<int, Dictionary<int, Dictionary<int, string?>>>>(_nameRecords.Count);

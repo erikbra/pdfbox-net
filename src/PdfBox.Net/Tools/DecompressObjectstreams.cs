@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: tools/src/main/java/org/apache/pdfbox/tools/DecompressObjectstreams.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -37,12 +37,13 @@ public static class DecompressObjectstreams
         error ??= Console.Error;
         string? input = null;
         string? output = null;
+        string? password = null;
         try
         {
             for (int i = 0; i < args.Length; i++)
             {
                 string option = args[i];
-                if (option is not ("-i" or "--input" or "-o" or "--output"))
+                if (option is not ("-i" or "--input" or "-o" or "--output" or "-password"))
                 {
                     throw new ArgumentException($"Unknown option: {option}");
                 }
@@ -51,13 +52,14 @@ public static class DecompressObjectstreams
                     throw new ArgumentException($"Missing value for {option}.");
                 }
                 if (option is "-i" or "--input") input = args[i];
+                else if (option == "-password") password = args[i];
                 else output = args[i];
             }
             if (string.IsNullOrWhiteSpace(input))
             {
                 throw new ArgumentException("Missing required option -i/--input.");
             }
-            Rewrite(input, output ?? input);
+            Rewrite(input, output ?? input, password);
             return 0;
         }
         catch (ArgumentException exception)
@@ -73,11 +75,20 @@ public static class DecompressObjectstreams
     }
 
     public static void Rewrite(string inputFile, string outputFile)
+        => Rewrite(inputFile, outputFile, password: null);
+
+    public static void Rewrite(string inputFile, string outputFile, string? password)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(inputFile);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputFile);
 
-        using PDDocument document = Loader.LoadPDF(inputFile);
+        using PDDocument document = Loader.LoadPDF(inputFile, password);
+        if (!OutputEncryption.IsOwner(document))
+        {
+            throw new ArgumentException("You are only allowed to decompress an encrypted document with the owner password.");
+        }
+
+        document.SetAllSecurityToBeRemoved(true);
         document.Save(outputFile);
     }
 }

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/cff/Type1CharStringParser.java
  * PDFBOX_SOURCE_COMMIT: 9b2b9fcc415297547af27699cf1b4e437206ba2e
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
+ * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
  */
 
 /*
@@ -46,6 +46,9 @@ public class Type1CharStringParser
     // This is only a safeguard against endless recursion.
     protected const int MAX_SUBR_NESTING = 106;
 
+    // Limit the total number of subroutine bytes parsed for each glyph.
+    protected const long MAX_SUBR_BYTES = 1L << 20;
+
     private readonly string _fontName;
     private string _currentGlyph = string.Empty;
 
@@ -60,10 +63,11 @@ public class Type1CharStringParser
     public List<object> Parse(byte[] bytes, IList<byte[]> subrs, string glyphName)
     {
         _currentGlyph = glyphName;
-        return Parse(bytes, subrs, [], 0);
+        long subrBytesRead = 0;
+        return Parse(bytes, subrs, [], 0, ref subrBytesRead);
     }
 
-    private List<object> Parse(byte[] bytes, IList<byte[]> subrs, List<object> sequence, int subrNesting)
+    private List<object> Parse(byte[] bytes, IList<byte[]> subrs, List<object> sequence, int subrNesting, ref long subrBytesRead)
     {
         DataInput input = new DataInputByteArray(bytes);
         while (input.HasRemaining())
@@ -71,7 +75,7 @@ public class Type1CharStringParser
             int b0 = input.ReadUnsignedByte();
             if (b0 == CallsubrOpcode)
             {
-                ProcessCallSubr(subrs, sequence, subrNesting);
+                ProcessCallSubr(subrs, sequence, subrNesting, ref subrBytesRead);
             }
             else if (b0 == TwoByteOpcode && input.PeekUnsignedByte(0) == CallOtherSubrOpcode)
             {
@@ -94,7 +98,7 @@ public class Type1CharStringParser
         return sequence;
     }
 
-    private void ProcessCallSubr(IList<byte[]> subrs, List<object> sequence, int subrNesting)
+    private void ProcessCallSubr(IList<byte[]> subrs, List<object> sequence, int subrNesting, ref long subrBytesRead)
     {
         object obj = sequence[sequence.Count - 1];
         sequence.RemoveAt(sequence.Count - 1);
@@ -115,7 +119,13 @@ public class Type1CharStringParser
             }
 
             byte[] subrBytes = subrs[operand];
-            Parse(subrBytes, subrs, sequence, subrNesting + 1);
+            subrBytesRead += subrBytes.Length;
+            if (subrBytesRead > MAX_SUBR_BYTES)
+            {
+                throw new IOException(
+                    $"Subroutines exceed the limit of {MAX_SUBR_BYTES} bytes in glyph '{_currentGlyph}' of font {_fontName}");
+            }
+            Parse(subrBytes, subrs, sequence, subrNesting + 1, ref subrBytesRead);
             if (sequence.Count > 0
                 && sequence[sequence.Count - 1] is CharStringCommand lastCmd
                 && lastCmd.GetType1KeyWord() == Type1KeyWord.RET)
