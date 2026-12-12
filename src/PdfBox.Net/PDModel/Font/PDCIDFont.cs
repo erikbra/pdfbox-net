@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFont.java
  * PDFBOX_SOURCE_COMMIT: bf37c60dfa43cb9fb21497b44a667d091d809084
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
+ * PORT_LAST_SYNC_COMMIT: 219aa3e7d37ed3ac59bb857e78633664e5d19284
  */
 
 /*
@@ -69,6 +69,7 @@ public abstract partial class PDCIDFont : PDFont
     {
         DefaultWidth = fontDictionary.GetFloat(DWKey, 1000f);
         ReadCIDWidths(fontDictionary.GetCOSArray(WKey));
+        ReadDW2(fontDictionary);
         ReadVerticalDisplacements(fontDictionary);
 
         PDFontDescriptor? fontDescriptor = null;
@@ -235,8 +236,9 @@ public abstract partial class PDCIDFont : PDFont
         return _averageWidth;
     }
 
-    private void ReadVerticalDisplacements(COSDictionary fontDictionary)
+    private void ReadDW2(COSDictionary fontDictionary)
     {
+        // Default position vector and vertical displacement vector.
         COSArray? defaultMetrics = fontDictionary.GetCOSArray(DW2Key);
         if (defaultMetrics != null && defaultMetrics.Size() >= 2 &&
             defaultMetrics.GetObject(0) is COSNumber defaultPositionY &&
@@ -245,7 +247,11 @@ public abstract partial class PDCIDFont : PDFont
             _dw2[0] = defaultPositionY.FloatValue();
             _dw2[1] = defaultDisplacementY.FloatValue();
         }
+    }
 
+    private void ReadVerticalDisplacements(COSDictionary fontDictionary)
+    {
+        // Vertical metrics for individual CIDs.
         COSArray? metrics = fontDictionary.GetCOSArray(W2Key);
         if (metrics == null)
         {

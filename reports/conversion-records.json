@@ -3091,8 +3091,8 @@
     "target_path": "src/PdfBox.Net/PDModel/Font/PDCIDFont.cs",
     "source_commit": "bf37c60dfa43cb9fb21497b44a667d091d809084",
     "port_mode": "adapted",
-    "sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
-    "conversion_notes": "Stores horizontal ranges compactly, prioritizes individual widths and then the first matching range, and computes the upstream weighted average. Hardens vertical metric reading with typed triples."
+    "sync_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+    "conversion_notes": "Default /DW2 metrics are read separately from /W2 arrays and ranges. The port advances past a nonnumeric CID to avoid revisiting the same entry."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
@@ -3427,8 +3427,8 @@
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDDeviceNAttributes.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
     "port_mode": "mechanical",
-    "sync_commit": "facfdc392c3da773eccd878bcd23128d826bf9cb",
-    "conversion_notes": "Preserves indirect colorant identity for the resource cache and checks that colorants are Separation spaces. The C# type guard rejects non-Separation spaces."
+    "sync_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+    "conversion_notes": "The existing C# type guard already accepts a PDSeparation and rejects any other colorant with IOException. Indirect resource lookup is preserved."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDDeviceNProcess.java",
@@ -3611,8 +3611,8 @@
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Image/SampledImageReader.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
     "port_mode": "adapted",
-    "sync_commit": "facfdc392c3da773eccd878bcd23128d826bf9cb",
-    "conversion_notes": "The changed Java raster-bank path has no native counterpart. The native unpacker appends to one contiguous destination index and sampled image region rendering uses the backend."
+    "sync_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+    "conversion_notes": "The packed-sample reader has no AWT raster constructor. It validates native buffer sizes and bit depth, uses 64-bit offsets and reports invalid rasters as IOException."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/AxialShadingContext.java",
@@ -5291,8 +5291,8 @@
     "target_path": "tests/PdfBox.Net.Tests/TestCOSString.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
     "port_mode": "adapted",
-    "sync_commit": "facfdc392c3da773eccd878bcd23128d826bf9cb",
-    "conversion_notes": "Existing hex parsing tests exercise the native trimmed parser and its 90275c4c-era adaptation."
+    "sync_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+    "conversion_notes": "Adds the two-space hexadecimal string case alongside the single-space example."
   },
   {
     "source_path": "pdfbox/src/test/java/org/apache/pdfbox/cos/UnmodifiableCOSDictionaryTest.java",
@@ -5540,7 +5540,7 @@
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
     "port_mode": "adapted",
     "sync_commit": "5b8f299279455a437488cf47ea67139a85a3b75f",
-    "conversion_notes": "Adds protected upstream-shaped InstantiateSimple helper forwarding to corrected TypeMapping API; adapted XML-backed schema setters remain."
+    "conversion_notes": "The typed and DOM-backed alternatives now move x-default first and tolerate absent language attributes. Unrelated date-list and mergeComplexProperty gaps from #971 remain open, so the prior file sync commit is retained."
   },
   {
     "source_path": "xmpbox/src/main/java/org/apache/xmpbox/schema/XMPSchemaFactory.java",
@@ -9522,9 +9522,9 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfparser/PDFStreamParser.java",
     "target_path": "src/PdfBox.Net/PdfParser/PDFStreamParser.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "port_mode": "mechanical",
+    "port_mode": "adapted",
     "sync_commit": "facfdc392c3da773eccd878bcd23128d826bf9cb",
-    "conversion_notes": "Preserves inline image data through end of input and recognizes a final EI. Also normalizes literal lines on the content parser path."
+    "conversion_notes": "The native writer emits a line break before EI. Adjacent EI uses the Java binary lookahead. The stream parser retains subsequent operators even on a sequential input."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/PublicKeyProtectionPolicy.java",
@@ -9629,5 +9629,13 @@
     "port_mode": "native-test",
     "sync_commit": "facfdc392c3da773eccd878bcd23128d826bf9cb",
     "conversion_notes": "Converted five principal scenarios for encrypted split, merge, form import/export, decompress and overlay, using small locally created documents. Java CLI-specific argument and other permutation cases remain deferred."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdfparser/PDFStreamParserTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/PDFStreamParserTest.cs",
+    "source_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+    "port_mode": "adapted",
+    "sync_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+    "conversion_notes": "The page contains the inline image followed by an empty PDStream. Adjacent EI is detected with bounded binary lookahead and following operators are preserved."
   }
 ]

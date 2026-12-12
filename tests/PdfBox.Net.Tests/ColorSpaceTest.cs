@@ -264,6 +264,19 @@ public class ColorSpaceTest
     }
 
     [Fact]
+    public void DeviceNColorantsAcceptOnlySeparations()
+    {
+        PDDeviceNAttributes attributes = new();
+        PDSeparation gold = new();
+        gold.SetColorantName("Gold");
+        attributes.SetColorants(new Dictionary<string, PDColorSpace> { ["Gold"] = gold });
+        Assert.Equal("Gold", attributes.GetColorants(null)["Gold"].GetColorantName());
+
+        attributes.SetColorants(new Dictionary<string, PDColorSpace> { ["Gold"] = PDDeviceRGB.Instance });
+        Assert.Throws<IOException>(() => attributes.GetColorants(null));
+    }
+
+    [Fact]
     public void PDDeviceN_ConstructorBuildsColorSpaceAndFactoryDispatches()
     {
         PDFunctionType2 tintTransform = CreateType2Function(

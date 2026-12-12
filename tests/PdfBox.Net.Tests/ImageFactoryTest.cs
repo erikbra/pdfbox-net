@@ -462,6 +462,20 @@ public class ImageFactoryTest
         Assert.Null(PNGConverter.Convert(doc, invalid));
     }
 
+    [Theory]
+    [InlineData(0, 1, 8)]
+    [InlineData(1, -1, 8)]
+    [InlineData(1, 1, 0)]
+    [InlineData(1, 1, 17)]
+    [InlineData(int.MaxValue, 1, 8)]
+    [InlineData(2, int.MaxValue, 8)]
+    [InlineData(400_000_000, 1, 16)]
+    public void SampledImageReader_InvalidRasterParametersThrowIOException(int width, int height, int bits)
+    {
+        Assert.Throws<IOException>(() => SampledImageReader.GetRGBImage(
+            width, height, bits, PDDeviceRGB.Instance, [0], null));
+    }
+
     [Fact]
     public void SampledImageReader_GetRGBImage_ConvertsCmykSamples()
     {

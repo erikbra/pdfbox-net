@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-11T15:02:48.407Z",
+  "generated_at_utc": "2026-12-12T19:46:35.554Z",
   "upstream_repository": "apache/pdfbox",
   "upstream_branch": "trunk",
   "excluded_upstream_modules": [
@@ -8,8 +8,8 @@
   "excluded_upstream_module_counts": {
     "pdfbox-layout-fop": 4
   },
-  "upstream_head": "facfdc392c3da773eccd878bcd23128d826bf9cb",
-  "tracked_parity_baseline_commit": "facfdc392c3da773eccd878bcd23128d826bf9cb",
+  "upstream_head": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+  "tracked_parity_baseline_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
   "canonical_mapping_method": "mapped = provenance(PDFBOX_SOURCE_PATH) UNION traceability(source_path)",
   "total": 1093,
   "mapped": 1093,
@@ -18954,6 +18954,7 @@
         "traceability"
       ],
       "provenance_target_paths": [
+        "src/PdfBox.Net.SkiaSharp/Rendering/SkiaPageDrawerPeer.ProcessOverprint.cs",
         "src/PdfBox.Net.SkiaSharp/Rendering/SkiaPageDrawerPeer.cs",
         "src/PdfBox.Net/Rendering/PageDrawer.cs"
       ],
@@ -18962,6 +18963,7 @@
         "src/PdfBox.Net/Rendering/PageDrawer.cs"
       ],
       "target_paths": [
+        "src/PdfBox.Net.SkiaSharp/Rendering/SkiaPageDrawerPeer.ProcessOverprint.cs",
         "src/PdfBox.Net.SkiaSharp/Rendering/SkiaPageDrawerPeer.cs",
         "src/PdfBox.Net/Rendering/PageDrawer.cs"
       ],

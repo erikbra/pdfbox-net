@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/image/SampledImageReader.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
+ * PORT_LAST_SYNC_COMMIT: 219aa3e7d37ed3ac59bb857e78633664e5d19284
  */
 
 /*
@@ -35,8 +35,7 @@ using PdfBox.Net.PDModel.Graphics.Color;
 /// Reads a sampled image (raster) from a PDImage.
 /// </summary>
 /// <remarks>
-/// NOTE: This class is an adapted stub. Full sampled-image reading is not yet implemented
-/// for the .NET port (requires platform-specific imaging APIs).
+/// Packed samples are decoded directly to an RGB byte array in the .NET port.
 /// </remarks>
 internal sealed class SampledImageReader
 {
@@ -113,8 +112,7 @@ internal sealed class SampledImageReader
 
         if (bitsPerComponent is < 1 or > 16)
         {
-            throw new NotSupportedException(
-                $"SampledImageReader.GetRGBImage supports 1- to 16-bit images, not {bitsPerComponent}-bit images.");
+            throw new IOException($"Invalid bits per component: {bitsPerComponent}");
         }
 
         return FromPackedSamples(colorSpace, imageData, width, height, bitsPerComponent, decodeArray);
@@ -129,9 +127,15 @@ internal sealed class SampledImageReader
         COSArray? decodeArray)
     {
         int components = colorSpace.GetNumberOfComponents();
-        int rowBits = checked(width * components * bitsPerComponent);
-        int rowBytes = (rowBits + 7) / 8;
-        int expectedLength = checked(rowBytes * height);
+        // PDFBOX-6410: Java's raster constructors reject invalid sizes. Validate the native
+        // sample and RGB buffer lengths before converting to array indices.
+        if (components <= 0 || (long)width * height > Array.MaxLength / Math.Max(components, 3))
+        {
+            throw new IOException("Invalid image raster size");
+        }
+        long rowBits = (long)width * components * bitsPerComponent;
+        long rowBytes = (rowBits + 7) / 8;
+        long expectedLength = rowBytes * height;
         if (imageData.Length < expectedLength)
         {
             LOG.LogWarning("premature EOF, image will be incomplete");
@@ -174,7 +178,7 @@ internal sealed class SampledImageReader
         int dst = 0;
         for (int y = 0; y < height; y++)
         {
-            int bitOffset = y * rowBytes * 8;
+            long bitOffset = y * rowBytes * 8;
             for (int x = 0; x < width; x++)
             {
                 int firstSample = 0;
@@ -243,7 +247,7 @@ internal sealed class SampledImageReader
         int height,
         int bitsPerComponent,
         int components,
-        int rowBytes,
+        long rowBytes,
         float sampleMax,
         float[] decode)
     {
@@ -251,7 +255,7 @@ internal sealed class SampledImageReader
         int destination = 0;
         for (int y = 0; y < height; y++)
         {
-            int bitOffset = y * rowBytes * 8;
+            long bitOffset = y * rowBytes * 8;
             for (int x = 0; x < width; x++)
             {
                 for (int component = 0; component < components; component++)
@@ -272,13 +276,13 @@ internal sealed class SampledImageReader
         return unpacked;
     }
 
-    private static int ReadBits(byte[] data, int bitOffset, int count)
+    private static int ReadBits(byte[] data, long bitOffset, int count)
     {
         int value = 0;
         for (int i = 0; i < count; i++)
         {
-            int absoluteBit = bitOffset + i;
-            int bit = (data[absoluteBit / 8] >> (7 - (absoluteBit % 8))) & 1;
+            long absoluteBit = bitOffset + i;
+            int bit = (data[absoluteBit >> 3] >> (7 - (int)(absoluteBit & 7))) & 1;
             value = (value << 1) | bit;
         }
 

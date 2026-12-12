@@ -1,8 +1,8 @@
 # PDFBox API Surface Parity Analysis
 
-Generated (UTC): 2026-12-11T15:05:02Z
-Apache PDFBox source commit: `facfdc392c3da773eccd878bcd23128d826bf9cb`
-PdfBox.Net commit: `561e5af84861910e1776f2e239fcac6ff4504702`
+Generated (UTC): 2026-12-12T19:47:51Z
+Apache PDFBox source commit: `219aa3e7d37ed3ac59bb857e78633664e5d19284`
+PdfBox.Net commit: `a8bee0cda531fae1ba9b8954276615ae1f626d05`
 
 ## Scope
 
@@ -23,12 +23,12 @@ PdfBox.Net commit: `561e5af84861910e1776f2e239fcac6ff4504702`
 | Mapped but non-public/replacement-marker types | 2 |
 | Missing mapped public .NET types | 0 |
 | Java public/protected members | 6374 |
-| Matched members | 5484 |
+| Matched members | 5485 |
 | Arity-drift members | 45 |
-| Missing members | 845 |
-| Reflected .NET extra members on matched types | 1667 |
+| Missing members | 844 |
+| Reflected .NET extra members on matched types | 1668 |
 
-Member coverage by name/signature heuristic: **5529 / 6374 = 86.7%**.
+Member coverage by name/signature heuristic: **5530 / 6374 = 86.8%**.
 
 ## Review Disposition Backlog
 
@@ -36,15 +36,15 @@ Disposition ledger: `reports/api-surface-dispositions.json`
 
 | Delta kind | Raw | Reviewed | Unreviewed |
 |---|---:|---:|---:|
-| Missing members | 845 | 845 | 0 |
+| Missing members | 844 | 844 | 0 |
 | Arity-drift members | 45 | 45 | 0 |
 | Type-name/visibility gaps | 8 | 8 | 0 |
-| Total reviewable deltas | 898 | 898 | 0 |
+| Total reviewable deltas | 897 | 897 | 0 |
 
 | Disposition | Reviewed rows |
 |---|---:|
 | `behavior-covered` | 102 |
-| `intentional-dotnet-adaptation` | 698 |
+| `intentional-dotnet-adaptation` | 697 |
 | `internal-by-design` | 73 |
 | `not-applicable` | 25 |
 
@@ -65,7 +65,7 @@ Ratchet baseline: `reports/api-surface-ratchet-baseline.json`
 | `fontbox` | 114 | 109 | 4 | 1 | 0 | 1060 | 1047 | 13 | 98.8% |
 | `io` | 15 | 15 | 0 | 0 | 0 | 131 | 126 | 5 | 96.2% |
 | `pdfbox` | 397 | 396 | 0 | 1 | 0 | 4241 | 3761 | 480 | 88.7% |
-| `xmpbox` | 65 | 63 | 2 | 0 | 0 | 942 | 595 | 347 | 63.2% |
+| `xmpbox` | 65 | 63 | 2 | 0 | 0 | 942 | 596 | 346 | 63.3% |
 
 ## Highest Missing-Member Types
 
@@ -75,7 +75,7 @@ Ratchet baseline: `reports/api-surface-ratchet-baseline.json`
 | 78 | 100 | `xmpbox` | `org.apache.xmpbox.schema.PhotoshopSchema` | `PdfBox.Net.XmpBox.Schema.PhotoshopSchema` | `xmpbox/src/main/java/org/apache/xmpbox/schema/PhotoshopSchema.java` |
 | 59 | 80 | `xmpbox` | `org.apache.xmpbox.schema.XMPMediaManagementSchema` | `PdfBox.Net.XmpBox.Schema.XMPMediaManagementSchema` | `xmpbox/src/main/java/org/apache/xmpbox/schema/XMPMediaManagementSchema.java` |
 | 49 | 83 | `xmpbox` | `org.apache.xmpbox.schema.DublinCoreSchema` | `PdfBox.Net.XmpBox.Schema.DublinCoreSchema` | `xmpbox/src/main/java/org/apache/xmpbox/schema/DublinCoreSchema.java` |
-| 45 | 54 | `xmpbox` | `org.apache.xmpbox.schema.XMPSchema` | `PdfBox.Net.XmpBox.Schema.XMPSchema` | `xmpbox/src/main/java/org/apache/xmpbox/schema/XMPSchema.java` |
+| 44 | 54 | `xmpbox` | `org.apache.xmpbox.schema.XMPSchema` | `PdfBox.Net.XmpBox.Schema.XMPSchema` | `xmpbox/src/main/java/org/apache/xmpbox/schema/XMPSchema.java` |
 | 35 | 60 | `xmpbox` | `org.apache.xmpbox.schema.XMPBasicSchema` | `PdfBox.Net.XmpBox.Schema.XMPBasicSchema` | `xmpbox/src/main/java/org/apache/xmpbox/schema/XMPBasicSchema.java` |
 | 33 | 54 | `pdfbox` | `org.apache.pdfbox.pdfwriter.COSWriter` | `PdfBox.Net.PdfWriter.COSWriter` | `pdfbox/src/main/java/org/apache/pdfbox/pdfwriter/COSWriter.java` |
 | 31 | 35 | `pdfbox` | `org.apache.pdfbox.pdfparser.COSParser` | `PdfBox.Net.PdfParser.COSParser` | `pdfbox/src/main/java/org/apache/pdfbox/pdfparser/COSParser.java` |

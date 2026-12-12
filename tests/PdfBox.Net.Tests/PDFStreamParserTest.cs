@@ -1,7 +1,12 @@
 /*
  * Copyright (c) 2026 Erik A. Brandstadmoen (C# port modifications/adaptations).
  *
- * Focused tests for PDFStreamParser token parsing behavior.
+ * Adapted from Apache PDFBox test source with focused xUnit coverage.
+ *
+ * PDFBOX_SOURCE_PATH: pdfbox/src/test/java/org/apache/pdfbox/pdfparser/PDFStreamParserTest.java
+ * PDFBOX_SOURCE_COMMIT: 219aa3e7d37ed3ac59bb857e78633664e5d19284
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: 219aa3e7d37ed3ac59bb857e78633664e5d19284
  */
 
 /*
@@ -23,8 +28,11 @@
 
 using System.Runtime.ExceptionServices;
 using System.Text;
+using PdfBox.Net.ContentStream;
 using PdfBox.Net.ContentStream.Operator;
 using PdfBox.Net.COS;
+using PdfBox.Net.PDModel;
+using PdfBox.Net.PDModel.Common;
 using PdfBox.Net.PdfParser;
 using PdfBox.Net.PdfWriter;
 using Xunit;
@@ -150,6 +158,55 @@ public class PDFStreamParserTest
         Assert.Equal(3, tokens.Count);
         tokens.RemoveAt(0);
         Assert.Equal(2, tokens.Count);
+    }
+
+    /// <summary>PDFBOX-6412: Test EI at the end of a partial content stream.</summary>
+    [Fact]
+    public void TestPDFBox6412()
+    {
+        using PDDocument document = new();
+        PDPage page = new();
+        using MemoryStream first = new("BI\n/W 90 /H 20 /BPC 1 /CS /G ID\n12345EI"u8.ToArray());
+        page.SetContents([new PDStream(document, first), new PDStream(document, Stream.Null)]);
+
+        using Stream contents = ((PDContentStream)page).GetContents()!;
+        Operator image = Assert.IsType<Operator>(Assert.Single(new PDFStreamParser(contents).Parse()));
+        Assert.Equal(OperatorName.BEGIN_INLINE_IMAGE, image.GetName());
+        Assert.Equal(4, image.GetImageParameters()!.Size());
+        Assert.Equal("12345"u8.ToArray(), image.GetImageData());
+    }
+
+    private sealed class SequentialStream(byte[] bytes) : MemoryStream(bytes)
+    {
+        public override bool CanSeek => false;
+    }
+
+    [Fact]
+    public void InlineImageEndRetainsFollowingTokensOnSequentialInput()
+    {
+        using SequentialStream contents = new("BI ID\n12345EI Q"u8.ToArray());
+        List<object> tokens = PDFStreamParser.ParseTokens(contents);
+        Assert.Collection(tokens,
+            image => Assert.Equal("12345"u8.ToArray(), Assert.IsType<Operator>(image).GetImageData()),
+            next => Assert.Equal("Q", Assert.IsType<Operator>(next).GetName()));
+    }
+
+    [Theory]
+    [InlineData("12EI5EI", "12EI5", null)]
+    [InlineData("12EI5EI Q", "12EI5", "Q")]
+    [InlineData("12EI5E", "12EI5E", null)]
+    [InlineData("12EI \u0001abcEI EMC", "12EI \u0001abc", "EMC")]
+    public void InlineImageEndPreservesSamplesAndFollowingOperators(string data, string expected, string? next)
+    {
+        using MemoryStream contents = new(Encoding.Latin1.GetBytes("BI ID\n" + data));
+        PDFStreamParser parser = new(contents);
+        Operator image = Assert.IsType<Operator>(parser.ParseNextToken());
+        Assert.Equal(Encoding.Latin1.GetBytes(expected), image.GetImageData());
+        if (next is not null)
+        {
+            Assert.Equal(next, Assert.IsType<Operator>(parser.ParseNextToken()).GetName());
+        }
+        Assert.Null(parser.ParseNextToken());
     }
 
     [Fact]
