@@ -101,9 +101,9 @@ public sealed class SigUtils
         {
             return 0;
         }
-        foreach (COSBase? entry in references)
+        for (int i = 0; i < references.Size(); ++i)
         {
-            if (GetDocMdpTransformParams(entry) is COSDictionary parameters)
+            if (GetDocMdpTransformParams(references.GetObject(i)) is COSDictionary parameters)
             {
                 int permission = parameters.GetInt(COSName.P, 2);
                 return permission < 1 || permission > 3 ? 2 : permission;
