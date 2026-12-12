@@ -3863,7 +3863,7 @@ internal partial class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawer
             return true;
         }
 
-        private static void PaintSamples(List<EdgeSample> samples, UInt128 mask, ReadOnlySpan<float> source,
+        private void PaintSamples(List<EdgeSample> samples, UInt128 mask, ReadOnlySpan<float> source,
             float alpha, BlendComposite composite)
         {
             if (alpha <= 0 || mask == 0) return;
@@ -3877,7 +3877,7 @@ internal partial class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawer
                     samples.Add(prior with { Mask = prior.Mask ^ overlap });
                 }
                 float[] result = new float[4];
-                float newAlpha = composite.Compose(source, alpha, prior.Color, prior.Alpha, result, subtractive: true);
+                float newAlpha = ComposeComponentBlend(composite, source, alpha, prior.Color, prior.Alpha, result);
                 samples[i] = new EdgeSample(overlap, result, newAlpha);
             }
         }
@@ -3890,6 +3890,15 @@ internal partial class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawer
             float backdropAlpha,
             Span<float> blended)
         {
+            // The shared coverage path keeps the original CMYK values for
+            // isolated blends. Ordinary group sources can instead contain K
+            // reconstructed from an ICC conversion or a non-isolated backdrop.
+            if (_isolated && TracksEdges)
+            {
+                return composite.ComposeIsolatedCmyk(
+                    sourceComponents, sourceAlpha, backdropComponents, backdropAlpha, blended);
+            }
+
             return composite.Compose(
                 sourceComponents,
                 sourceAlpha,
