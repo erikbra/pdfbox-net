@@ -77,6 +77,7 @@ public partial class COSDocument : COSBase, IDisposable
     private bool _hasHybridXRef = false;
 
     private readonly RandomAccessStreamCache? _streamCache;
+    private readonly RandomAccessRead? _source;
 
     /// <summary>
     /// Used for incremental saving, to avoid XRef object numbers from being reused.
@@ -122,6 +123,13 @@ public partial class COSDocument : COSBase, IDisposable
     {
         _streamCache = GetStreamCache(streamCacheCreateFunction);
         _parser = parser;
+    }
+
+    internal COSDocument(RandomAccessRead source,
+        RandomAccessStreamCache.StreamCacheCreateFunction? streamCacheCreateFunction)
+        : this(streamCacheCreateFunction ?? IOUtils.CreateMemoryOnlyStreamCache(), parser: null)
+    {
+        _source = source;
     }
 
     private static RandomAccessStreamCache? GetStreamCache(RandomAccessStreamCache.StreamCacheCreateFunction? streamCacheCreateFunction)
@@ -183,6 +191,26 @@ public partial class COSDocument : COSBase, IDisposable
             stream.SetItem(entry.Key, entry.Value);
         }
         stream.SetKey(dictionary.GetKey());
+        return stream;
+    }
+
+    internal COSStream CreateCOSStream(COSDictionary dictionary, RandomAccessReadView view)
+    {
+        COSStream stream;
+        try
+        {
+            stream = new COSStream(_streamCache, view);
+        }
+        catch
+        {
+            IOUtils.CloseQuietly(view);
+            throw;
+        }
+
+        // Track views even if the parsed stream never enters the object pool.
+        _streams.Add(stream);
+        stream.AddAll(dictionary);
+        stream.SetLong(COSName.LENGTH, view.Length());
         return stream;
     }
 
@@ -415,36 +443,46 @@ public partial class COSDocument : COSBase, IDisposable
             return;
         }
 
-        // Make sure that:
-        // - first Exception is kept
-        // - all COSStreams are closed
-        // - stream cache is closed
-        // - there's a way to see which errors occurred
         IOException? firstException = null;
-
-        // close all open I/O streams
-        foreach (COSObject obj in _objectPool.Values)
+        try
         {
-            if (!obj.IsObjectNull())
+            // Make sure that:
+            // - first Exception is kept
+            // - all COSStreams are closed
+            // - stream cache is closed
+            // - there's a way to see which errors occurred
+
+            // close all open I/O streams
+            foreach (COSObject obj in _objectPool.Values)
             {
-                COSBase? cosObject = obj.GetObject();
-                if (cosObject is COSStream cosStream)
+                if (!obj.IsObjectNull())
                 {
-                    firstException = IOUtils.CloseAndLogException(cosStream, LOG, "COSStream", firstException);
+                    COSBase? cosObject = obj.GetObject();
+                    if (cosObject is COSStream cosStream)
+                    {
+                        firstException = IOUtils.CloseAndLogException(cosStream, LOG, "COSStream", firstException);
+                    }
                 }
             }
-        }
 
-        foreach (COSStream stream in _streams)
-        {
-            firstException = IOUtils.CloseAndLogException(stream, LOG, "COSStream", firstException);
-        }
+            foreach (COSStream stream in _streams)
+            {
+                firstException = IOUtils.CloseAndLogException(stream, LOG, "COSStream", firstException);
+            }
 
-        if (_streamCache != null)
-        {
-            firstException = IOUtils.CloseAndLogException(_streamCache, LOG, "Stream Cache", firstException);
+            if (_streamCache != null)
+            {
+                firstException = IOUtils.CloseAndLogException(_streamCache, LOG, "Stream Cache", firstException);
+            }
         }
-        _closed = true;
+        finally
+        {
+            _closed = true;
+            if (_source is not null)
+            {
+                firstException = IOUtils.CloseAndLogException(_source, LOG, "PDF source", firstException);
+            }
+        }
 
         // rethrow first exception to keep method contract
         if (firstException != null)

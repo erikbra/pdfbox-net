@@ -38,31 +38,31 @@ public sealed class PDFDocumentParser
 
     private static readonly byte[] PdfHeaderBytes = Encoding.ASCII.GetBytes("%PDF-");
 
-    private readonly byte[] _data;
+    private readonly PDFSource _source;
 
     public PDFDocumentParser(Stream input)
     {
         ArgumentNullException.ThrowIfNull(input);
         using MemoryStream copy = new();
         input.CopyTo(copy);
-        _data = copy.ToArray();
+        _source = new PDFSource(copy.ToArray());
     }
 
     public ParserBootstrapState ParseDocumentStart()
     {
-        return ParseDocumentStart(_data);
+        return ParseDocumentStart(_source);
     }
 
-    internal static ParserBootstrapState ParseDocumentStart(byte[] data)
+    internal static ParserBootstrapState ParseDocumentStart(PDFSource data)
     {
         float headerVersion = ParseHeaderVersion(data);
         (long startXrefOffset, long startXrefKeywordOffset) = TrailerParser.FindStartXref(data);
         return new ParserBootstrapState(headerVersion, startXrefOffset, startXrefKeywordOffset);
     }
 
-    private static float ParseHeaderVersion(byte[] data)
+    private static float ParseHeaderVersion(PDFSource data)
     {
-        int start = IndexOf(data, PdfHeaderBytes, 0, data.Length);
+        long start = data.IndexOf(PdfHeaderBytes, 0, data.Length);
         if (start < 0)
         {
             if (TryParseDamagedHeaderVersion(data, out float damagedHeaderVersion))
@@ -73,8 +73,8 @@ public sealed class PDFDocumentParser
             throw MissingVersionInfo();
         }
 
-        int cursor = start + PdfHeaderBytes.Length;
-        int tokenStart = cursor;
+        long cursor = start + PdfHeaderBytes.Length;
+        long tokenStart = cursor;
         while (cursor < data.Length && data[cursor] is >= (byte)'0' and <= (byte)'9')
         {
             cursor++;
@@ -86,7 +86,7 @@ public sealed class PDFDocumentParser
         }
 
         cursor++;
-        int fractionStart = cursor;
+        long fractionStart = cursor;
         while (cursor < data.Length && data[cursor] is >= (byte)'0' and <= (byte)'9')
         {
             cursor++;
@@ -97,7 +97,7 @@ public sealed class PDFDocumentParser
             throw MissingVersionInfo();
         }
 
-        string versionToken = Encoding.ASCII.GetString(data, tokenStart, cursor - tokenStart);
+        string versionToken = data.GetAsciiString(tokenStart, cursor - tokenStart);
         if (!float.TryParse(versionToken, NumberStyles.Float, CultureInfo.InvariantCulture, out float version))
         {
             throw MissingVersionInfo();
@@ -106,10 +106,10 @@ public sealed class PDFDocumentParser
         return version;
     }
 
-    private static bool TryParseDamagedHeaderVersion(byte[] data, out float version)
+    private static bool TryParseDamagedHeaderVersion(PDFSource data, out float version)
     {
         version = 0;
-        int lineEnd = 0;
+        long lineEnd = 0;
         while (lineEnd < data.Length && data[lineEnd] is not (byte)'\r' and not (byte)'\n')
         {
             lineEnd++;
@@ -120,14 +120,14 @@ public sealed class PDFDocumentParser
             return false;
         }
 
-        int marker = IndexOf(data, Encoding.ASCII.GetBytes("F-"), 0, lineEnd);
+        long marker = data.IndexOf(Encoding.ASCII.GetBytes("F-"), 0, lineEnd);
         if (marker < 0 || marker + 4 >= lineEnd)
         {
             return false;
         }
 
-        int tokenStart = marker + 2;
-        int cursor = tokenStart;
+        long tokenStart = marker + 2;
+        long cursor = tokenStart;
         while (cursor < lineEnd && data[cursor] is >= (byte)'0' and <= (byte)'9')
         {
             cursor++;
@@ -139,7 +139,7 @@ public sealed class PDFDocumentParser
         }
 
         cursor++;
-        int fractionStart = cursor;
+        long fractionStart = cursor;
         while (cursor < lineEnd && data[cursor] is >= (byte)'0' and <= (byte)'9')
         {
             cursor++;
@@ -150,7 +150,7 @@ public sealed class PDFDocumentParser
             return false;
         }
 
-        string versionToken = Encoding.ASCII.GetString(data, tokenStart, cursor - tokenStart);
+        string versionToken = data.GetAsciiString(tokenStart, cursor - tokenStart);
         return float.TryParse(versionToken, NumberStyles.Float, CultureInfo.InvariantCulture, out version);
     }
 
@@ -159,31 +159,6 @@ public sealed class PDFDocumentParser
         LOG.LogWarning("Error: Header doesn't contain versioninfo");
         return new IOException("Error: Header doesn't contain versioninfo");
     }
-
-    private static int IndexOf(byte[] source, byte[] pattern, int start, int endExclusive)
-    {
-        int last = endExclusive - pattern.Length;
-        for (int i = start; i <= last; i++)
-        {
-            bool matched = true;
-            for (int j = 0; j < pattern.Length; j++)
-            {
-                if (source[i + j] != pattern[j])
-                {
-                    matched = false;
-                    break;
-                }
-            }
-
-            if (matched)
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
 
 }
 

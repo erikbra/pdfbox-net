@@ -29,6 +29,7 @@ using System.Globalization;
 using System.Text;
 using Microsoft.Extensions.Logging;
 using PdfBox.Net.COS;
+using PdfBox.Net.IO;
 using PdfBox.Net.Logging;
 using PdfBox.Net.PDModel;
 using PdfBox.Net.PDModel.Interactive.DigitalSignature;
@@ -41,10 +42,11 @@ public sealed class PDFParser
     private static ILogger<PDFParser> LOG => PdfBoxLogging.CreateLogger<PDFParser>();
 
     private static readonly byte[] EndStreamBytes = Encoding.ASCII.GetBytes("endstream");
+    private static readonly byte[] ObjBytes = Encoding.ASCII.GetBytes("obj");
     private static readonly byte[] XrefBytes = Encoding.ASCII.GetBytes("xref");
 
-    private readonly byte[] _data;
-    private readonly COSDocument _document = new();
+    private readonly PDFSource _source;
+    private readonly COSDocument _document;
     private readonly Dictionary<COSObjectKey, COSObject> _objectPool;
     private readonly Dictionary<COSObjectKey, long> _resolvedXrefTable = [];
     private readonly string? _password;
@@ -57,7 +59,8 @@ public sealed class PDFParser
         ArgumentNullException.ThrowIfNull(input);
         using MemoryStream buffer = new();
         input.CopyTo(buffer);
-        _data = buffer.ToArray();
+        _source = new PDFSource(buffer.ToArray());
+        _document = new COSDocument();
         _objectPool = _document.GetObjectPool();
         _password = password;
         _decryptionMaterial = decryptionMaterial;
@@ -65,9 +68,18 @@ public sealed class PDFParser
 
     internal PDFParser(byte[] data, COSDocument document)
     {
-        _data = data;
+        _source = new PDFSource(data);
         _document = document;
         _objectPool = document.GetObjectPool();
+    }
+
+    internal PDFParser(RandomAccessRead source, COSDocument document, string? password,
+        CancellationToken cancellationToken)
+    {
+        _source = new PDFSource(source, cancellationToken);
+        _document = document;
+        _objectPool = document.GetObjectPool();
+        _password = password;
     }
 
     /// <summary>
@@ -93,6 +105,7 @@ public sealed class PDFParser
 
     public ParsedPDFDocument Parse()
     {
+        _source.ThrowIfCancellationRequested();
         TrailerParser trailerParser = new(_document, this);
         COSDictionary trailer = trailerParser.RetrieveTrailerValues();
         float headerVersion = _document.GetVersion();
@@ -109,6 +122,7 @@ public sealed class PDFParser
             _document.SetDecrypted();
         }
 
+        _source.ThrowIfCancellationRequested();
         _document.GetDocumentState().SetParsing(false);
 
         return new ParsedPDFDocument(_document, trailer, headerVersion, _securityHandler?.GetCurrentAccessPermission());
@@ -116,7 +130,7 @@ public sealed class PDFParser
 
     internal COSDictionary ReadTrailerValues()
     {
-        ParserBootstrapState bootstrap = PDFDocumentParser.ParseDocumentStart(_data);
+        ParserBootstrapState bootstrap = PDFDocumentParser.ParseDocumentStart(_source);
         float headerVersion = bootstrap.HeaderVersion;
         long startXref = bootstrap.StartXrefOffset;
 
@@ -176,6 +190,7 @@ public sealed class PDFParser
         HashSet<COSBase> visited = new(ReferenceEqualityComparer.Instance);
         foreach (COSObject cosObject in _objectPool.Values)
         {
+            _source.ThrowIfCancellationRequested();
             COSObjectKey? key = cosObject.GetKey();
             COSBase? value = cosObject.GetObject();
             if (key is null || value is null || ReferenceEquals(value, _encryptionDictionary))
@@ -280,7 +295,8 @@ public sealed class PDFParser
 
     private void ParseXrefSection(long offset, XrefTrailerResolver resolver, HashSet<long> visited)
     {
-        if (offset < 0 || offset >= _data.Length)
+        _source.ThrowIfCancellationRequested();
+        if (offset < 0 || offset >= _source.Length)
         {
             LOG.LogError("Invalid object offset {ObjectOffset} when searching for a xref table/stream", offset);
             return;
@@ -290,7 +306,7 @@ public sealed class PDFParser
             return;
         }
 
-        SyntaxReader reader = new(_data, checked((int)offset));
+        SyntaxReader reader = new(_source, offset);
         reader.SkipSpacesAndComments();
 
         if (reader.TryReadKeyword("xref"))
@@ -342,7 +358,7 @@ public sealed class PDFParser
         while (true)
         {
             reader.SkipSpacesAndComments();
-            int checkpoint = reader.Position;
+            long checkpoint = reader.Position;
             string token = reader.ReadToken();
             if (token.Length == 0)
             {
@@ -428,7 +444,7 @@ public sealed class PDFParser
         long xrefStreamOffset = trailer.GetLong(COSName.GetPDFName("XRefStm"), -1);
         if (xrefStreamOffset >= 0)
         {
-            if (xrefStreamOffset >= _data.Length)
+            if (xrefStreamOffset >= _source.Length)
             {
                 LOG.LogError("Skipped XRef stream due to a corrupt offset: {StreamOffset}", xrefStreamOffset);
             }
@@ -527,12 +543,13 @@ public sealed class PDFParser
     {
         foreach ((COSObjectKey key, long offset) in _resolvedXrefTable.OrderBy(kvp => kvp.Value))
         {
+            _source.ThrowIfCancellationRequested();
             if (offset <= 0)
             {
                 continue;
             }
 
-            if (offset >= _data.Length)
+            if (offset >= _source.Length)
             {
                 continue;
             }
@@ -597,6 +614,7 @@ public sealed class PDFParser
 
         foreach ((long objectStreamObjectNumber, List<COSObjectKey> referencedKeys) in groupedByObjectStream)
         {
+            _source.ThrowIfCancellationRequested();
             COSObject? objectStreamContainer = _objectPool.Keys
                 .Where(k => k.GetNumber() == objectStreamObjectNumber)
                 .Select(k => _objectPool[k])
@@ -740,12 +758,33 @@ public sealed class PDFParser
 
     private ParsedIndirectObject ParseIndirectObjectAt(long offset)
     {
-        if (offset < 0 || offset >= _data.Length)
+        if (offset < 0 || offset >= _source.Length)
         {
             throw new IOException("Indirect object offset is outside the PDF byte range.");
         }
 
-        SyntaxReader reader = new(_data, checked((int)offset));
+        SyntaxReader reader = new(_source, offset);
+        COSObjectKey key = ReadIndirectObjectKey(reader);
+        COSBase parsedValue = ParseObject(reader);
+
+        if (parsedValue is COSDictionary dictionary && reader.TryReadKeyword("stream"))
+        {
+            ConsumeSingleEndOfLine(reader);
+            parsedValue = ReadStreamObject(reader, dictionary);
+        }
+
+        if (!reader.TryReadKeyword("endobj"))
+        {
+            string endObjectKey = reader.ReadToken();
+            LOG.LogWarning(
+                "Object ({ObjectNumber}:{Generation}) at offset {ObjectOffset} does not end with 'endobj' but with '{EndObjectKey}'",
+                key.GetNumber(), key.GetGeneration(), offset, endObjectKey);
+        }
+        return new ParsedIndirectObject(key, parsedValue);
+    }
+
+    private static COSObjectKey ReadIndirectObjectKey(SyntaxReader reader)
+    {
         reader.SkipSpacesAndComments();
 
         string objectNumberToken = reader.ReadToken();
@@ -761,23 +800,7 @@ public sealed class PDFParser
             throw new IOException("Malformed indirect object header: missing obj keyword.");
         }
 
-        COSObjectKey key = new(objectNumber, generation);
-        COSBase parsedValue = ParseObject(reader);
-
-        if (parsedValue is COSDictionary dictionary && reader.TryReadKeyword("stream"))
-        {
-            ConsumeSingleEndOfLine(reader);
-            parsedValue = ReadStreamObject(reader, dictionary);
-        }
-
-        if (!reader.TryReadKeyword("endobj"))
-        {
-            string endObjectKey = reader.ReadToken();
-            LOG.LogWarning(
-                "Object ({ObjectNumber}:{Generation}) at offset {ObjectOffset} does not end with 'endobj' but with '{EndObjectKey}'",
-                objectNumber, generation, offset, endObjectKey);
-        }
-        return new ParsedIndirectObject(key, parsedValue);
+        return new COSObjectKey(objectNumber, generation);
     }
 
     private bool TryParseIndirectObjectAt(long offset, out ParsedIndirectObject? parsed,
@@ -789,7 +812,7 @@ public sealed class PDFParser
             exception = null;
             return true;
         }
-        catch (IOException ex)
+        catch (IOException ex) when (ex is not PDFSourceReadException)
         {
             parsed = null;
             exception = ex;
@@ -802,33 +825,33 @@ public sealed class PDFParser
         byte[] objectNumber = Encoding.ASCII.GetBytes(key.GetNumber().ToString(CultureInfo.InvariantCulture));
         byte[] generation = Encoding.ASCII.GetBytes(key.GetGeneration().ToString(CultureInfo.InvariantCulture));
 
-        for (int i = 0; i < _data.Length; i++)
+        for (long i = 0; i < _source.Length; i++)
         {
-            if (!IsTokenBoundaryBefore(i) || !MatchesBytes(i, objectNumber))
+            if (!IsTokenBoundaryBefore(i) || !_source.Matches(i, objectNumber))
             {
                 continue;
             }
 
-            int position = i + objectNumber.Length;
-            if (position >= _data.Length || !IsWhiteSpace(_data[position]))
+            long position = i + objectNumber.Length;
+            if (position >= _source.Length || !IsWhiteSpace(_source[position]))
             {
                 continue;
             }
 
             position = SkipWhiteSpace(position);
-            if (!MatchesBytes(position, generation))
+            if (!_source.Matches(position, generation))
             {
                 continue;
             }
 
             position += generation.Length;
-            if (position >= _data.Length || !IsWhiteSpace(_data[position]))
+            if (position >= _source.Length || !IsWhiteSpace(_source[position]))
             {
                 continue;
             }
 
             position = SkipWhiteSpace(position);
-            if (MatchesKeyword(position, "obj") && IsTokenBoundaryAfter(position + 3))
+            if (_source.Matches(position, ObjBytes) && IsTokenBoundaryAfter(position + ObjBytes.Length))
             {
                 offset = i;
                 return true;
@@ -839,45 +862,9 @@ public sealed class PDFParser
         return false;
     }
 
-    private bool MatchesBytes(int offset, byte[] pattern)
+    private long SkipWhiteSpace(long position)
     {
-        if (offset < 0 || offset + pattern.Length > _data.Length)
-        {
-            return false;
-        }
-
-        for (int i = 0; i < pattern.Length; i++)
-        {
-            if (_data[offset + i] != pattern[i])
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private bool MatchesKeyword(int offset, string keyword)
-    {
-        if (offset < 0 || offset + keyword.Length > _data.Length)
-        {
-            return false;
-        }
-
-        for (int i = 0; i < keyword.Length; i++)
-        {
-            if (_data[offset + i] != keyword[i])
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private int SkipWhiteSpace(int position)
-    {
-        while (position < _data.Length && IsWhiteSpace(_data[position]))
+        while (position < _source.Length && IsWhiteSpace(_source[position]))
         {
             position++;
         }
@@ -885,48 +872,36 @@ public sealed class PDFParser
         return position;
     }
 
-    private bool IsTokenBoundaryBefore(int position)
+    private bool IsTokenBoundaryBefore(long position)
     {
-        return position == 0 || IsWhiteSpace(_data[position - 1]) || IsDelimiter(_data[position - 1]);
+        return position == 0 || IsWhiteSpace(_source[position - 1]) || IsDelimiter(_source[position - 1]);
     }
 
-    private bool IsTokenBoundaryAfter(int position)
+    private bool IsTokenBoundaryAfter(long position)
     {
-        return position >= _data.Length || IsWhiteSpace(_data[position]) || IsDelimiter(_data[position]);
+        return position >= _source.Length || IsWhiteSpace(_source[position]) || IsDelimiter(_source[position]);
     }
 
     private COSStream ReadStreamObject(SyntaxReader reader, COSDictionary dictionary)
     {
-        int streamStart = reader.Position;
+        long streamStart = reader.Position;
         long declaredLength = ResolveLengthValue(dictionary);
-        byte[] streamBytes;
-
-        if (declaredLength >= 0 && streamStart + declaredLength <= _data.Length)
+        if (declaredLength >= 0 && declaredLength <= _source.Length - streamStart)
         {
             if (declaredLength == 0)
             {
                 LOG.LogDebug("Suspicious stream length 0, start position: {OriginOffset}", streamStart);
             }
 
-            streamBytes = _data.AsSpan(streamStart, checked((int)declaredLength)).ToArray();
-            reader.Position = checked(streamStart + (int)declaredLength);
-
-            if (!reader.TryReadKeyword("endstream"))
+            reader.Position = streamStart + declaredLength;
+            if (reader.TryReadKeyword("endstream"))
             {
-                LOG.LogWarning(
-                    "The end of the stream doesn't point to the correct offset, using workaround to read the stream, stream start position: {OriginOffset}, length: {StreamLength}, expected end position: {ExpectedEndPosition}",
-                    streamStart, declaredLength, streamStart + declaredLength);
-                int markerPosition = IndexOf(_data, EndStreamBytes, streamStart);
-                if (markerPosition < 0)
-                {
-                    throw new IOException("Stream object is missing endstream marker.");
-                }
-
-                streamBytes = _data.AsSpan(streamStart, markerPosition - streamStart).ToArray();
-                TrimTrailingLineBreak(streamBytes, out streamBytes);
-                reader.Position = markerPosition;
-                _ = reader.TryReadKeyword("endstream");
+                return CreateStream(dictionary, streamStart, declaredLength);
             }
+
+            LOG.LogWarning(
+                "The end of the stream doesn't point to the correct offset, using workaround to read the stream, stream start position: {OriginOffset}, length: {StreamLength}, expected end position: {ExpectedEndPosition}",
+                streamStart, declaredLength, streamStart + declaredLength);
         }
         else
         {
@@ -948,17 +923,26 @@ public sealed class PDFParser
                     "The stream doesn't provide any stream length, using fallback readUntilEnd, at offset {Offset}",
                     streamStart);
             }
+        }
 
-            int markerPosition = IndexOf(_data, EndStreamBytes, streamStart);
-            if (markerPosition < 0)
-            {
-                throw new IOException("Stream object is missing endstream marker.");
-            }
+        long markerPosition = _source.IndexOf(EndStreamBytes, streamStart, _source.Length);
+        if (markerPosition < 0)
+        {
+            throw new IOException("Stream object is missing endstream marker.");
+        }
 
-            streamBytes = _data.AsSpan(streamStart, markerPosition - streamStart).ToArray();
-            TrimTrailingLineBreak(streamBytes, out streamBytes);
-            reader.Position = markerPosition;
-            _ = reader.TryReadKeyword("endstream");
+        long streamLength = TrimTrailingLineBreak(streamStart, markerPosition) - streamStart;
+        reader.Position = markerPosition;
+        _ = reader.TryReadKeyword("endstream");
+
+        return CreateStream(dictionary, streamStart, streamLength);
+    }
+
+    private COSStream CreateStream(COSDictionary dictionary, long start, long length)
+    {
+        if (_source.CreateView(start, length) is { } view)
+        {
+            return _document.CreateCOSStream(dictionary, view);
         }
 
         COSStream stream = new();
@@ -967,11 +951,9 @@ public sealed class PDFParser
             stream.SetItem(key, value);
         }
 
-        using (Stream output = stream.CreateRawOutputStream())
-        {
-            output.Write(streamBytes, 0, streamBytes.Length);
-        }
-
+        using Stream output = stream.CreateRawOutputStream();
+        byte[] streamBytes = _source.CopyBufferedRange(start, length);
+        output.Write(streamBytes, 0, streamBytes.Length);
         return stream;
     }
 
@@ -999,6 +981,28 @@ public sealed class PDFParser
             {
                 LOG.LogWarning("Length object ({ObjectKey}) not found", reference.GetKey());
                 return -1;
+            }
+        }
+
+        // A valid indirect length may be stored after its stream. Read only the scalar
+        // so forward lengths do not turn large stream payloads into recovery scans.
+        if (_source.UsesSourceViews && lengthBase is COSObject lengthReference &&
+            lengthReference.GetKey() is { } key &&
+            _resolvedXrefTable.TryGetValue(key, out long offset) && offset > 0 && offset < _source.Length)
+        {
+            SyntaxReader reader = new(_source, offset);
+            try
+            {
+                if (ReadIndirectObjectKey(reader).Equals(key) &&
+                    long.TryParse(reader.ReadToken(), NumberStyles.Integer, CultureInfo.InvariantCulture, out long length) &&
+                    reader.TryReadKeyword("endobj"))
+                {
+                    return length;
+                }
+            }
+            catch (IOException exception) when (exception is not PDFSourceReadException)
+            {
+                // The existing endstream recovery handles invalid length references.
             }
         }
 
@@ -1087,7 +1091,7 @@ public sealed class PDFParser
         return dictionary;
     }
 
-    private static void LogInvalidDictionaryEnd(int offset)
+    private static void LogInvalidDictionaryEnd(long offset)
     {
         LOG.LogWarning("Invalid dictionary, can't find end of dictionary at offset {Offset}", offset);
     }
@@ -1095,7 +1099,7 @@ public sealed class PDFParser
     private COSBase ParseArray(SyntaxReader reader)
     {
         COSArray array = new();
-        int startPosition = reader.Position;
+        long startPosition = reader.Position;
         while (true)
         {
             reader.SkipSpacesAndComments();
@@ -1312,7 +1316,7 @@ public sealed class PDFParser
             return ParseNumberWithLogging(numberToken, reader.Position);
         }
 
-        int rollbackPosition = reader.Position;
+        long rollbackPosition = reader.Position;
         reader.SkipSpacesAndComments();
 
         if (reader.TryReadIntegerToken(out int generation))
@@ -1336,7 +1340,7 @@ public sealed class PDFParser
         return ParseNumberWithLogging(numberToken, reader.Position);
     }
 
-    private static COSNumber ParseNumberWithLogging(string token, int offset)
+    private static COSNumber ParseNumberWithLogging(string token, long offset)
     {
         COSNumber number = COSNumber.Get(token);
         if (number is COSInteger integer && !integer.IsValid())
@@ -1391,74 +1395,28 @@ public sealed class PDFParser
         }
     }
 
-    private static void TrimTrailingLineBreak(byte[] input, out byte[] output)
+    private long TrimTrailingLineBreak(long start, long end)
     {
-        int end = input.Length;
-        if (end > 0 && input[end - 1] == '\n')
-        {
-            end--;
-            if (end > 0 && input[end - 1] == '\r')
-            {
-                end--;
-            }
-        }
-        else if (end > 0 && input[end - 1] == '\r')
+        if (end > start && _source[end - 1] == '\n')
         {
             end--;
         }
 
-        output = end == input.Length ? input : input.AsSpan(0, end).ToArray();
-    }
-
-    private static int IndexOf(byte[] source, byte[] pattern, int start)
-    {
-        for (int i = start; i <= source.Length - pattern.Length; i++)
+        if (end > start && _source[end - 1] == '\r')
         {
-            bool matched = true;
-            for (int j = 0; j < pattern.Length; j++)
-            {
-                if (source[i + j] != pattern[j])
-                {
-                    matched = false;
-                    break;
-                }
-            }
-
-            if (matched)
-            {
-                return i;
-            }
+            end--;
         }
 
-        return -1;
+        return end;
     }
 
     private bool TryFindNearbyXrefTableOffset(long declaredOffset, out long correctedOffset)
     {
         const int correctionWindow = 16;
-        int start = checked((int)Math.Max(0, declaredOffset - correctionWindow));
-        int end = checked((int)Math.Min(_data.Length, declaredOffset + correctionWindow + XrefBytes.Length));
-        for (int i = start; i <= end - XrefBytes.Length; i++)
-        {
-            bool matched = true;
-            for (int j = 0; j < XrefBytes.Length; j++)
-            {
-                if (_data[i + j] != XrefBytes[j])
-                {
-                    matched = false;
-                    break;
-                }
-            }
-
-            if (matched)
-            {
-                correctedOffset = i;
-                return true;
-            }
-        }
-
-        correctedOffset = -1;
-        return false;
+        long start = Math.Max(0, declaredOffset - correctionWindow);
+        long end = declaredOffset + Math.Min(_source.Length - declaredOffset, correctionWindow + XrefBytes.Length);
+        correctedOffset = _source.IndexOf(XrefBytes, start, end);
+        return correctedOffset >= 0;
     }
 
     private static bool IsWhiteSpace(int value)
@@ -1492,12 +1450,12 @@ public sealed class PDFParser
 
     private sealed record ParsedIndirectObject(COSObjectKey Key, COSBase Value);
 
-    private sealed class SyntaxReader(byte[] data, int position)
+    private sealed class SyntaxReader(PDFSource data, long position)
     {
         private const int NoLookAhead = -2;
         private int _lookAhead = NoLookAhead;
 
-        public int Position
+        public long Position
         {
             get => position;
             set
@@ -1622,9 +1580,19 @@ public sealed class PDFParser
 
         public bool TryReadKeyword(string expected)
         {
-            int rollback = Position;
-            string token = ReadToken();
-            if (token.Equals(expected, StringComparison.Ordinal))
+            long rollback = Position;
+            SkipSpacesAndComments();
+            foreach (char c in expected)
+            {
+                if (ReadByte() != c)
+                {
+                    Position = rollback;
+                    return false;
+                }
+            }
+
+            int next = PeekByte();
+            if (next == -1 || IsWhiteSpace(next) || IsDelimiter(next))
             {
                 return true;
             }
@@ -1635,7 +1603,7 @@ public sealed class PDFParser
 
         public bool TryReadIntegerToken(out int value)
         {
-            int rollback = Position;
+            long rollback = Position;
             string token = ReadToken();
             if (int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out value))
             {

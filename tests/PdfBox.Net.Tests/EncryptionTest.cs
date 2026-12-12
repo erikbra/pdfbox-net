@@ -424,7 +424,7 @@ public class EncryptionTest
         return output.ToArray();
     }
 
-    private static byte[] CreateRc4EncryptedFlateStreamPdf()
+    internal static byte[] CreateRc4EncryptedFlateStreamPdf()
     {
         byte[] docId = System.Text.Encoding.ASCII.GetBytes("a055ccc1a362f04dd64098f5d07cbe15");
         COSDictionary encryptionDictionary = CreateStandardEncryptionDictionary();
