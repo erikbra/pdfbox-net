@@ -201,11 +201,14 @@ public sealed class SkiaGlyphLayoutProcessor : AbstractGlyphLayoutProcessor, Gly
             if (hasRise)
             {
                 Flush(contentStream, glyphsAndPositions);
-                contentStream.SetTextRise(-glyph.YOffsetDesignUnits * fontSize / shapedFont.UnitsPerEm);
+                // HarfBuzz and PDF text rise both use positive Y above the baseline.
+                contentStream.SetTextRise(glyph.YOffsetDesignUnits * fontSize / shapedFont.UnitsPerEm);
             }
 
             AddPosition(glyphsAndPositions, -glyph.XOffsetTextUnits);
             glyphsAndPositions.Add(glyph.GlyphId);
+            // Undo this glyph's placement before applying its advance (PDFBOX-4951).
+            AddPosition(glyphsAndPositions, glyph.XOffsetTextUnits);
 
             float pdfAdvance = font.GetWidth(glyph.GlyphId);
             float positionAdjustment = pdfAdvance - glyph.XAdvanceTextUnits;
