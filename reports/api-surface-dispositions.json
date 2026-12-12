@@ -2555,14 +2555,6 @@
       "reviewed_by": "Codex"
     },
     {
-      "key": "member|xmpbox/src/main/java/org/apache/xmpbox/schema/XMPSchema.java|org.apache.xmpbox.schema.XMPSchema|method|reorganizeAltOrder|1|missing",
-      "disposition": "intentional-dotnet-adaptation",
-      "note": "Base schema constructors and property helpers are intentionally consolidated around C# XML helpers and derived schema factories; XMP storage behavior is covered without preserving every Java overload name.",
-      "issue": 502,
-      "reviewed_at_utc": "2026-06-26T22:54:12Z",
-      "reviewed_by": "Codex"
-    },
-    {
       "key": "member|xmpbox/src/main/java/org/apache/xmpbox/schema/XMPSchema.java|org.apache.xmpbox.schema.XMPSchema|method|setAbout|1|missing",
       "disposition": "intentional-dotnet-adaptation",
       "note": "Base schema constructors and property helpers are intentionally consolidated around C# XML helpers and derived schema factories; XMP storage behavior is covered without preserving every Java overload name.",

@@ -1,0 +1,143 @@
+{
+  "issue": 980,
+  "upstream_repository": "apache/pdfbox",
+  "previous_commit": "facfdc392c3da773eccd878bcd23128d826bf9cb",
+  "issue_snapshot_commit": "2d051c19ea3f55f06a489a844208564ad5716d03",
+  "source_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+  "last_checked_utc": "2026-12-12T19:46:34Z",
+  "upstream_commits_reviewed": 8,
+  "changed_paths": 6,
+  "status_counts": {
+    "in-sync": 5,
+    "needs-manual-sync": 1
+  },
+  "rows": [
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFont.java",
+      "target_path": "src/PdfBox.Net/PDModel/Font/PDCIDFont.cs",
+      "target_paths": [
+        "src/PdfBox.Net/PDModel/Font/PDCIDFont.cs"
+      ],
+      "previous_sync_commit": "90275c4c8adc779dca4cde73c1fd50fbd288d48e",
+      "new_sync_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+      "source_commit": "bf37c60dfa43cb9fb21497b44a667d091d809084",
+      "sync_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+      "port_mode": "adapted",
+      "status": "in-sync",
+      "result_status": "in-sync",
+      "conflict_type": "semantic-divergence",
+      "local_region_count": 0,
+      "last_checked_utc": "2026-12-12T19:46:34Z",
+      "note": "Default /DW2 metrics are read separately from /W2 arrays and ranges. The port advances past a nonnumeric CID to avoid revisiting the same entry.",
+      "sync_note": "Default /DW2 metrics are read separately from /W2 arrays and ranges. The port advances past a nonnumeric CID to avoid revisiting the same entry.",
+      "upstream_test_parity": "Converted coverage in PDTrueTypeFontAndCIDType2Test exercises defaults, ranges, individual triples and malformed input.",
+      "upstream_change": "M"
+    },
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDDeviceNAttributes.java",
+      "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDDeviceNAttributes.cs",
+      "target_paths": [
+        "src/PdfBox.Net/PDModel/Graphics/Color/PDDeviceNAttributes.cs"
+      ],
+      "previous_sync_commit": "facfdc392c3da773eccd878bcd23128d826bf9cb",
+      "new_sync_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+      "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
+      "sync_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+      "port_mode": "mechanical",
+      "status": "in-sync",
+      "result_status": "in-sync",
+      "conflict_type": "none",
+      "local_region_count": 0,
+      "last_checked_utc": "2026-12-12T19:46:34Z",
+      "note": "The existing C# type guard already accepts a PDSeparation and rejects any other colorant with IOException. Indirect resource lookup is preserved.",
+      "sync_note": "The existing C# type guard already accepts a PDSeparation and rejects any other colorant with IOException. Indirect resource lookup is preserved.",
+      "upstream_test_parity": "Converted coverage in ColorSpaceTest checks both Separation and DeviceRGB.",
+      "upstream_change": "M"
+    },
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/image/SampledImageReader.java",
+      "target_path": "src/PdfBox.Net/PDModel/Graphics/Image/SampledImageReader.cs",
+      "target_paths": [
+        "src/PdfBox.Net/PDModel/Graphics/Image/SampledImageReader.cs"
+      ],
+      "previous_sync_commit": "facfdc392c3da773eccd878bcd23128d826bf9cb",
+      "new_sync_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+      "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
+      "sync_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+      "port_mode": "adapted",
+      "status": "in-sync",
+      "result_status": "in-sync",
+      "conflict_type": "none",
+      "local_region_count": 0,
+      "last_checked_utc": "2026-12-12T19:46:34Z",
+      "note": "The packed-sample reader has no AWT raster constructor. It validates native buffer sizes and bit depth, uses 64-bit offsets and reports invalid rasters as IOException.",
+      "sync_note": "The packed-sample reader has no AWT raster constructor. It validates native buffer sizes and bit depth, uses 64-bit offsets and reports invalid rasters as IOException.",
+      "upstream_test_parity": "Converted RGB-path coverage in ImageFactoryTest checks invalid sizes and bit depths. Separate Java raw-raster tests are deferred because the port exposes packed samples through the native RGB path.",
+      "upstream_change": "M"
+    },
+    {
+      "source_path": "pdfbox/src/test/java/org/apache/pdfbox/cos/TestCOSString.java",
+      "target_path": "tests/PdfBox.Net.Tests/TestCOSString.cs",
+      "target_paths": [
+        "tests/PdfBox.Net.Tests/TestCOSString.cs"
+      ],
+      "previous_sync_commit": "facfdc392c3da773eccd878bcd23128d826bf9cb",
+      "new_sync_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+      "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+      "sync_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+      "port_mode": "adapted",
+      "status": "in-sync",
+      "result_status": "in-sync",
+      "conflict_type": "none",
+      "local_region_count": 0,
+      "last_checked_utc": "2026-12-12T19:46:34Z",
+      "note": "Adds the two-space hexadecimal string case alongside the single-space example.",
+      "sync_note": "Adds the two-space hexadecimal string case alongside the single-space example.",
+      "upstream_test_parity": "Converted TestCOSString.TestGetString with both whitespace cases.",
+      "upstream_change": "M"
+    },
+    {
+      "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdfparser/PDFStreamParserTest.java",
+      "target_path": "tests/PdfBox.Net.Tests/PDFStreamParserTest.cs",
+      "target_paths": [
+        "tests/PdfBox.Net.Tests/PDFStreamParserTest.cs",
+        "src/PdfBox.Net/PdfParser/PDFStreamParser.cs"
+      ],
+      "previous_sync_commit": null,
+      "new_sync_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+      "source_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+      "sync_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
+      "port_mode": "adapted",
+      "status": "in-sync",
+      "result_status": "in-sync",
+      "conflict_type": "none",
+      "local_region_count": 0,
+      "last_checked_utc": "2026-12-12T19:46:34Z",
+      "note": "The page contains the inline image followed by an empty PDStream. Adjacent EI is detected with bounded binary lookahead and following operators are preserved.",
+      "sync_note": "The page contains the inline image followed by an empty PDStream. Adjacent EI is detected with bounded binary lookahead and following operators are preserved.",
+      "upstream_test_parity": "Converted PDFStreamParserTest.TestPDFBox6412 plus adjacent marker and sequential input cases.",
+      "upstream_change": "M"
+    },
+    {
+      "source_path": "xmpbox/src/main/java/org/apache/xmpbox/schema/XMPSchema.java",
+      "target_path": "src/PdfBox.Net.XmpBox/XmpBox/Schema/XMPSchema.cs",
+      "target_paths": [
+        "src/PdfBox.Net.XmpBox/XmpBox/Schema/XMPSchema.cs"
+      ],
+      "previous_sync_commit": "5b8f299279455a437488cf47ea67139a85a3b75f",
+      "new_sync_commit": null,
+      "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+      "sync_commit": "5b8f299279455a437488cf47ea67139a85a3b75f",
+      "port_mode": "adapted",
+      "status": "needs-manual-sync",
+      "result_status": "needs-manual-sync",
+      "conflict_type": "unresolved",
+      "local_region_count": 0,
+      "last_checked_utc": "2026-12-12T19:46:34Z",
+      "note": "The typed and DOM-backed alternatives now move x-default first and tolerate absent language attributes. Unrelated date-list and mergeComplexProperty gaps from #971 remain open, so the prior file sync commit is retained.",
+      "sync_note": "The typed and DOM-backed alternatives now move x-default first and tolerate absent language attributes. Unrelated date-list and mergeComplexProperty gaps from #971 remain open, so the prior file sync commit is retained.",
+      "upstream_test_parity": "Converted coverage in XmpCoreTest for typed alternatives and parsed XML. The unrelated Java date-list and merge tests remain deferred.",
+      "upstream_change": "M"
+    }
+  ]
+}
