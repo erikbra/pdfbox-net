@@ -64,6 +64,24 @@ public class FontStubsReplacementTest
         Assert.True(Standard14Fonts.IsStandard14Font(alias));
     }
 
+    [Theory]
+    [InlineData("Helvetica", "Helvetica")]
+    [InlineData("ArialMT", "Helvetica")]
+    [InlineData("Helvetica~1d3", null)]
+    [InlineData("ArialMT~1d3", null)]
+    public void PDType1Font_WithoutDescriptor_UsesOnlyKnownBase14Names(string baseFont, string? expected)
+    {
+        // PDFBOX-2578 reports Helvetica~1d3 in a font dictionary without a descriptor.
+        COSDictionary dictionary = new();
+        dictionary.SetName(COSName.SUBTYPE, "Type1");
+        dictionary.SetName(COSName.GetPDFName("BaseFont"), baseFont);
+
+        PDFont font = PDFontFactory.CreateFont(dictionary);
+
+        Assert.Equal(expected, Standard14Fonts.GetMappedFontName(baseFont));
+        Assert.Equal(expected is not null, font.IsStandard14());
+    }
+
     [Fact]
     public void PDFontDescriptor_ReturnsConfiguredMetrics()
     {

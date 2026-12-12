@@ -4,6 +4,7 @@ using PdfBox.Net.GlyphLayout.SkiaSharp;
 using PdfBox.Net.PDModel;
 using PdfBox.Net.PDModel.Common;
 using PdfBox.Net.PDModel.Font;
+using PdfBox.Net.Rendering;
 
 namespace PdfBox.Net.Tests;
 
@@ -54,6 +55,53 @@ public class SkiaGlyphLayoutProcessorTest
 
         SkiaGlyphLayoutProcessor.ShapedGlyph[] glyphs = processor.ComputeGlyphs(font, "AV");
         Assert.True(font.GetWidth(glyphs[0].GlyphId) > glyphs[0].XAdvanceTextUnits);
+    }
+
+    [Fact]
+    public void ShowText_CombiningDoubleAcuteRendersAboveAWithoutShiftingNextLetter()
+    {
+        using PDDocument document = new();
+        PDPage page = new(new PDRectangle(160, 120));
+        document.AddPage(page);
+        using SkiaGlyphLayoutProcessor processor = new();
+        using FileStream input = File.OpenRead(FontPath("LiberationSans-Regular.ttf"));
+        PDType0Font font = processor.LoadFont(document, input);
+
+        using (PDPageContentStream content = new(document, page))
+        {
+            content.BeginText();
+            content.SetFont(font, 100);
+            content.SetGlyphLayoutProcessor(processor);
+            content.NewLineAtOffset(10, 10);
+            content.ShowText("A\u030BA");
+            content.EndText();
+        }
+
+        using MemoryStream saved = new();
+        document.Save(saved);
+        using PDDocument reloaded = Loader.LoadPDF(saved.ToArray());
+        using BufferedImage image = new PDFRenderer(reloaded).RenderImage(0);
+
+        // PDFBOX-4951. At 100 pt the caps start at row 41 and each A advances 67 px.
+        // Sample inside each accent stroke and the second A's right foot.
+        Assert.True(HasInk(32, 45, 22, 33), "Missing left accent above the first A.");
+        Assert.True(HasInk(49, 62, 22, 33), "Missing right accent above the first A.");
+        Assert.True(HasInk(132, 144, 102, 110), "The mark displaced the following A.");
+
+        bool HasInk(int left, int right, int top, int bottom)
+        {
+            for (int y = top; y < bottom; y++)
+            {
+                for (int x = left; x < right; x++)
+                {
+                    if ((image.GetRgb(x, y) & 0xFFFFFF) < 0x808080)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
     }
 
     [Fact]
