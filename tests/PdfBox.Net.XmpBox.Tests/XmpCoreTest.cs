@@ -387,6 +387,56 @@ public class XmpCoreTest
     }
 
     [Fact]
+    public void ReorganizeAltOrderSkipsMissingLanguageAndKeepsOtherItemsInOrder()
+    {
+        XMPMetadata metadata = XMPMetadata.CreateXMPMetadata();
+        DublinCoreSchema schema = metadata.CreateAndAddDublinCoreSchema();
+        ComplexPropertyContainer alt = new();
+        schema.ReorganizeAltOrder(alt);
+        Assert.Empty(alt.GetAllProperties());
+
+        TextType first = new(metadata, null, null, XmpConstants.ListName, "First");
+        TextType second = new(metadata, null, null, XmpConstants.ListName, "Second");
+        TextType fallback = new(metadata, null, null, XmpConstants.ListName, "Default");
+        fallback.SetAttribute(new XmpAttribute("http://www.w3.org/XML/1998/namespace",
+            XmpConstants.LangName, XmpConstants.XDefault));
+        alt.AddProperty(first);
+        alt.AddProperty(second);
+        schema.ReorganizeAltOrder(alt);
+        Assert.Equal<AbstractField>([first, second], alt.GetAllProperties());
+
+        alt.AddProperty(fallback);
+        schema.ReorganizeAltOrder(alt);
+        schema.ReorganizeAltOrder(alt);
+        Assert.Equal<AbstractField>([fallback, first, second], alt.GetAllProperties());
+    }
+
+    [Fact]
+    public void LanguageAlternativesKeepDefaultFirstWhenEditingParsedMetadata()
+    {
+        string packet = ValidXmpPacket.Replace("<dc:format>application/pdf</dc:format>", """
+            <dc:title><rdf:Alt>
+              <rdf:li>Unlabelled</rdf:li>
+              <rdf:li xml:lang="fr">Titre</rdf:li>
+              <rdf:li xml:lang="x-default">Default</rdf:li>
+            </rdf:Alt></dc:title>
+            """);
+        XMPMetadata metadata = new DomXmpParser().Parse(Encoding.UTF8.GetBytes(packet));
+        DublinCoreSchema schema = Assert.IsType<DublinCoreSchema>(metadata.GetDublinCoreSchema());
+        schema.SetTitle("fr", "Nouveau");
+        schema.AddDescription("fr", "Texte");
+        schema.SetDescription("Text");
+
+        using MemoryStream output = new();
+        new XmpSerializer().Serialize(metadata, output, withXpacket: false);
+        XmlDocument xml = new();
+        xml.LoadXml(Encoding.UTF8.GetString(output.ToArray()));
+        XmlNodeList items = xml.GetElementsByTagName(XmpConstants.ListName, XmpConstants.RdfNamespace);
+        Assert.Equal(["Default", "Unlabelled", "Nouveau", "Text", "Texte"],
+            items.Cast<XmlElement>().Select(item => item.InnerText));
+    }
+
+    [Fact]
     public void TypedSchemaSettersSerializeExpectedValues()
     {
         XMPMetadata metadata = XMPMetadata.CreateXMPMetadata();

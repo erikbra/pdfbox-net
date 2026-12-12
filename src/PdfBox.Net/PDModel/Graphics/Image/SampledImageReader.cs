@@ -27,6 +27,7 @@
 
 namespace PdfBox.Net.PDModel.Graphics.Image;
 
+using System.Globalization;
 using PdfBox.Net.COS;
 using PdfBox.Net.Filter;
 using PdfBox.Net.PDModel.Graphics.Color;
@@ -35,12 +36,13 @@ using PdfBox.Net.PDModel.Graphics.Color;
 /// Reads a sampled image (raster) from a PDImage.
 /// </summary>
 /// <remarks>
-/// NOTE: This class is an adapted stub. Full sampled-image reading is not yet implemented
-/// for the .NET port (requires platform-specific imaging APIs).
+/// Unpacks 1- to 8-bit components into an interleaved RGB byte array.
 /// </remarks>
 internal sealed class SampledImageReader
 {
     private static ILogger<SampledImageReader> LOG => PdfBoxLogging.CreateLogger<SampledImageReader>();
+
+    internal const string SyspropImageSize = "org.apache.pdfbox.pdmodel.graphics.image.maximagesize";
 
     private SampledImageReader()
     {
@@ -52,13 +54,22 @@ internal sealed class SampledImageReader
     public static byte[] GetRGBImage(PDImageXObject image)
     {
         ArgumentNullException.ThrowIfNull(image);
+        // Check declared dimensions before invoking filters, then check any repaired values below.
+        PDColorSpace declaredColorSpace = image.GetColorSpace();
+        if (image.GetWidth() > 0 && image.GetHeight() > 0)
+        {
+            CheckRasterSize(image.GetWidth(), image.GetHeight(), declaredColorSpace.GetNumberOfComponents());
+        }
         (byte[] data, DecodeResult decodeResult) = image.DecodeImageData();
         COSDictionary decodeParameters = decodeResult.GetParameters();
-        PDColorSpace colorSpace = decodeResult.GetJPXColorSpace() as PDColorSpace ?? image.GetColorSpace();
+        PDColorSpace colorSpace = decodeResult.GetJPXColorSpace() as PDColorSpace ?? declaredColorSpace;
 
+        int width = decodeParameters.GetInt(COSName.WIDTH, image.GetWidth());
+        int height = decodeParameters.GetInt(COSName.HEIGHT, image.GetHeight());
+        CheckRasterSize(width, height, colorSpace.GetNumberOfComponents());
         return GetRGBImage(
-            decodeParameters.GetInt(COSName.WIDTH, image.GetWidth()),
-            decodeParameters.GetInt(COSName.HEIGHT, image.GetHeight()),
+            width,
+            height,
             decodeParameters.GetInt(COSName.BITS_PER_COMPONENT, image.GetBitsPerComponent()),
             colorSpace,
             data,
@@ -71,13 +82,11 @@ internal sealed class SampledImageReader
     public static byte[] GetRGBImage(PDImage image)
     {
         ArgumentNullException.ThrowIfNull(image);
-        return GetRGBImage(
-            image.GetWidth(),
-            image.GetHeight(),
-            image.GetBitsPerComponent(),
-            image.GetColorSpace(),
-            image.GetData(),
-            image.GetDecode());
+        int width = image.GetWidth();
+        int height = image.GetHeight();
+        PDColorSpace colorSpace = image.GetColorSpace();
+        CheckRasterSize(width, height, colorSpace.GetNumberOfComponents());
+        return GetRGBImage(width, height, image.GetBitsPerComponent(), colorSpace, image.GetData(), image.GetDecode());
     }
 
     private static byte[] GetRGBImage(
@@ -88,9 +97,9 @@ internal sealed class SampledImageReader
         byte[] imageData,
         COSArray? decodeArray)
     {
-        if (width <= 0 || height <= 0)
+        if (bitsPerComponent <= 0)
         {
-            throw new IOException("image width and height must be positive");
+            throw new IOException("image bits per component must be positive");
         }
 
         if (imageData.Length == 0)
@@ -98,13 +107,39 @@ internal sealed class SampledImageReader
             throw new IOException("Image stream is empty");
         }
 
-        if (bitsPerComponent is < 1 or > 8)
+        if (bitsPerComponent > 8)
         {
             throw new NotSupportedException(
                 $"SampledImageReader.GetRGBImage supports 1- to 8-bit images, not {bitsPerComponent}-bit images.");
         }
 
         return FromPackedSamples(colorSpace, imageData, width, height, bitsPerComponent, decodeArray);
+    }
+
+    private static void CheckRasterSize(int width, int height, int components)
+    {
+        if (width <= 0 || height <= 0 || components <= 0)
+        {
+            throw new IOException("image width, height and component count must be positive");
+        }
+
+        string? setting = Environment.GetEnvironmentVariable(SyspropImageSize);
+        long maxBytes = long.TryParse(setting, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture,
+            out long parsed) && parsed > 0 ? parsed : 1_000_000_000L;
+
+        // Bound both the source raster and the native RGB output, including packed grayscale.
+        // Divide before multiplying by the component count to avoid overflowing even a long.
+        int channels = Math.Max(3, components);
+        long pixels = (long)width * height;
+        if (pixels > maxBytes / channels)
+        {
+            throw new IOException($"Image storage size ({width} x {height} x {channels}) larger than {maxBytes}; " +
+                $"increase {SyspropImageSize} to override");
+        }
+        if (pixels > Array.MaxLength / channels)
+        {
+            throw new IOException("Image storage size exceeds the maximum .NET array length");
+        }
     }
 
     private static byte[] FromPackedSamples(
@@ -116,8 +151,8 @@ internal sealed class SampledImageReader
         COSArray? decodeArray)
     {
         int components = colorSpace.GetNumberOfComponents();
-        int rowBits = checked(width * components * bitsPerComponent);
-        int rowBytes = (rowBits + 7) / 8;
+        long rowBits = (long)width * components * bitsPerComponent;
+        int rowBytes = (int)((rowBits + 7) / 8);
         int expectedLength = checked(rowBytes * height);
         if (imageData.Length < expectedLength)
         {
@@ -138,7 +173,7 @@ internal sealed class SampledImageReader
         int dst = 0;
         for (int y = 0; y < height; y++)
         {
-            int bitOffset = y * rowBytes * 8;
+            long bitOffset = (long)y * rowBytes * 8;
             for (int x = 0; x < width; x++)
             {
                 for (int component = 0; component < components; component++)
@@ -163,13 +198,13 @@ internal sealed class SampledImageReader
         return rgb;
     }
 
-    private static int ReadBits(byte[] data, int bitOffset, int count)
+    private static int ReadBits(byte[] data, long bitOffset, int count)
     {
         int value = 0;
         for (int i = 0; i < count; i++)
         {
-            int absoluteBit = bitOffset + i;
-            int bit = (data[absoluteBit / 8] >> (7 - (absoluteBit % 8))) & 1;
+            long absoluteBit = bitOffset + i;
+            int bit = (data[absoluteBit / 8] >> (7 - (int)(absoluteBit % 8))) & 1;
             value = (value << 1) | bit;
         }
 

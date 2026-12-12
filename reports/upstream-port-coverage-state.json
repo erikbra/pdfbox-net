@@ -11,9 +11,9 @@
     "preflight": 116,
     "preflight-app": 0
   },
-  "upstream_head_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
-  "tracked_parity_baseline_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
-  "last_scan_utc": "2026-12-11T15:28:41.427Z",
+  "upstream_head_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+  "tracked_parity_baseline_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+  "last_scan_utc": "2026-12-12T19:47:36.248Z",
   "upstream_java_files_total": 1096,
   "mapped_java_files_total": 1096,
   "missing_java_files_total": 0,

@@ -1,0 +1,133 @@
+{
+  "issue": 981,
+  "upstream_repository": "apache/pdfbox",
+  "upstream_branch": "3.0",
+  "previous_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+  "source_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+  "last_checked_utc": "2026-12-12T19:47:35Z",
+  "upstream_commits_reviewed": 8,
+  "changed_paths": 5,
+  "status_counts": {
+    "in-sync": 3,
+    "needs-manual-sync": 2
+  },
+  "delta_status_counts": {
+    "in-sync": 5
+  },
+  "rows": [
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFont.java",
+      "target_path": "src/PdfBox.Net/PDModel/Font/PDCIDFont.cs",
+      "target_paths": [
+        "src/PdfBox.Net/PDModel/Font/PDCIDFont.cs",
+        "tests/PdfBox.Net.Tests/PDTrueTypeFontAndCIDType2Test.cs"
+      ],
+      "previous_sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+      "new_sync_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+      "source_commit": "10950c29006e36cfba48e74d4031784e31562cbf",
+      "sync_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+      "port_mode": "adapted",
+      "status": "in-sync",
+      "result_status": "in-sync",
+      "delta_status": "in-sync",
+      "conflict_type": "semantic-divergence",
+      "local_region_count": 0,
+      "last_checked_utc": "2026-12-12T19:47:35Z",
+      "note": "PDFBOX-6319 separates DW2 defaults from W2 parsing. The native loop advances past malformed non-numeric entries and keeps explicit metrics ahead of compact ranges.",
+      "sync_note": "PDFBOX-6319 separates DW2 defaults from W2 parsing. The native loop advances past malformed non-numeric entries and keeps explicit metrics ahead of compact ranges.",
+      "upstream_test_parity": "No Java test changed for this class. Native checks in PDTrueTypeFontAndCIDType2Test.",
+      "upstream_change": "M"
+    },
+    {
+      "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/image/SampledImageReader.java",
+      "target_path": "src/PdfBox.Net/PDModel/Graphics/Image/SampledImageReader.cs",
+      "target_paths": [
+        "src/PdfBox.Net/PDModel/Graphics/Image/SampledImageReader.cs",
+        "tests/PdfBox.Net.Tests/SampledImageReaderTest.cs"
+      ],
+      "previous_sync_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
+      "new_sync_commit": null,
+      "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
+      "sync_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
+      "port_mode": "adapted",
+      "status": "needs-manual-sync",
+      "result_status": "needs-manual-sync",
+      "delta_status": "in-sync",
+      "conflict_type": "semantic-divergence",
+      "local_region_count": 0,
+      "last_checked_utc": "2026-12-12T19:47:35Z",
+      "note": "PDFBOX-6410 bounds source components and the expanded RGB buffer, checks positive dimensions and bit depth, and uses long row and bit offsets. Java raw rasters and provider-level subsampling checks from #974 remain outside the packed-sample reader.",
+      "sync_note": "PDFBOX-6410 bounds source components and the expanded RGB buffer, checks positive dimensions and bit depth, and uses long row and bit offsets. Java raw rasters and provider-level subsampling checks from #974 remain outside the packed-sample reader.",
+      "upstream_test_parity": "No Java test changed for this class. Native checks in SampledImageReaderTest.",
+      "upstream_change": "M"
+    },
+    {
+      "source_path": "pdfbox/src/test/java/org/apache/pdfbox/cos/TestCOSString.java",
+      "target_path": "tests/PdfBox.Net.Tests/TestCOSString.cs",
+      "target_paths": [
+        "tests/PdfBox.Net.Tests/TestCOSString.cs"
+      ],
+      "previous_sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+      "new_sync_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+      "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+      "sync_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+      "port_mode": "adapted",
+      "status": "in-sync",
+      "result_status": "in-sync",
+      "delta_status": "in-sync",
+      "conflict_type": "none",
+      "local_region_count": 0,
+      "last_checked_utc": "2026-12-12T19:47:35Z",
+      "note": "Adds the PDFBOX-6321 double-padded hexadecimal assertion and the single-padded example to TestGetString.",
+      "sync_note": "Adds the PDFBOX-6321 double-padded hexadecimal assertion and the single-padded example to TestGetString.",
+      "upstream_test_parity": "converted",
+      "upstream_change": "M"
+    },
+    {
+      "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdfparser/PDFStreamParserTest.java",
+      "target_path": "tests/PdfBox.Net.Tests/PDFStreamParserTest.cs",
+      "target_paths": [
+        "tests/PdfBox.Net.Tests/PDFStreamParserTest.cs",
+        "src/PdfBox.Net/PdfParser/PDFStreamParser.cs"
+      ],
+      "previous_sync_commit": null,
+      "new_sync_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+      "source_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+      "sync_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+      "port_mode": "adapted",
+      "status": "in-sync",
+      "result_status": "in-sync",
+      "delta_status": "in-sync",
+      "conflict_type": "semantic-divergence",
+      "local_region_count": 0,
+      "last_checked_utc": "2026-12-12T19:47:35Z",
+      "note": "Ports PDFBOX-6412 using two native page content streams and asserts the complete image data. Also checks binary lookahead, truncated markers and following operators on sequential input.",
+      "sync_note": "Ports PDFBOX-6412 using two native page content streams and asserts the complete image data. Also checks binary lookahead, truncated markers and following operators on sequential input.",
+      "upstream_test_parity": "converted",
+      "upstream_change": "M"
+    },
+    {
+      "source_path": "xmpbox/src/main/java/org/apache/xmpbox/schema/XMPSchema.java",
+      "target_path": "src/PdfBox.Net.XmpBox/XmpBox/Schema/XMPSchema.cs",
+      "target_paths": [
+        "src/PdfBox.Net.XmpBox/XmpBox/Schema/XMPSchema.cs",
+        "tests/PdfBox.Net.XmpBox.Tests/XmpCoreTest.cs"
+      ],
+      "previous_sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+      "new_sync_commit": null,
+      "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+      "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+      "port_mode": "adapted",
+      "status": "needs-manual-sync",
+      "result_status": "needs-manual-sync",
+      "delta_status": "in-sync",
+      "conflict_type": "semantic-divergence",
+      "local_region_count": 0,
+      "last_checked_utc": "2026-12-12T19:47:35Z",
+      "note": "PDFBOX-6321 orders x-default first with missing language attributes in typed and XML alternatives. Parsed descriptions remain attached to the private metadata tree. The Java date-list and merge operations deferred in #974 remain open.",
+      "sync_note": "PDFBOX-6321 orders x-default first with missing language attributes in typed and XML alternatives. Parsed descriptions remain attached to the private metadata tree. The Java date-list and merge operations deferred in #974 remain open.",
+      "upstream_test_parity": "No Java test changed for this class. Native checks in XmpCoreTest.",
+      "upstream_change": "M"
+    }
+  ]
+}

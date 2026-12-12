@@ -824,7 +824,7 @@
     "upstream_tests_added": true,
     "upstream_tests_pending": false,
     "compiles_after_change": true,
-    "note": "Expanded focused xUnit coverage for schema creation/lookup registration and deterministic schema roundtrip serialization/parsing."
+    "note": "Native XMP schema tests cover missing language attributes, empty containers, idempotent default ordering, and editing and serializing parsed language alternatives."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/Loader.java",
@@ -4559,7 +4559,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Literal carriage-return roundtrip regression."
+    "note": "Adds the PDFBOX-6321 double-padded hexadecimal assertion and the single-padded example to TestGetString."
   },
   {
     "source_path": "pdfbox/src/test/java/org/apache/pdfbox/cos/UnmodifiableCOSDictionaryTest.java",
@@ -4883,7 +4883,7 @@
     "upstream_tests_added": false,
     "upstream_tests_pending": true,
     "compiles_after_change": true,
-    "note": "Adapted base schema abstraction for namespace/prefix identity, rdf:about handling, and description-element persistence used by parser/serializer registration flows."
+    "note": "PDFBOX-6321 orders x-default first with missing language attributes in typed and XML alternatives. Parsed descriptions remain attached to the private metadata tree. The Java date-list and merge operations deferred in #974 remain open."
   },
   {
     "source_path": "xmpbox/src/main/java/org/apache/xmpbox/schema/XMPSchemaFactory.java",
@@ -6492,11 +6492,13 @@
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfparser/PDFStreamParser.java",
     "target_path": "src/PdfBox.Net/PdfParser/PDFStreamParser.cs",
-    "normalization_applied": false,
-    "change_categories": [],
+    "normalization_applied": true,
+    "change_categories": [
+      "Native stream handling and bounded lookahead"
+    ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Reuses the native matched literal line ending and inline image EOF fixes while preserving the port’s stream and token interface."
+    "note": "PDFBOX-6412 accepts EI directly after the last sample, checks the following bytes for binary data, and retains following operators on sequential streams. A line break added by the native writer remains excluded from image data."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDDocumentNameDictionary.java",
@@ -6657,7 +6659,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Ports compact horizontal and vertical metrics ranges, explicit-width precedence and average width logic; uses the native resource-bound font adapter."
+    "note": "PDFBOX-6319 separates DW2 defaults from W2 parsing. The native loop advances past malformed non-numeric entries and keeps explicit metrics ahead of compact ranges."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
@@ -6941,7 +6943,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Java removes ByteBuffer allocation from the 8-bit subsample row copy. Native reader samples packed components rather than the Java bank-buffer implementation. Dedicated provider-level parity testing of this optimization remains open."
+    "note": "PDFBOX-6410 bounds source components and the expanded RGB buffer, checks positive dimensions and bit depth, and uses long row and bit offsets. Java raw rasters and provider-level subsampling checks from #974 remain outside the packed-sample reader."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/GouraudShadingContext.java",
@@ -7514,5 +7516,38 @@
     "semantic_risk": "medium",
     "compiles_after_change": true,
     "note": "Adds the truncated end packet regression. Other Java property-model tests have no native typed parser equivalent."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdfparser/PDFStreamParserTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/PDFStreamParserTest.cs",
+    "normalization_applied": true,
+    "compiles_after_change": true,
+    "note": "Ports PDFBOX-6412 using two native page content streams and asserts the complete image data. Also checks binary lookahead, truncated markers and following operators on sequential input.",
+    "semantic_risk": "low",
+    "change_categories": [
+      "xUnit regression coverage"
+    ]
+  },
+  {
+    "source_path": null,
+    "target_path": "tests/PdfBox.Net.Tests/SampledImageReaderTest.cs",
+    "normalization_applied": true,
+    "compiles_after_change": true,
+    "note": "Native PDFBOX-6410 tests for the default limit, positive overrides, RGB expansion, CMYK samples, invalid dimensions and bit depths, and extreme products. The environment setting is restored after each isolated test.",
+    "semantic_risk": "low",
+    "change_categories": [
+      "xUnit regression coverage"
+    ]
+  },
+  {
+    "source_path": null,
+    "target_path": "tests/PdfBox.Net.Tests/PDTrueTypeFontAndCIDType2Test.cs",
+    "normalization_applied": true,
+    "compiles_after_change": true,
+    "note": "Native CID regression for DW2 defaults, compact W2 ranges, explicit metrics, and malformed entries alongside the TrueType fixture checks.",
+    "semantic_risk": "low",
+    "change_categories": [
+      "xUnit regression coverage"
+    ]
   }
 ]

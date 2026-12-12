@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "generated_at_utc": "2026-12-11T15:31:38Z",
-  "upstream_root": "/private/tmp/pdfbox-974-audit.2FcyHJ/apache",
-  "upstream_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
-  "pdfbox_net_commit": "8b9ddc66df3212198c636a8da0dd024b9c90dcdc",
+  "generated_at_utc": "2026-12-12T19:46:53Z",
+  "upstream_root": "/Users/erik/.codex/worktrees/pdfbox-981-sync/pdfbox-net/artifacts/pdfbox-java",
+  "upstream_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+  "pdfbox_net_commit": "dc285ac32aa314861f7f18f23009a9943e9e1399",
   "scope": {
     "modules": [
       "io",
@@ -20,9 +20,9 @@
     "matched_types": 585,
     "same_name_matched_types": 579,
     "java_members": 6309,
-    "matched_members": 5425,
+    "matched_members": 5426,
     "arity_drift_members": 41,
-    "missing_members": 843,
+    "missing_members": 842,
     "csharp_extra_members": 1718,
     "nonpublic_or_replacement_types": 2,
     "renamed_public_types": 6,
@@ -73,9 +73,9 @@
       "same_name_matched_types": 63,
       "matched_types": 65,
       "java_members": 945,
-      "matched_members": 591,
+      "matched_members": 592,
       "arity_drift_members": 4,
-      "missing_members": 350,
+      "missing_members": 349,
       "csharp_extra_members": 135,
       "renamed_public_types": 2,
       "nonpublic_or_replacement_types": 0,
@@ -387,9 +387,9 @@
       "same_name_matched_types": 15,
       "matched_types": 15,
       "java_members": 602,
-      "matched_members": 267,
+      "matched_members": 268,
       "arity_drift_members": 3,
-      "missing_members": 332,
+      "missing_members": 331,
       "csharp_extra_members": 33,
       "renamed_public_types": 0,
       "nonpublic_or_replacement_types": 0,
@@ -76241,11 +76241,11 @@
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
       "java_member_count": 54,
-      "missing_member_count": 46,
-      "matched_member_count": 5,
+      "missing_member_count": 45,
+      "matched_member_count": 6,
       "arity_drift_count": 3,
       "csharp_type": "PdfBox.Net.XmpBox.Schema.XMPSchema",
-      "csharp_member_count": 14,
+      "csharp_member_count": 15,
       "csharp_extra_member_count": 9,
       "csharp_targets": [
         {
@@ -77063,18 +77063,9 @@
           "java_name": "reorganizeAltOrder",
           "java_arity": 1,
           "java_visibility": "public",
-          "status": "missing",
-          "matched_via": null,
-          "signature": "public void reorganizeAltOrder(ComplexPropertyContainer alt)",
-          "api_review": {
-            "key": "member|xmpbox/src/main/java/org/apache/xmpbox/schema/XMPSchema.java|org.apache.xmpbox.schema.XMPSchema|method|reorganizeAltOrder|1|missing",
-            "state": "reviewed",
-            "disposition": "intentional-dotnet-adaptation",
-            "note": "Base schema constructors and property helpers are intentionally consolidated around C# XML helpers and derived schema factories; XMP storage behavior is covered without preserving every Java overload name.",
-            "issue": 502,
-            "reviewed_at_utc": "2026-06-26T22:54:12Z",
-            "reviewed_by": "Codex"
-          }
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public void reorganizeAltOrder(ComplexPropertyContainer alt)"
         },
         {
           "java_kind": "method",
@@ -81727,8 +81718,8 @@
       "java_type": "org.apache.xmpbox.schema.XMPSchema",
       "csharp_type": "PdfBox.Net.XmpBox.Schema.XMPSchema",
       "java_member_count": 54,
-      "missing_member_count": 46,
-      "matched_member_count": 5,
+      "missing_member_count": 45,
+      "matched_member_count": 6,
       "arity_drift_count": 3
     },
     {
@@ -99988,28 +99979,6 @@
       "family": "schema",
       "java_type": "org.apache.xmpbox.schema.XMPSchema",
       "java_kind": "method",
-      "java_name": "reorganizeAltOrder",
-      "java_arity": 1,
-      "java_visibility": "public",
-      "status": "missing",
-      "matched_via": null,
-      "signature": "public void reorganizeAltOrder(ComplexPropertyContainer alt)",
-      "api_review": {
-        "key": "member|xmpbox/src/main/java/org/apache/xmpbox/schema/XMPSchema.java|org.apache.xmpbox.schema.XMPSchema|method|reorganizeAltOrder|1|missing",
-        "state": "reviewed",
-        "disposition": "intentional-dotnet-adaptation",
-        "note": "Base schema constructors and property helpers are intentionally consolidated around C# XML helpers and derived schema factories; XMP storage behavior is covered without preserving every Java overload name.",
-        "issue": 502,
-        "reviewed_at_utc": "2026-06-26T22:54:12Z",
-        "reviewed_by": "Codex"
-      }
-    },
-    {
-      "source_path": "xmpbox/src/main/java/org/apache/xmpbox/schema/XMPSchema.java",
-      "module": "xmpbox",
-      "family": "schema",
-      "java_type": "org.apache.xmpbox.schema.XMPSchema",
-      "java_kind": "method",
       "java_name": "setAbout",
       "java_arity": 1,
       "java_visibility": "public",
@@ -100699,16 +100668,16 @@
       "not-applicable"
     ],
     "raw": {
-      "missing_members": 843,
+      "missing_members": 842,
       "arity_drift_members": 41,
       "type_name_or_visibility_gaps": 8,
-      "total": 892
+      "total": 891
     },
     "reviewed": {
-      "missing_members": 843,
+      "missing_members": 842,
       "arity_drift_members": 41,
       "type_name_or_visibility_gaps": 8,
-      "total": 892
+      "total": 891
     },
     "unreviewed": {
       "missing_members": 0,
@@ -100718,7 +100687,7 @@
     },
     "disposition_counts": {
       "behavior-covered": 107,
-      "intentional-dotnet-adaptation": 694,
+      "intentional-dotnet-adaptation": 693,
       "internal-by-design": 66,
       "not-applicable": 25
     },
