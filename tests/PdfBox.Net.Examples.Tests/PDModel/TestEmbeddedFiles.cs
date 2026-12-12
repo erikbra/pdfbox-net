@@ -1,6 +1,6 @@
 // PDFBOX_SOURCE_PATH: examples/src/test/java/org/apache/pdfbox/examples/pdmodel/TestEmbeddedFiles.java
 // PDFBOX_SOURCE_COMMIT: eeb5d611e0cea8beac3d7025a4dbccbef51d5caf
-// PORT_MODE: mechanical
+// PORT_MODE: adapted
 // PORT_LAST_SYNC_COMMIT: eeb5d611e0cea8beac3d7025a4dbccbef51d5caf
 
 /*
@@ -22,6 +22,7 @@
 
 using System.Text;
 using PdfBox.Net;
+using PdfBox.Net.COS;
 using PdfBox.Net.Examples.PDModel;
 using PdfBox.Net.PDModel;
 using PdfBox.Net.PDModel.Common;
@@ -31,15 +32,7 @@ namespace PdfBox.Net.Examples.Tests.PDModel;
 
 /// <summary>
 /// Test for EmbeddedFiles, ExtractEmbeddedFiles and CreatePortableCollection examples.
-/// Ported from TestEmbeddedFiles.java — adapted because:
-/// <list type="bullet">
-///   <item>EmbeddedFiles omits page-level text drawing (PDType1Font not yet ported) but the
-///         embedded-file structure is fully functional; tests verify the PDF structure by
-///         loading it with Loader rather than via ExtractEmbeddedFiles.</item>
-///   <item>The .NET port of ExtractEmbeddedFiles uses the name-tree key as the output
-///         filename (not the embedded file spec's filename as Java does), so the
-///         round-trip via ExtractEmbeddedFiles is not tested here.</item>
-/// </list>
+/// The portable collection test also checks the PDF dictionaries after reload.
 /// </summary>
 public class TestEmbeddedFiles
 {
@@ -92,40 +85,75 @@ public class TestEmbeddedFiles
     }
 
     /// <summary>
-    /// Verifies that CreatePortableCollection.DoIt() creates a PDF containing two embedded
-    /// files with the expected content.
+    /// Verifies the collection schema, sort order and both attachment records after reload.
     /// </summary>
     [Fact]
     public void TestCreatePortableCollectionStructure()
     {
-        string outputFile = Path.Combine(OutputDir, $"PortableCollection-{Guid.NewGuid():N}.pdf");
-
-        CreatePortableCollection.Main(new string[] { outputFile });
-
-        Assert.True(File.Exists(outputFile));
-
-        using (PDDocument doc = Loader.LoadPDF(outputFile))
+        DirectoryInfo directory = Directory.CreateTempSubdirectory("pdfbox-collection-");
+        string outputFile = Path.Combine(directory.FullName, "PortableCollection.pdf");
+        try
         {
-            PDDocumentNameDictionary names = new PDDocumentNameDictionary(doc.GetDocumentCatalog());
+            string[] args = { outputFile };
+            CreatePortableCollection.Main(args);
+            ExtractEmbeddedFiles.Main(args);
+            Assert.Equal("This is the contents of the first embedded file",
+                File.ReadAllText(Path.Combine(directory.FullName, "Test1.txt"), Encoding.ASCII));
+            Assert.Equal("This is the contents of the second embedded file",
+                File.ReadAllText(Path.Combine(directory.FullName, "Test2.txt"), Encoding.ASCII));
+
+            using PDDocument doc = Loader.LoadPDF(outputFile);
+            PDDocumentCatalog catalog = doc.GetDocumentCatalog();
+            Assert.Equal("1.7", catalog.GetVersion());
+            Assert.Equal(PageMode.UseAttachments, catalog.GetPageMode());
+            COSDictionary catalogDict = Assert.IsType<COSDictionary>(catalog.GetCOSObject());
+            COSDictionary collection = Assert.IsType<COSDictionary>(catalogDict.GetDictionaryObject("Collection"));
+            Assert.Equal("Collection", collection.GetNameAsString(COSName.TYPE));
+            Assert.Equal("D", collection.GetNameAsString("View"));
+            COSDictionary schema = Assert.IsType<COSDictionary>(collection.GetDictionaryObject("Schema"));
+            Assert.Equal("CollectionSchema", schema.GetNameAsString(COSName.TYPE));
+            AssertField(schema, "fieldone", "S", 1, "field header one (description)");
+            AssertField(schema, "fieldtwo", "S", 2, "field header two (name)");
+            AssertField(schema, "fieldthree", "N", 3, "field header three (size)");
+            COSDictionary sort = Assert.IsType<COSDictionary>(collection.GetDictionaryObject("Sort"));
+            Assert.Equal("CollectionSort", sort.GetNameAsString(COSName.TYPE));
+            Assert.Equal("fieldtwo", sort.GetNameAsString(COSName.S));
+            Assert.Equal("true", sort.GetString(COSName.A));
+
+            PDDocumentNameDictionary names = new PDDocumentNameDictionary(catalog);
             PDEmbeddedFilesNameTreeNode? efTree = names.GetEmbeddedFiles();
             Assert.NotNull(efTree);
-
             var allFiles = new List<(string Key, PDComplexFileSpecification Spec)>();
             CollectFiles(efTree, allFiles);
-
             Assert.Equal(2, allFiles.Count);
-
-            string[] contents = allFiles
-                .Select(e => e.Spec.GetEmbeddedFile())
-                .Where(ef => ef != null)
-                .Select(ef => Encoding.Latin1.GetString(ef!.ToByteArray()))
-                .ToArray();
-
-            Assert.Contains("This is the contents of the first embedded file", contents);
-            Assert.Contains("This is the contents of the second embedded file", contents);
+            AssertItem(Assert.Single(allFiles, e => e.Key == "Attachment 1").Spec, "Test1.txt", "first");
+            AssertItem(Assert.Single(allFiles, e => e.Key == "Attachment 2").Spec, "Test2.txt", "second");
         }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
 
-        File.Delete(outputFile);
+    private static void AssertField(COSDictionary schema, string key, string subtype, int order, string header)
+    {
+        COSDictionary field = Assert.IsType<COSDictionary>(schema.GetDictionaryObject(key));
+        Assert.Equal("CollectionField", field.GetNameAsString(COSName.TYPE));
+        Assert.Equal(subtype, field.GetNameAsString(COSName.SUBTYPE));
+        Assert.Equal(order, field.GetInt("O"));
+        Assert.Equal(header, field.GetString(COSName.N));
+    }
+
+    private static void AssertItem(PDComplexFileSpecification spec, string filename, string ordinal)
+    {
+        PDEmbeddedFile? file = spec.GetEmbeddedFile();
+        Assert.NotNull(file);
+        Assert.Equal(filename, spec.GetFile());
+        COSDictionary item = Assert.IsType<COSDictionary>(spec.GetCOSObject().GetDictionaryObject("CI"));
+        Assert.Equal("CollectionItem", item.GetNameAsString(COSName.TYPE));
+        Assert.Equal($"The {ordinal} file", item.GetString("fieldone"));
+        Assert.Equal(filename, item.GetString("fieldtwo"));
+        Assert.Equal(file.ToByteArray().Length, item.GetInt("fieldthree"));
     }
 
     private static void CollectFiles(

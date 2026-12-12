@@ -48,10 +48,44 @@ public class PDAttributeObjectTest
         };
 
         root.SetRoleMap(roleMap);
+        COSDictionary stored = Assert.IsType<COSDictionary>(root.GetCOSObject().GetDictionaryObject("RoleMap"));
+        Assert.Equal(COSName.GetPDFName("H1"), stored.GetDictionaryObject("MyHeading"));
         Dictionary<string, object> resolved = root.GetRoleMap();
 
         Assert.Equal("H1", Assert.IsType<string>(resolved["MyHeading"]));
         Assert.Equal("P", Assert.IsType<string>(resolved["MyParagraph"]));
+    }
+
+    [Fact]
+    public void StructureTreeRoot_RoleMap_ReadsIndirectNamesAndStringsAsASnapshot()
+    {
+        PDStructureTreeRoot root = new();
+        COSDictionary stored = new();
+        stored.SetItem("Heading", new COSObject(COSName.GetPDFName("H1")));
+        stored.SetString("Paragraph", "P");
+        root.GetCOSObject().SetItem("RoleMap", stored);
+
+        Dictionary<string, object> roles = root.GetRoleMap();
+        Assert.Equal("H1", roles["Heading"]);
+        Assert.Equal("P", roles["Paragraph"]);
+
+        roles.Remove("Heading");
+        Assert.Equal("H1", root.GetRoleMap()["Heading"]);
+    }
+
+    [Fact]
+    public void StructureTreeRoot_RoleMap_MissingMapStaysAbsentUntilSet()
+    {
+        PDStructureTreeRoot root = new();
+        Dictionary<string, object> roles = root.GetRoleMap();
+        Assert.Empty(roles);
+        roles["Heading"] = "H1";
+        Assert.Null(root.GetCOSObject().GetDictionaryObject("RoleMap"));
+
+        root.SetRoleMap(new Dictionary<string, string> { ["Heading"] = "H1" });
+        root.SetRoleMap(new Dictionary<string, string>());
+        Assert.Null(root.GetCOSObject().GetDictionaryObject("RoleMap"));
+        Assert.Empty(root.GetRoleMap());
     }
 
     [Fact]
