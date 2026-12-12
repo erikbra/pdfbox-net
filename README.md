@@ -56,7 +56,6 @@ packages, examples, tests, and development tools:
 | `PdfBox.Net.Cryptography` | Optional BouncyCastle-backed public-key security provider |
 | `PdfBox.Net.SkiaSharp` | Complete SkiaSharp rendering backend |
 | `PdfBox.Net.SystemDrawing` | Windows `System.Drawing` helpers and print-spooler backend |
-| `PdfBox.Net.ImageSharp` | ImageSharp backend experiment |
 | `PdfBox.Net.MauiGraphics` | Microsoft.Maui.Graphics backend experiment |
 | `PdfBox.Net.Tools` | `pdfbox` .NET global tool facade over `PdfBox.Net.Tools.PDFBox` |
 | `PdfBox.Net.Examples` | Ported Apache PDFBox examples; non-packable by default |
