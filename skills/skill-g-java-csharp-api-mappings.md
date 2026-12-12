@@ -380,7 +380,7 @@ Preferred structure:
 
 Rules:
 - Keep core `PdfBox.Net` free of backend-native public types such as `SKBitmap`,
-  `SKCanvas`, `System.Drawing.Image`, or ImageSharp image types.
+  `SKCanvas`, or `System.Drawing.Image`.
 - Put backend-native APIs in optional packages, e.g. `PdfBox.Net.SkiaSharp` or
   `PdfBox.Net.SystemDrawing`, as extension methods or backend-specific helpers.
 - Use a small peer/SPI boundary from core to backend implementation, such as

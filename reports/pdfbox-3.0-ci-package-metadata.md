@@ -63,7 +63,6 @@ The intended package set is:
 | `PdfBox.Net.Cryptography` | BouncyCastle-backed cryptography provider |
 | `PdfBox.Net.SkiaSharp` | SkiaSharp rendering backend |
 | `PdfBox.Net.SystemDrawing` | Windows System.Drawing helpers and print backend |
-| `PdfBox.Net.ImageSharp` | ImageSharp rendering/backend experiment |
 | `PdfBox.Net.MauiGraphics` | Microsoft.Maui.Graphics rendering/backend experiment |
 | `PdfBox.Net.Tools` | `pdfbox` .NET global tool facade for Apache PDFBox 3.0 CLI commands |
 
