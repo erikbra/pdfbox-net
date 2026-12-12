@@ -76,6 +76,9 @@ mapping between Apache PDFBox's new AWT/FOP glyph-layout modules and the
 SkiaSharp/HarfBuzz implementation in PDFBox.Net, including branch support and
 the `release/3.0` backport scope.
 
+See [Reading and rendering large PDFs](docs/large-file-memory.md) for the
+seekable read-only loader, scratch storage and memory limits.
+
 ## Logging
 
 PdfBox.Net exposes provider-neutral logging through `Microsoft.Extensions.Logging`
