@@ -130,7 +130,9 @@
         "PDFBOX-3042-003177-p2.pdf",
         "PDFBOX-3067-negativeTf.pdf",
         "PDFBOX-4372-2DAYCLVOFG3FTVO4RMAJJL3VTPNYDFRO-p4_reduced.pdf",
-        "PDFBOX-5838-0024320-reduced.pdf"
+        "PDFBOX-5838-0024320-reduced.pdf",
+        "pdfbox-6201-1.pdf",
+        "pdfbox-6201-2.pdf"
       ]
     }
   ]
