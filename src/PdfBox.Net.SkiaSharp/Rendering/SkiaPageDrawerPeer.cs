@@ -59,7 +59,7 @@ namespace PdfBox.Net.Rendering;
 /// Path fill/stroke, images, text, form XObjects, annotation appearances,
 /// and conservative shading/pattern fallbacks are implemented.
 /// </summary>
-internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
+internal partial class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
 {
     private static ILogger<SkiaPageDrawerPeer> LOG => PdfBoxLogging.CreateLogger<SkiaPageDrawerPeer>();
 
@@ -158,13 +158,14 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         }
 
         _fallbackTypefaces.Clear();
+        ClearProcessPaints();
     }
 
     public void DrawPage(Graphics2D graphics, PDRectangle pageSize)
     {
         _graphics = graphics ?? throw new ArgumentNullException(nameof(graphics));
         _pageGraphics = graphics;
-        _processPaints.Clear();
+        ClearProcessPaints();
         _xform = graphics.GetTransform();
         ArgumentNullException.ThrowIfNull(pageSize);
         _pageHeightPt = pageSize.GetHeight();
@@ -737,6 +738,11 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
 
         using SKPaint paint = CreateShadingPaint(shading, GetGraphicsState());
         using SKPaint shapePaint = CreateShapePaint(paint);
+        if (_transparencyGroupCompositor is null && _graphics.GetSkiaCanvas() is { } page &&
+            shading is PDShadingType3 radial && TryDrawProcessGradient(page, radial, bounds, paint, shapePaint))
+        {
+            return;
+        }
         DrawWithCurrentClip(
             canvas => canvas.DrawRect(bounds, paint),
             canvas => canvas.DrawRect(bounds, shapePaint));
@@ -1132,76 +1138,33 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
 
     // ── SkiaSharp helpers ─────────────────────────────────────────────────────
 
-    private readonly List<ProcessPaint> _processPaints = [];
-    private readonly Dictionary<COSDictionary, bool> _overprintResources = [];
-    private Graphics2D? _pageGraphics;
+    // Keep identical device-space sample positions across all descendants.
+    // The prime lattice size avoids repeating rows and diagonal alignments.
+    private const int SampleCount = 127;
+    private static readonly UInt128 AllSamples = (UInt128.One << SampleCount) - 1;
 
-    // A NaN component means the paint does not write this plate. Keep the original
-    // floats until after applying the write mask: very small nonzero inks still write.
-    private sealed record ProcessPaint(int Left, int Top, int Width, byte[] Coverage, float[] Ink)
+    private static UInt128 CoverageMask(SKPath outline, int x, int y)
     {
-        internal byte CoverageAt(int x, int y)
+        UInt128 mask = 0;
+        for (int i = 0; i < SampleCount; i++)
         {
-            x -= Left;
-            y -= Top;
-            return (uint)x < Width && (uint)y < Coverage.Length / Width ? Coverage[y * Width + x] : (byte)0;
-        }
-    }
-
-    private bool MayOverprint()
-    {
-        if (!ReferenceEquals(_graphics, _pageGraphics) || GetResources() is not { } resources)
-        {
-            return false;
-        }
-
-        COSDictionary dictionary = resources.GetCOSObject();
-        if (!_overprintResources.TryGetValue(dictionary, out bool enabled))
-        {
-            COSDictionary? group = ((COSDictionary)Page.GetCOSObject()).GetCOSDictionary(COSName.GetPDFName("Group"));
-            enabled = (group is null || (!group.GetBoolean(COSName.K, false) &&
-                        group.GetDictionaryObject(COSName.CS) is COSName name && name.GetName() == "DeviceCMYK")) &&
-                resources.GetExtGStateNames().Any(key => resources.GetExtGState(key) is { } state &&
-                    (state.GetStrokingOverprintControl() || state.GetNonStrokingOverprintControl()));
-            _overprintResources[dictionary] = enabled;
-        }
-        return enabled;
-    }
-
-    private static float[]? GetProcessInks(PDColor color, bool overprint, int mode)
-    {
-        float[] components = color.GetComponents();
-        if (color.GetColorSpace() is PDDeviceCMYK && components.Length == 4)
-        {
-            for (int i = 0; i < 4; i++)
+            // Rank-1 lattice with a step close to the golden ratio conjugate.
+            if (outline.Contains(x + (i + 0.5f) / SampleCount,
+                y + ((79 * i) % SampleCount + 0.5f) / SampleCount))
             {
-                float ink = Math.Clamp(components[i], 0f, 1f);
-                components[i] = overprint && mode == 1 && ink == 0f ? float.NaN : ink;
-            }
-            return components;
-        }
-
-        if (overprint && color.GetColorSpace() is PDSeparation separation && components.Length == 1)
-        {
-            int plate = separation.GetColorantName() switch
-            {
-                "Cyan" => 0, "Magenta" => 1, "Yellow" => 2, "Black" => 3, _ => -1
-            };
-            if (plate >= 0)
-            {
-                float[] inks = [float.NaN, float.NaN, float.NaN, float.NaN];
-                inks[plate] = Math.Clamp(components[0], 0f, 1f);
-                return inks;
+                mask |= UInt128.One << i;
             }
         }
-        return null;
+        return mask;
     }
 
     private void DrawPathWithCurrentClip(SKPath path, SKPaint paint, PDColor color, bool trackEdges = false)
     {
         using SKPaint shape = CreateShapePaint(paint);
-        if (_transparencyGroupCompositor is null && _graphics?.GetSkiaCanvas() is { } canvas &&
-            !PrepareProcessPaint(canvas, path, paint, shape, color))
+        List<ProcessPixel>? edges = null;
+        SKCanvas? canvas = _graphics?.GetSkiaCanvas();
+        if (_transparencyGroupCompositor is null && canvas is not null &&
+            !PrepareProcessPaint(canvas, path, paint, shape, color, out edges))
         {
             return;
         }
@@ -1209,127 +1172,7 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
             target => target.DrawPath(path, paint),
             target => target.DrawPath(path, shape),
             color, path: trackEdges ? path : null, shapePaint: trackEdges ? shape : null);
-    }
-
-    private bool PrepareProcessPaint(SKCanvas canvas, SKPath path, SKPaint paint, SKPaint shape, PDColor color)
-    {
-        PDGraphicsState state = GetGraphicsState();
-        bool stroke = paint.Style == SKPaintStyle.Stroke;
-        if (color.GetColorSpace() is not (PDDeviceCMYK or PDSeparation) ||
-            state.GetBlendMode() != BlendMode.NORMAL || state.GetSoftMask() is not null ||
-            (stroke ? state.GetAlphaConstant() : state.GetNonStrokeAlphaConstant()) != 1f ||
-            !MayOverprint() ||
-            GetProcessInks(color, stroke ? state.IsOverprint() : state.IsNonStrokingOverprint(),
-                state.GetOverprintMode()) is not { } ink)
-        {
-            _processPaints.Clear();
-            return true;
-        }
-
-        // No process plate is written by DeviceCMYK white in OPM 1, even
-        // when the preceding content has no retained process samples.
-        if (ink.All(float.IsNaN))
-        {
-            return false;
-        }
-
-        // Rasterize the same path, stroke and clips at the actual output resolution.
-        // Limit retained masks to a bounded recent history. Missing backdrop samples
-        // fall back to normal rendering; never infer CMYK from rendered RGB.
-        SKMatrix matrix = canvas.TotalMatrix;
-        SKRect bounds = path.Bounds;
-        if (stroke)
-        {
-            float padding = paint.StrokeWidth * Math.Max(1f, paint.StrokeMiter);
-            bounds.Inflate(padding, padding);
-        }
-        bounds = matrix.MapRect(bounds);
-        bounds.Inflate(1, 1);
-        SKRectI clip = canvas.DeviceClipBounds;
-        int left = Math.Max(clip.Left, (int)MathF.Floor(bounds.Left));
-        int top = Math.Max(clip.Top, (int)MathF.Floor(bounds.Top));
-        int width = Math.Min(clip.Right, (int)MathF.Ceiling(bounds.Right)) - left;
-        int height = Math.Min(clip.Bottom, (int)MathF.Ceiling(bounds.Bottom)) - top;
-        const int maxBytes = 8 * 1024 * 1024;
-        matrix.TransX -= left;
-        matrix.TransY -= top;
-        if (width <= 0 || height <= 0 || (long)width * height > maxBytes ||
-            !matrix.TryInvert(out SKMatrix inverse))
-        {
-            _processPaints.Clear();
-            return true;
-        }
-
-        using SKBitmap mask = new(width, height, SKColorType.Alpha8, SKAlphaType.Premul);
-        using (SKCanvas target = new(mask))
-        {
-            target.SetMatrix(matrix);
-            DrawShapeWithCurrentClipCore(target, c => c.DrawPath(path, shape));
-            target.Flush();
-        }
-        byte[] coverage = new byte[width * height];
-        ReadOnlySpan<byte> pixels = mask.GetPixelSpan();
-        for (int y = 0; y < height; y++)
-        {
-            pixels.Slice(y * mask.RowBytes, width).CopyTo(coverage.AsSpan(y * width));
-        }
-        ProcessPaint current = new(left, top, width, coverage, ink);
-        if (_processPaints.Count > 0 && ink.Any(float.IsNaN))
-        {
-            ApplyProcessBackdrop(current, paint, inverse);
-        }
-        while (_processPaints.Count >= 32 || _processPaints.Sum(p => p.Coverage.Length) + current.Coverage.Length > maxBytes)
-        {
-            _processPaints.RemoveAt(0);
-        }
-        _processPaints.Add(current);
-        return true;
-    }
-
-    private void ApplyProcessBackdrop(ProcessPaint current, SKPaint paint, SKMatrix inverse)
-    {
-        int width = current.Width;
-        int height = current.Coverage.Length / width;
-        using SKBitmap colors = new(width, height, SKColorType.Bgra8888, SKAlphaType.Opaque);
-        colors.Erase(paint.Color);
-        Dictionary<(float, float, float, float), SKColor> palette = [];
-        float[] result = new float[4];
-        for (int y = 0; y < height; y++)
-        {
-            for (int x = 0; x < width; x++)
-            {
-                if (current.Coverage[y * width + x] == 0) continue;
-                Array.Fill(result, float.NaN);
-                foreach (ProcessPaint prior in _processPaints)
-                {
-                    byte coverage = prior.CoverageAt(current.Left + x, current.Top + y);
-                    if (coverage == 0) continue;
-                    for (int i = 0; i < 4; i++)
-                    {
-                        if (float.IsNaN(prior.Ink[i])) continue;
-                        result[i] = coverage == 255 ? prior.Ink[i]
-                            : float.Lerp(result[i], prior.Ink[i], coverage / 255f);
-                    }
-                }
-                for (int i = 0; i < 4; i++)
-                {
-                    if (!float.IsNaN(current.Ink[i])) result[i] = current.Ink[i];
-                }
-                if (result.Any(float.IsNaN)) continue;
-                var key = (result[0], result[1], result[2], result[3]);
-                if (!palette.TryGetValue(key, out SKColor rgb))
-                {
-                    int value = SafeToRgb(new PDColor(result, PDDeviceCMYK.Instance), 0);
-                    rgb = new SKColor((byte)(value >> 16), (byte)(value >> 8), (byte)value);
-                    if (palette.Count < 4096) palette[key] = rgb;
-                }
-                colors.SetPixel(x, y, rgb);
-            }
-        }
-        using SKImage image = SKImage.FromBitmap(colors);
-        using SKShader shader = image.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp,
-            new SKSamplingOptions(SKFilterMode.Nearest, SKMipmapMode.None), inverse);
-        paint.Shader = shader;
+        if (canvas is not null) DrawProcessPixels(canvas, edges);
     }
 
     private void DrawWithCurrentClip(
@@ -1339,7 +1182,8 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         Action<SKCanvas>? drawSource = null,
         ComponentSource? componentSource = null,
         SKPath? path = null,
-        SKPaint? shapePaint = null)
+        SKPaint? shapePaint = null,
+        SKRect? fallbackTextBounds = null)
     {
         if (_graphics?.GetSkiaCanvas() is not SKCanvas canvas)
         {
@@ -1374,7 +1218,21 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         // Only solid path and glyph paints supply a source color.
         if (sourceColor is null)
         {
-            _processPaints.Clear();
+            if (fallbackTextBounds is { } bounds)
+            {
+                // Unsupported glyphs include spaces with no outline. Preserve
+                // process samples outside the ink bounds plus a hinting margin.
+                if (bounds.Width > 0 && bounds.Height > 0)
+                {
+                    SKRect device = canvas.TotalMatrix.MapRect(bounds);
+                    device.Inflate(2, 2);
+                    InvalidateProcessPaints(device);
+                }
+            }
+            else
+            {
+                ClearProcessPaints();
+            }
         }
         DrawWithCurrentClipCore(canvas, draw);
     }
@@ -1660,7 +1518,8 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
             image.GetWidth(),
             image.GetHeight(),
             matrix,
-            image.GetInterpolate());
+            image.GetInterpolate(),
+            processImage: IsOpaqueProcessImage(image.GetCOSObject(), image.GetColorSpace));
     }
 
     private void DrawImageXObject(PDImageXObject image)
@@ -1684,7 +1543,8 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
             GetGraphicsState().GetCurrentTransformationMatrix(),
             image.GetInterpolate(),
             alpha,
-            preferDctSampling: IsDctDecodeImage(image));
+            preferDctSampling: IsDctDecodeImage(image),
+            processImage: alpha is null && IsOpaqueProcessImage(image.GetCOSObject(), image.GetColorSpace));
     }
 
     private void DrawStencilImage(byte[] data, int width, int height, COSArray? decode,
@@ -1769,7 +1629,8 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         Matrix matrix,
         bool interpolate,
         byte[]? alpha = null,
-        bool preferDctSampling = false)
+        bool preferDctSampling = false,
+        bool processImage = false)
     {
         if (_graphics?.GetSkiaCanvas() is null || !IsContentRendered())
         {
@@ -1783,7 +1644,8 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
 
         using SKBitmap bitmap = CreateBitmapFromRgb(rgb, width, height, alpha);
         using SKPaint paint = CreateImagePaint(GetGraphicsState());
-        DrawBitmap(bitmap, matrix, paint, GetImageSamplingOptions(width, height, matrix, interpolate, preferDctSampling));
+        DrawBitmap(bitmap, matrix, paint, GetImageSamplingOptions(width, height, matrix, interpolate, preferDctSampling),
+            processImage);
     }
 
     private GlyphCache GetGlyphCache(PDVectorFont font)
@@ -1860,7 +1722,8 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
             Hinting = SKFontHinting.Normal,
             Subpixel = true,
         };
-        float stretch = CalculateFallbackGlyphStretch(font, code, displacement, skFont.MeasureText(unicode));
+        float advance = skFont.MeasureText(unicode, out SKRect bounds);
+        float stretch = CalculateFallbackGlyphStretch(font, code, displacement, advance);
         if (stretch != 1f)
         {
             fallbackGlyphMatrix = ApplyGlyphStretch(fallbackGlyphMatrix, stretch);
@@ -1908,7 +1771,7 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
                 using SKPaint strokeShapePaint = CreateShapePaint(strokePaint);
                 shapeCanvas.DrawText(unicode, 0, 0, SKTextAlign.Left, skFont, strokeShapePaint);
             }
-        });
+        }, fallbackTextBounds: renderingMode.IsStroke() ? null : matrix.MapRect(bounds));
     }
 
     private bool DrawMappedTrueTypeGlyph(Matrix textRenderingMatrix, PDFont font, int code, Vector displacement)
@@ -2405,7 +2268,8 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         DrawBitmap(bitmap, matrix, paint, SkiaRenderingBackend.ImageSamplingOptions);
     }
 
-    private void DrawBitmap(SKBitmap bitmap, Matrix matrix, SKPaint paint, SKSamplingOptions samplingOptions)
+    private void DrawBitmap(SKBitmap bitmap, Matrix matrix, SKPaint paint, SKSamplingOptions samplingOptions,
+        bool processImage = false)
     {
         using SKImage image = SKImage.FromBitmap(bitmap);
         SKMatrix imageTransform = CreateImageTransform(matrix, bitmap.Width, bitmap.Height);
@@ -2419,11 +2283,35 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         };
         using SKPaint sourcePaint = paint.Clone();
         sourcePaint.BlendMode = SKBlendMode.SrcOver;
-        DrawWithCurrentClip(canvas =>
+        void Draw(SKCanvas canvas)
         {
             canvas.Concat(in imageTransform);
             canvas.DrawImage(image, sourceRect, samplingOptions, paint);
-        }, shapeCanvas =>
+        }
+
+        if (_transparencyGroupCompositor is null && _processPaints.Count > 0 &&
+            _graphics?.GetSkiaCanvas() is { } page)
+        {
+            using SKPathBuilder builder = new();
+            builder.AddRect(sourceRect);
+            using SKPath path = builder.Detach();
+            path.Transform(imageTransform);
+            PDGraphicsState state = GetGraphicsState();
+            List<ProcessPixel>? edges = null;
+            if (processImage && state.GetNonStrokeAlphaConstant() == 1f &&
+                state.GetBlendMode() == BlendMode.NORMAL && state.GetSoftMask() is null && MayOverprint())
+            {
+                PrepareProcessSource(page, path, paint, shapePaint, out edges, drawImage: Draw);
+            }
+            else
+            {
+                InvalidateProcessPaints(ProcessBounds(page, path, paint));
+            }
+            DrawWithCurrentClipCore(page, Draw);
+            DrawProcessPixels(page, edges);
+            return;
+        }
+        DrawWithCurrentClip(Draw, shapeCanvas =>
         {
             shapeCanvas.Concat(in imageTransform);
             shapeCanvas.DrawImage(image, sourceRect, samplingOptions, shapePaint);
@@ -3895,26 +3783,7 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
             }
         }
 
-        // Keep identical device-space sample positions across all descendants.
-        // The prime lattice size avoids repeating rows and diagonal alignments.
-        private const int SampleCount = 127;
-        private static readonly UInt128 AllSamples = (UInt128.One << SampleCount) - 1;
         private const int MaxSampleRuns = 65536;
-
-        private static UInt128 CoverageMask(SKPath outline, int x, int y)
-        {
-            UInt128 mask = 0;
-            for (int i = 0; i < SampleCount; i++)
-            {
-                // Rank-1 lattice with a step close to the golden ratio conjugate.
-                if (outline.Contains(x + (i + 0.5f) / SampleCount,
-                    y + ((79 * i) % SampleCount + 0.5f) / SampleCount))
-                {
-                    mask |= UInt128.One << i;
-                }
-            }
-            return mask;
-        }
 
         private bool TryComposeEdge(int pixel, int x, int y, float shape, ReadOnlySpan<float> source,
             SKPath? outline, List<EdgeSample>? child, float? opacity, BlendComposite composite)
