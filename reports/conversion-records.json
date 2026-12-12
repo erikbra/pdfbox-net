@@ -44,8 +44,8 @@
     "target_path": "tests/PdfBox.Net.Tests/PDTrueTypeFontAndCIDType2Test.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
     "port_mode": "adapted",
-    "sync_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
-    "conversion_notes": "Added 24 deterministic fixture tests for PDTrueTypeFont and PDCIDFontType2 parity (issue #50): UPM scaling, CIDToGIDMap, TTF width fallback, ToUnicode cmap fallback, Type0 descendant integration."
+    "sync_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+    "conversion_notes": "Native CID regression for DW2 defaults, compact W2 ranges, explicit metrics, and malformed entries alongside the TrueType fixture checks."
   },
   {
     "source_path": null,
@@ -1184,7 +1184,7 @@
     "source_commit": "n/a",
     "port_mode": "native-test",
     "sync_commit": "n/a",
-    "conversion_notes": "Expanded focused xUnit coverage for schema creation/lookup registration and deterministic schema roundtrip serialization/parsing."
+    "conversion_notes": "Native XMP schema tests cover missing language attributes, empty containers, idempotent default ordering, and editing and serializing parsed language alternatives."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/Loader.java",
@@ -3091,8 +3091,8 @@
     "target_path": "src/PdfBox.Net/PDModel/Font/PDCIDFont.cs",
     "source_commit": "10950c29006e36cfba48e74d4031784e31562cbf",
     "port_mode": "adapted",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
-    "conversion_notes": "Ports compact horizontal and vertical metrics ranges, explicit-width precedence and average width logic; uses the native resource-bound font adapter."
+    "sync_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+    "conversion_notes": "PDFBOX-6319 separates DW2 defaults from W2 parsing. The native loop advances past malformed non-numeric entries and keeps explicit metrics ahead of compact ranges."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
@@ -3612,7 +3612,7 @@
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
     "port_mode": "adapted",
     "sync_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
-    "conversion_notes": "Adapted stub; sampled image reader requires platform-specific imaging APIs."
+    "conversion_notes": "PDFBOX-6410 bounds source components and the expanded RGB buffer, checks positive dimensions and bit depth, and uses long row and bit offsets. Java raw rasters and provider-level subsampling checks from #974 remain outside the packed-sample reader."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/shading/AxialShadingContext.java",
@@ -5291,8 +5291,8 @@
     "target_path": "tests/PdfBox.Net.Tests/TestCOSString.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
     "port_mode": "adapted",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
-    "conversion_notes": "Literal carriage-return roundtrip regression."
+    "sync_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+    "conversion_notes": "Adds the PDFBOX-6321 double-padded hexadecimal assertion and the single-padded example to TestGetString."
   },
   {
     "source_path": "pdfbox/src/test/java/org/apache/pdfbox/cos/UnmodifiableCOSDictionaryTest.java",
@@ -5540,7 +5540,7 @@
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
     "port_mode": "adapted",
     "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "conversion_notes": "Adapted base schema abstraction for namespace/prefix identity, rdf:about handling, and description-element persistence used by parser/serializer registration flows."
+    "conversion_notes": "PDFBOX-6321 orders x-default first with missing language attributes in typed and XML alternatives. Parsed descriptions remain attached to the private metadata tree. The Java date-list and merge operations deferred in #974 remain open."
   },
   {
     "source_path": "xmpbox/src/main/java/org/apache/xmpbox/schema/XMPSchemaFactory.java",
@@ -8514,9 +8514,9 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfparser/PDFStreamParser.java",
     "target_path": "src/PdfBox.Net/PdfParser/PDFStreamParser.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "port_mode": "mechanical",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
-    "conversion_notes": "Reuses the native matched literal line ending and inline image EOF fixes while preserving the port’s stream and token interface."
+    "port_mode": "adapted",
+    "sync_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+    "conversion_notes": "PDFBOX-6412 accepts EI directly after the last sample, checks the following bytes for binary data, and retains following operators on sequential streams. A line break added by the native writer remains excluded from image data."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDDocumentNameDictionary.java",
@@ -8981,5 +8981,21 @@
     "port_mode": "adapted",
     "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
     "conversion_notes": "Adds the truncated end packet regression. Other Java property-model tests have no native typed parser equivalent."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdfparser/PDFStreamParserTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/PDFStreamParserTest.cs",
+    "source_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+    "port_mode": "adapted",
+    "sync_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+    "conversion_notes": "Ports PDFBOX-6412 using two native page content streams and asserts the complete image data. Also checks binary lookahead, truncated markers and following operators on sequential input."
+  },
+  {
+    "source_path": null,
+    "target_path": "tests/PdfBox.Net.Tests/SampledImageReaderTest.cs",
+    "source_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+    "port_mode": "native-test",
+    "sync_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+    "conversion_notes": "Native PDFBOX-6410 tests for the default limit, positive overrides, RGB expansion, CMYK samples, invalid dimensions and bit depths, and extreme products. The environment setting is restored after each isolated test."
   }
 ]

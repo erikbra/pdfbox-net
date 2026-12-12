@@ -30,12 +30,12 @@ Canonical scanner/report pair:
 
 ## Baseline lock (from canonical reports)
 
-The `release/3.0` branch tracks Apache PDFBox `3.0` at `ef2191b0a027c49f663ac266609e041b39e43889`.
+The `release/3.0` branch tracks Apache PDFBox `3.0` at `0ac5846eaa8939be39807c4a33b21fd7490d7dba`.
 
 - `mapped_java_files_total` and `upstream_java_files_total`: **1096**
 - `missing_java_files_total`: **0**
 - Partially synchronized traceability rows: **21**
-- Full behavior parity remains open. The [issue #974 path log](issue-974-upstream-sync-log.json) records each outstanding production path and test or fixture.
+- The [issue #981 path log](issue-981-upstream-sync-log.json) covers all five changed paths. The [assessment](issue-981-upstream-sync-assessment.md) separates the current changes from the [earlier parity gaps](issue-974-upstream-sync-log.json).
 - Canonical inventory: [coverage state](upstream-port-coverage-state.json) and [gap analysis](pdfbox-main-gap-analysis.md)
 
 ## Mandatory execution loop for every slice
