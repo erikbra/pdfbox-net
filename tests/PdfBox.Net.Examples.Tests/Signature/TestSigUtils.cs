@@ -8,6 +8,28 @@ namespace PdfBox.Net.Examples.Tests.Signature;
 
 public class TestSigUtils
 {
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void CertificationPermissionResolvesIndirectDocMDPAfterFieldMDP(int permission)
+    {
+        using PDDocument document = new();
+        PDSignature certification = new();
+        SigUtils.SetMDPPermission(document, certification, permission);
+        COSArray references = ((COSDictionary)certification.GetCOSObject())
+            .GetCOSArray(COSName.GetPDFName("Reference"))!;
+        references.Set(0, new COSObject(references.GetObject(0)));
+
+        COSDictionary fieldReference = new();
+        fieldReference.SetName(COSName.GetPDFName("TransformMethod"), "FieldMDP");
+        COSDictionary fieldParams = new();
+        fieldParams.SetInt(COSName.P, 3);
+        fieldReference.SetItem(COSName.GetPDFName("TransformParams"), fieldParams);
+        references.Add(0, fieldReference);
+
+        Assert.Equal(permission, SigUtils.GetMDPPermission(document));
+    }
+
     [Fact]
     public void TimestampEmbeddingRejectsInvalidByteRangeBeforeContactingTsa()
     {

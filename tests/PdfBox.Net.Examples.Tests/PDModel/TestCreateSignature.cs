@@ -175,9 +175,66 @@ public class TestCreateSignature
     {
     }
 
-    [Fact(Skip = "Visible-signature appearance parity is not covered by this deterministic suite.")]
-    public void TestCreateVisibleSignature2()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TestCreateVisibleSignature2(bool external)
     {
+        string directory = Directory.CreateTempSubdirectory("pdfbox-certification-").FullName;
+        try
+        {
+            string input = Path.Combine(directory, "input.pdf");
+            string certified = Path.Combine(directory, "certified.pdf");
+            string approved = Path.Combine(directory, "approved.pdf");
+            using (PDDocument document = new())
+            {
+                document.SetVersion(1.7f);
+                document.AddPage(new PDPage());
+                document.Save(input);
+            }
+
+            // PDFBOX-3699: append a visible approval to an already certified document.
+            CreateVisibleSignature2 signer = new();
+            signer.SetKeystore(CreateKeyStore("password"), "password");
+            signer.SignPDF(input, certified, 100, 100, 150, 50, null);
+            byte[] firstRevision = File.ReadAllBytes(certified);
+            signer.IsExternalSigning = external;
+            signer.SignPDF(certified, approved, 100, 200, 150, 50, null);
+
+            byte[] bytes = File.ReadAllBytes(approved);
+            Assert.True(bytes.AsSpan().StartsWith(firstRevision));
+            using PDDocument result = PDDocument.Load(new MemoryStream(bytes));
+            Assert.Equal(SigUtils.MDPPermissionFillForms, SigUtils.GetMDPPermission(result));
+            var catalog = (COSDictionary)result.GetDocumentCatalog().GetCOSObject();
+            var certification = catalog.GetCOSDictionary(COSName.GetPDFName("Perms"))!
+                .GetCOSDictionary(COSName.GetPDFName("DocMDP"));
+            var fields = result.GetSignatureFields();
+            Assert.Equal(2, fields.Count);
+            PDSignature first = fields[0].GetSignature()!;
+            PDSignature second = fields[1].GetSignature()!;
+            Assert.Same(certification, first.GetCOSObject());
+            Assert.Null(((COSDictionary)second.GetCOSObject()).GetItem(COSName.GetPDFName("Reference")));
+            var widget = Assert.Single(fields[1].GetWidgets());
+            Assert.Equal(150f, widget.GetRectangle()!.GetWidth());
+            Assert.Equal(50f, widget.GetRectangle()!.GetHeight());
+            Assert.NotNull(widget.GetNormalAppearanceStream());
+
+            CheckRevision(first, firstRevision.Length);
+            CheckRevision(second, bytes.Length);
+
+            void CheckRevision(PDSignature signature, int length)
+            {
+                int[] range = signature.GetByteRange();
+                Assert.Equal(length, range[2] + range[3]);
+                SignedCms cms = new(new ContentInfo(signature.GetSignedContent(bytes)), detached: true);
+                cms.Decode(signature.GetContents(bytes));
+                cms.CheckSignature(verifySignatureOnly: true);
+            }
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 
     [Fact(Skip = "Requires online OCSP and CRL responders.")]
