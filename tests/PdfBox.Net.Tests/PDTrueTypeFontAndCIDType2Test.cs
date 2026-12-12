@@ -37,6 +37,28 @@ namespace PdfBox.Net.Tests;
 public class PDTrueTypeFontAndCIDType2Test
 {
     [Fact]
+    public void CidVerticalMetricsUseDefaultsRangesAndIndividualTriples()
+    {
+        COSDictionary dictionary = new();
+        dictionary.SetItem(COSName.GetPDFName("DW2"), COSArray.Of(850, -900));
+        COSArray metrics = COSArray.Of(1, 3, -800, 320, 810);
+        metrics.Add(COSNull.NULL);
+        metrics.Add(COSInteger.Get(2));
+        metrics.Add(COSArray.Of(-700, 300, 780, -600, 280, 760));
+        dictionary.SetItem(COSName.GetPDFName("W2"), metrics);
+
+        PDCIDFontType2 font = new(dictionary);
+        Assert.Equal(-900, font.GetVerticalDisplacementVectorY(0));
+        Assert.Equal(850, font.GetPositionVector(0).GetY());
+        Assert.Equal(-800, font.GetVerticalDisplacementVectorY(1));
+        Assert.Equal(320, font.GetPositionVector(1).GetX());
+        Assert.Equal(-700, font.GetVerticalDisplacementVectorY(2));
+        Assert.Equal(780, font.GetPositionVector(2).GetY());
+        Assert.Equal(-600, font.GetVerticalDisplacementVectorY(3));
+        Assert.Equal(280, font.GetPositionVector(3).GetX());
+    }
+
+    [Fact]
     public void CidWidthsUseIndividualValuesBeforeTheFirstMatchingRange()
     {
         COSDictionary dictionary = new();

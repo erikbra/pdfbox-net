@@ -91,8 +91,8 @@ public class XMPSchema
     internal void SetDescriptionElement(XmlElement description)
     {
         ArgumentNullException.ThrowIfNull(description);
-        XmlDocument document = new();
-        descriptionElement = (XmlElement)document.ImportNode(description, deep: true);
+        // XMPMetadata already owns a private copy. Keep edits in the tree used by the serializer.
+        descriptionElement = description;
         EnsureNamespaceDeclaration(descriptionElement);
     }
 
@@ -222,6 +222,24 @@ public class XMPSchema
         AppendListValue(property, value);
     }
 
+    /// <summary>
+    /// Places the x-default value first in language alternatives as specified by XMP.
+    /// </summary>
+    /// <param name="alt">The property to reorganize.</param>
+    public void ReorganizeAltOrder(ComplexPropertyContainer alt)
+    {
+        ArgumentNullException.ThrowIfNull(alt);
+        List<AbstractField> properties = alt.GetAllProperties();
+        int index = properties.FindIndex(field =>
+            field.GetAttribute(XmpConstants.LangName)?.Value == XmpConstants.XDefault);
+        if (index > 0)
+        {
+            AbstractField field = properties[index];
+            properties.RemoveAt(index);
+            properties.Insert(0, field);
+        }
+    }
+
     protected void SetLanguageAlternative(string propertyName, string language, string value)
     {
         ArgumentException.ThrowIfNullOrEmpty(propertyName);
@@ -235,23 +253,44 @@ public class XMPSchema
             return;
         }
 
+        const string xmlNamespace = "http://www.w3.org/XML/1998/namespace";
         string normalizedLanguage = language.Trim();
+        XmlElement? item = null;
+        XmlElement? defaultItem = null;
         foreach (XmlNode child in list.ChildNodes)
         {
-            if (child is XmlElement li &&
-                li.LocalName == XmpConstants.ListName &&
-                li.NamespaceURI == XmpConstants.RdfNamespace &&
-                string.Equals(li.GetAttribute(XmpConstants.LangName, "http://www.w3.org/XML/1998/namespace"), normalizedLanguage, StringComparison.OrdinalIgnoreCase))
+            if (child is not XmlElement li || li.LocalName != XmpConstants.ListName ||
+                li.NamespaceURI != XmpConstants.RdfNamespace)
             {
-                li.InnerText = value;
-                return;
+                continue;
+            }
+
+            string lang = li.GetAttribute(XmpConstants.LangName, xmlNamespace);
+            if (lang == XmpConstants.XDefault)
+            {
+                defaultItem ??= li;
+            }
+            if (string.Equals(lang, normalizedLanguage, StringComparison.OrdinalIgnoreCase))
+            {
+                item ??= li;
             }
         }
 
-        XmlElement item = list.OwnerDocument!.CreateElement(XmpConstants.DefaultRdfPrefix, XmpConstants.ListName, XmpConstants.RdfNamespace);
-        item.SetAttribute(XmpConstants.LangName, "http://www.w3.org/XML/1998/namespace", normalizedLanguage);
+        if (item is null)
+        {
+            item = list.OwnerDocument!.CreateElement(XmpConstants.DefaultRdfPrefix, XmpConstants.ListName, XmpConstants.RdfNamespace);
+            item.SetAttribute(XmpConstants.LangName, xmlNamespace, normalizedLanguage);
+            list.AppendChild(item);
+            if (normalizedLanguage == XmpConstants.XDefault)
+            {
+                defaultItem = item;
+            }
+        }
         item.InnerText = value;
-        list.AppendChild(item);
+        if (defaultItem is not null && defaultItem != GetFirstChildElement(list))
+        {
+            list.PrependChild(defaultItem);
+        }
     }
 
     private XmlElement EnsureContainerProperty(string propertyName, string containerPrefix, string containerName)
