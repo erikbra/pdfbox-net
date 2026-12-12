@@ -214,7 +214,8 @@ public partial class PDExtendedGraphicsState : COSObjectable
             graphicsState.SetOverprint(GetStrokingOverprintControl());
         }
 
-        if (_dictionary.ContainsKey(OpNsName))
+        // OP also sets the nonstroking flag unless op is specified separately.
+        if (_dictionary.ContainsKey(OpNsName) || _dictionary.ContainsKey(OpName))
         {
             graphicsState.SetNonStrokingOverprint(GetNonStrokingOverprintControl());
         }

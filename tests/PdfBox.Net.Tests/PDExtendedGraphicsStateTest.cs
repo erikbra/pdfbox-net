@@ -6,6 +6,28 @@ namespace PdfBox.Net.Tests;
 
 public class PDExtendedGraphicsStateTest
 {
+    [Theory]
+    [InlineData(true, null, true, true)]
+    [InlineData(false, null, false, false)]
+    [InlineData(true, false, true, false)]
+    [InlineData(null, true, false, true)]
+    [InlineData(null, null, false, true)]
+    public void CopyIntoGraphicsState_RespectsOverprintDefaults(
+        bool? stroke, bool? fill, bool expectedStroke, bool expectedFill)
+    {
+        PDGraphicsState state = new();
+        state.SetOverprint(false);
+        state.SetNonStrokingOverprint(stroke != true);
+        PDExtendedGraphicsState ext = new();
+        if (stroke.HasValue) ext.SetStrokingOverprintControl(stroke.Value);
+        if (fill.HasValue) ext.SetNonStrokingOverprintControl(fill.Value);
+
+        ext.CopyIntoGraphicsState(state);
+
+        Assert.Equal(expectedStroke, state.IsOverprint());
+        Assert.Equal(expectedFill, state.IsNonStrokingOverprint());
+    }
+
     [Fact]
     public void CopyIntoGraphicsState_AppliesAlphaBlendAndLineJoin()
     {
