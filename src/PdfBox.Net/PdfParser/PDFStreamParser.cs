@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdfparser/PDFStreamParser.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: 0ac5846eaa8939be39807c4a33b21fd7490d7dba
  */
 
 /*
@@ -42,6 +42,7 @@ public sealed class PDFStreamParser
 
     private const int NoLookAhead = -2;
     private readonly Stream _input;
+    private MemoryStream? _bufferedInput;
     private int _lookAhead = NoLookAhead;
 
     public PDFStreamParser(Stream input)
@@ -101,6 +102,7 @@ public sealed class PDFStreamParser
 
     public void Close()
     {
+        _bufferedInput?.Dispose();
         _input.Dispose();
         _lookAhead = NoLookAhead;
     }
@@ -282,7 +284,8 @@ public sealed class PDFStreamParser
 
     private byte[] ReadInlineImageData()
     {
-        if (!_input.CanSeek)
+        Stream input = _bufferedInput ?? _input;
+        if (!input.CanSeek)
         {
             using MemoryStream remainder = new();
             int b;
@@ -292,20 +295,22 @@ public sealed class PDFStreamParser
             }
 
             byte[] bytes = remainder.ToArray();
-            if (!TryFindInlineImageEnd(bytes, out int nonSeekDataLength, out _))
+            if (!TryFindInlineImageEnd(bytes, out int nonSeekDataLength, out int markerLength))
             {
                 return bytes;
             }
 
+            // Keep operators following EI available even when the original stream cannot rewind.
+            _bufferedInput = new MemoryStream(bytes, writable: false) { Position = nonSeekDataLength + markerLength };
             return bytes[..nonSeekDataLength];
         }
 
-        long start = _input.Position - (_lookAhead >= 0 ? 1 : 0);
-        _input.Position = start;
+        long start = input.Position - (_lookAhead >= 0 ? 1 : 0);
+        input.Position = start;
         _lookAhead = NoLookAhead;
-        long count = _input.Length - start;
+        long count = input.Length - start;
         byte[] remainderBytes = new byte[count];
-        _input.ReadExactly(remainderBytes);
+        input.ReadExactly(remainderBytes);
 
         if (!TryFindInlineImageEnd(remainderBytes, out int dataLength, out int consumedLength))
         {
@@ -313,7 +318,7 @@ public sealed class PDFStreamParser
             return remainderBytes;
         }
 
-        _input.Position = start + dataLength + consumedLength;
+        input.Position = start + dataLength + consumedLength;
         _lookAhead = NoLookAhead;
 
         return remainderBytes[..dataLength];
@@ -321,51 +326,74 @@ public sealed class PDFStreamParser
 
     private static bool TryFindInlineImageEnd(byte[] bytes, out int dataLength, out int consumedLength)
     {
-        for (int i = 0; i <= bytes.Length - 3; i++)
+        for (int i = 0; i <= bytes.Length - 2; i++)
         {
-            bool isEnd = (bytes[i] is (byte)'\n' or (byte)'\r') &&
-                         bytes[i + 1] == (byte)'E' &&
-                         bytes[i + 2] == (byte)'I' &&
-                         (i + 3 == bytes.Length || IsWhiteSpace(bytes[i + 3]));
-            if (isEnd)
+            if (bytes[i] != 'E' || bytes[i + 1] != 'I')
             {
-                int followingStart = i + 3;
-                int followingCount = Math.Min(10, bytes.Length - followingStart);
+                continue;
+            }
+
+            // PDFBOX-6412: EI can directly follow the last sample in a partial content stream.
+            int followingStart = i + 2;
+            bool hasLineBreak = i > 0 && bytes[i - 1] is (byte)'\n' or (byte)'\r';
+            if (followingStart < bytes.Length)
+            {
+                byte next = bytes[followingStart];
+                if (hasLineBreak ? !IsWhiteSpace(next) : next is not (10 or 13 or 32))
+                {
+                    continue;
+                }
+
+                ReadOnlySpan<byte> following = bytes.AsSpan(followingStart, Math.Min(10, bytes.Length - followingStart));
                 if (LOG.IsEnabled(LogLevel.Debug))
                 {
-                    LOG.LogDebug("String after EI: '{StringAfterEi}'",
-                        Encoding.ASCII.GetString(bytes, followingStart, followingCount));
+                    LOG.LogDebug("String after EI: '{StringAfterEi}'", Encoding.ASCII.GetString(following));
                 }
-
-                if (followingCount == 10)
+                if (!hasLineBreak && !HasNoFollowingBinData(following))
                 {
-                    int startOpIdx = followingStart;
-                    while (startOpIdx < bytes.Length && IsWhiteSpace(bytes[startOpIdx]))
-                    {
-                        startOpIdx++;
-                    }
-                    int endOpIdx = startOpIdx;
-                    while (endOpIdx < bytes.Length && !IsWhiteSpace(bytes[endOpIdx]))
-                    {
-                        endOpIdx++;
-                    }
-                    if (LOG.IsEnabled(LogLevel.Debug))
-                    {
-                        string candidate = Encoding.ASCII.GetString(bytes, startOpIdx, endOpIdx - startOpIdx);
-                        LOG.LogDebug("startOpIdx: {StartOperatorIndex} endOpIdx: {EndOperatorIndex} s = '{Candidate}'",
-                            startOpIdx - followingStart, endOpIdx - followingStart, candidate);
-                    }
+                    continue;
                 }
-
-                dataLength = i;
-                consumedLength = Math.Min(4, bytes.Length - i);
-                return true;
             }
+
+            // The native content writer adds a line break before the EI marker.
+            dataLength = hasLineBreak ? i - 1 : i;
+            consumedLength = followingStart - dataLength;
+            return true;
         }
 
         dataLength = 0;
         consumedLength = 0;
         return false;
+    }
+
+    private static bool HasNoFollowingBinData(ReadOnlySpan<byte> following)
+    {
+        int start = -1;
+        int end = -1;
+        for (int i = 0; i < following.Length; i++)
+        {
+            byte b = following[i];
+            if (b is > 0 and < 9 or > 10 and < 32 and not 13 or > 127)
+            {
+                return false;
+            }
+            if (start == -1 && !IsWhiteSpace(b))
+            {
+                start = i;
+            }
+            else if (start != -1 && end == -1 && IsWhiteSpace(b))
+            {
+                end = i;
+            }
+        }
+        if (start == -1 || (end == -1 && (following.Length < 10 || following.Length - start <= 3)))
+        {
+            return true;
+        }
+
+        ReadOnlySpan<byte> token = following[start..(end == -1 ? following.Length : end)];
+        return token.SequenceEqual("Q"u8) || token.SequenceEqual("EMC"u8) || token.SequenceEqual("S"u8) ||
+            (token.Count((byte)'.') <= 1 && !token.ContainsAnyExcept("0123456789."u8));
     }
 
     private COSBase ReadDictionary()
@@ -656,7 +684,7 @@ public sealed class PDFStreamParser
     {
         if (_lookAhead == NoLookAhead)
         {
-            _lookAhead = _input.ReadByte();
+            _lookAhead = (_bufferedInput ?? _input).ReadByte();
         }
 
         return _lookAhead;
@@ -671,7 +699,7 @@ public sealed class PDFStreamParser
             return b;
         }
 
-        return _input.ReadByte();
+        return (_bufferedInput ?? _input).ReadByte();
     }
 
     private void UnreadByte(int value)
