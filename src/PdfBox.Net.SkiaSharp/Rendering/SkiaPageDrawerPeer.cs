@@ -608,7 +608,7 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         DrawWithCurrentClip(
             canvas => canvas.DrawPath(skPath, paint),
             canvas => canvas.DrawPath(skPath, shapePaint),
-            graphicsState.GetStrokingColor());
+            graphicsState.GetStrokingColor(), path: skPath, shapePaint: shapePaint);
     }
 
     /// <inheritdoc />
@@ -622,7 +622,7 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         DrawWithCurrentClip(
             canvas => canvas.DrawPath(skPath, paint),
             canvas => canvas.DrawPath(skPath, shapePaint),
-            graphicsState.GetNonStrokingColor());
+            graphicsState.GetNonStrokingColor(), path: skPath, shapePaint: shapePaint);
     }
 
     /// <inheritdoc />
@@ -1151,7 +1151,9 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         Action<SKCanvas>? drawShape = null,
         PDColor? sourceColor = null,
         Action<SKCanvas>? drawSource = null,
-        ComponentSource? componentSource = null)
+        ComponentSource? componentSource = null,
+        SKPath? path = null,
+        SKPaint? shapePaint = null)
     {
         if (_graphics?.GetSkiaCanvas() is not SKCanvas canvas)
         {
@@ -1160,6 +1162,15 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
 
         if (_transparencyGroupCompositor is not null)
         {
+            PDGraphicsState state = GetGraphicsState();
+            bool trackEdges = _transparencyGroupCompositor is KnockoutGroupCompositor { TracksEdges: true }
+                && state.GetSoftMask() is null;
+            using SKPath? outline = trackEdges && sourceColor?.GetColorSpace() is PDDeviceCMYK &&
+                path is not null && shapePaint is not null
+                    ? GetClippedOutline(path, shapePaint, canvas.TotalMatrix)
+                    : null;
+            float opacity = shapePaint?.Style == SKPaintStyle.Stroke
+                ? state.GetAlphaConstant() : state.GetNonStrokeAlphaConstant();
             _transparencyGroupCompositor.Draw(
                 canvas,
                 canvas.TotalMatrix,
@@ -1168,11 +1179,31 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
                 target => DrawWithCurrentClipCore(target, drawSource ?? draw),
                 sourceColor,
                 componentSource,
-                GetGraphicsState().GetBlendMode());
+                state.GetBlendMode(),
+                outline,
+                trackEdges && (outline is not null || componentSource?.Edges is not null) ? opacity : null);
             return;
         }
 
         DrawWithCurrentClipCore(canvas, draw);
+    }
+
+    private SKPath? GetClippedOutline(SKPath path, SKPaint shape, SKMatrix matrix)
+    {
+        // ProcessChildStream inherits the parent clip and intersects each
+        // form BBox. Include the full stack before sharing the device mask.
+        SKPath? outline = shape.GetFillPath(path, matrix);
+        foreach (PDGraphicsState.ClippingPath clip in GetGraphicsState().GetCurrentClippingPaths())
+        {
+            if (outline is null) return null;
+            using SKPath clipPath = BuildClipPath(clip);
+            clipPath.FillType = clip.WindingRule == 0 ? SKPathFillType.EvenOdd : SKPathFillType.Winding;
+            SKPath? clipped = outline.Op(clipPath, SKPathOp.Intersect);
+            outline.Dispose();
+            outline = clipped;
+        }
+        outline?.Transform(matrix);
+        return outline;
     }
 
     private void DrawShapeWithCurrentClipCore(SKCanvas canvas, Action<SKCanvas> draw)
@@ -2986,6 +3017,30 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         return false;
     }
 
+    private static bool HasIsolatedCmykBlendChild(PDTransparencyGroup group)
+    {
+        PDResources? resources = group.GetResources();
+        if (resources is null) return false;
+        foreach (COSName name in resources.GetXObjectNames())
+        {
+            try
+            {
+                if (resources.GetXObject(name) is PDTransparencyGroup child &&
+                    child.GetGroup() is { } attributes && attributes.IsIsolated() &&
+                    !attributes.IsKnockout() && attributes.GetColorSpace(child.GetResources()) is PDDeviceCMYK &&
+                    HasDirectBlendMode(child))
+                {
+                    return true;
+                }
+            }
+            catch (IOException)
+            {
+                // Use the same best-effort resource traversal as HasBlendMode.
+            }
+        }
+        return false;
+    }
+
     private static bool HasNestedKnockoutDeviceCmykBlend(
         PDTransparencyGroup group,
         HashSet<COSStream> groupsInProgress)
@@ -3071,6 +3126,10 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         public void Dispose() => Image.Dispose();
     }
 
+    // A mask holds the positions sharing this color and opacity. A typical
+    // antialiased pixel needs just two runs, even with many sample positions.
+    private readonly record struct EdgeSample(UInt128 Mask, float[] Color, float Alpha);
+
     private sealed record ComponentSource(
         float[] Components,
         byte[] Alpha,
@@ -3078,7 +3137,8 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         int Top,
         int Width,
         int Height,
-        int ComponentCount);
+        int ComponentCount,
+        Dictionary<int, List<EdgeSample>>? Edges = null);
 
     private interface ITransparencyGroupCompositor : IDisposable
     {
@@ -3096,7 +3156,9 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
             Action<SKCanvas> drawSource,
             PDColor? sourceColor,
             ComponentSource? componentSource,
-            BlendMode blendMode);
+            BlendMode blendMode,
+            SKPath? outline,
+            float? opacity);
 
         void Complete();
 
@@ -3152,7 +3214,9 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
             Action<SKCanvas> drawSource,
             PDColor? sourceColor,
             ComponentSource? componentSource,
-            BlendMode blendMode)
+            BlendMode blendMode,
+            SKPath? outline,
+            float? opacity)
         {
             draw(targetCanvas);
             _groupAlphaCanvas.SetMatrix(matrix);
@@ -3235,6 +3299,10 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         private readonly Func<float[], int>? _componentToRgb;
         private readonly Func<PDColor, float[]?>? _sourceToComponents;
         private readonly Dictionary<int, float[]> _rgbToComponentCache = [];
+        private readonly Dictionary<int, List<EdgeSample>>? _edges;
+        private int _sampleRuns;
+        public bool TracksEdges => _edges is not null;
+
         private readonly bool _isolated;
         private readonly bool _knockout;
         private readonly int _left;
@@ -3250,12 +3318,14 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
             bool knockout = true,
             Func<float[], int>? componentToRgb = null,
             Func<PDColor, float[]?>? sourceToComponents = null,
-            ComponentSource? parentComponentSource = null)
+            ComponentSource? parentComponentSource = null,
+            bool trackEdges = false)
         {
             _target = targetGraphics.GetSkiaBitmap()
                 ?? throw new InvalidOperationException("Knockout groups require a bitmap-backed target.");
             _isolated = isolated || parentGraphics?.GetSkiaBitmap() is not SKBitmap;
             _knockout = knockout;
+            _edges = trackEdges ? [] : null;
             _left = Math.Clamp((int)Math.Floor(bounds.X), 0, _target.Width);
             _top = Math.Clamp((int)Math.Floor(bounds.Y), 0, _target.Height);
             int right = Math.Clamp((int)Math.Ceiling(bounds.X + bounds.Width), _left, _target.Width);
@@ -3312,7 +3382,9 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
             Action<SKCanvas> drawSource,
             PDColor? sourceColor,
             ComponentSource? componentSource,
-            BlendMode blendMode)
+            BlendMode blendMode,
+            SKPath? outline,
+            float? opacity)
         {
             if (_componentToRgb is not null)
             {
@@ -3323,7 +3395,9 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
                     drawSource,
                     sourceColor,
                     componentSource,
-                    blendMode);
+                    blendMode,
+                    outline,
+                    opacity);
                 return;
             }
 
@@ -3421,7 +3495,8 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
                     _top,
                     _width,
                     _height,
-                    4);
+                    4,
+                    _edges);
         }
 
         public ComponentSource? GetCurrentComponentSource()
@@ -3491,7 +3566,9 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
             Action<SKCanvas> drawSource,
             PDColor? sourceColor,
             ComponentSource? componentSource,
-            BlendMode blendMode)
+            BlendMode blendMode,
+            SKPath? outline,
+            float? opacity)
         {
             _objectColor.Erase(SKColors.Transparent);
             _objectAlpha.Erase(SKColors.Transparent);
@@ -3555,6 +3632,20 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
                     float blendBackdropAlpha = _knockout
                         ? _componentBackdropAlpha![pixel]
                         : targetAlpha[pixel];
+                    if (_edges is not null)
+                    {
+                        List<EdgeSample>? child = null;
+                        if (componentSource?.Edges is not null &&
+                            TryGetComponentOffset(componentSource, targetX, targetY, out int childOffset))
+                        {
+                            componentSource.Edges.TryGetValue(childOffset / 4, out child);
+                        }
+                        if (TryComposeEdge(pixel, targetX, targetY, shape, sourceComponents,
+                            outline, child, opacity, composite))
+                        {
+                            continue;
+                        }
+                    }
                     float blendedAlpha = ComposeComponentBlend(
                         composite,
                         sourceComponents,
@@ -3610,6 +3701,124 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
                             ((1f - effectiveSourceAlpha) * previousGroupAlpha));
                     }
                 }
+            }
+        }
+
+        // Keep identical device-space sample positions across all descendants.
+        // The prime lattice size avoids repeating rows and diagonal alignments.
+        private const int SampleCount = 127;
+        private static readonly UInt128 AllSamples = (UInt128.One << SampleCount) - 1;
+        private const int MaxSampleRuns = 65536;
+
+        private static UInt128 CoverageMask(SKPath outline, int x, int y)
+        {
+            UInt128 mask = 0;
+            for (int i = 0; i < SampleCount; i++)
+            {
+                // Rank-1 lattice with a step close to the golden ratio conjugate.
+                if (outline.Contains(x + (i + 0.5f) / SampleCount,
+                    y + ((79 * i) % SampleCount + 0.5f) / SampleCount))
+                {
+                    mask |= UInt128.One << i;
+                }
+            }
+            return mask;
+        }
+
+        private bool TryComposeEdge(int pixel, int x, int y, float shape, ReadOnlySpan<float> source,
+            SKPath? outline, List<EdgeSample>? child, float? opacity, BlendComposite composite)
+        {
+            if (opacity == 0f)
+            {
+                return true;
+            }
+
+            _edges!.TryGetValue(pixel, out List<EdgeSample>? samples);
+            if (child is null && shape == 1f && samples is null)
+            {
+                return false;
+            }
+
+            // Unsupported paints still use the ordinary component compositor,
+            // whose scalar planes already include all earlier sample resolves.
+            if (opacity is null || (outline is null && child is null) ||
+                (!_isolated && (composite.BlendMode != BlendMode.NORMAL ||
+                    (samples is null && _groupAlpha[pixel] is not (0 or 255)))) ||
+                _sampleRuns > MaxSampleRuns - SampleCount)
+            {
+                if (_edges.Remove(pixel, out List<EdgeSample>? removed))
+                {
+                    _sampleRuns -= removed.Count;
+                }
+                return false;
+            }
+
+            int offset = pixel * 4;
+            Span<float> target = _componentTarget!.AsSpan(offset, 4);
+            if (samples is null)
+            {
+                // A Normal non-isolated object contributes its own source with
+                // the copied backdrop removed. Its initial contribution is zero.
+                float alpha = _isolated ? _componentTargetAlpha![pixel] : _groupAlpha[pixel] / 255f;
+                samples = [new EdgeSample(AllSamples, target.ToArray(), alpha)];
+                _edges[pixel] = samples;
+            }
+            else
+            {
+                _sampleRuns -= samples.Count;
+            }
+
+            if (child is not null)
+            {
+                foreach (EdgeSample sample in child)
+                {
+                    PaintSamples(samples, sample.Mask, sample.Color, sample.Alpha * opacity.Value, composite);
+                }
+            }
+            else
+            {
+                UInt128 coverage = shape == 1f ? AllSamples : CoverageMask(outline!, x, y);
+                PaintSamples(samples, coverage, source, opacity.Value, composite);
+            }
+            _sampleRuns += samples.Count;
+
+            // Resolve after each draw so later images, masks or other unsupported
+            // sources can use the normal component path without losing this work.
+            target.Clear();
+            float groupAlpha = 0;
+            foreach (EdgeSample sample in samples)
+            {
+                float weight = sample.Alpha * (int)UInt128.PopCount(sample.Mask) / SampleCount;
+                groupAlpha += weight;
+                for (int j = 0; j < 4; j++) target[j] += weight * sample.Color[j];
+            }
+            _groupAlpha[pixel] = ToByte(groupAlpha);
+            float backdropWeight = (1 - groupAlpha) * _componentBackdropAlpha![pixel];
+            float targetAlpha = _componentTargetAlpha![pixel] = groupAlpha + backdropWeight;
+            for (int j = 0; j < 4; j++)
+            {
+                target[j] = targetAlpha == 0 ? 0 :
+                    (target[j] + backdropWeight * _componentBackdrop![offset + j]) / targetAlpha;
+            }
+            return true;
+        }
+
+        private static void PaintSamples(List<EdgeSample> samples, UInt128 mask, ReadOnlySpan<float> source,
+            float alpha, BlendComposite composite)
+        {
+            if (alpha <= 0 || mask == 0) return;
+            for (int i = samples.Count - 1; i >= 0; i--)
+            {
+                EdgeSample prior = samples[i];
+                UInt128 overlap = prior.Mask & mask;
+                if (overlap == 0) continue;
+                if (overlap != prior.Mask)
+                {
+                    samples.Add(prior with { Mask = prior.Mask ^ overlap });
+                }
+                float[] result = new float[4];
+                float newAlpha = composite.Compose(source, alpha, prior.Color, prior.Alpha, result, subtractive: true);
+                samples[i] = new EdgeSample(overlap, result, newAlpha);
             }
         }
 
@@ -3768,7 +3977,9 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
 
                     output.AsSpan().CopyTo(componentOutput.AsSpan(offset, 4));
 
-                    int rgb = _componentToRgb!(output);
+                    int rgb = _edges is not null && _edges.TryGetValue(pixel, out var samples)
+                        ? ResolveEdgeRgb(samples)
+                        : _componentToRgb!(output);
                     _target.SetPixel(targetX, targetY, new SKColor(
                         (byte)((rgb >> 16) & 0xFF),
                         (byte)((rgb >> 8) & 0xFF),
@@ -3776,6 +3987,25 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
                         groupAlpha));
                 }
             }
+        }
+
+        // A color-managed CMYK conversion can be nonlinear. Convert each
+        // sample before averaging the premultiplied display components.
+        private int ResolveEdgeRgb(List<EdgeSample> samples)
+        {
+            float alpha = 0, red = 0, green = 0, blue = 0;
+            foreach (EdgeSample sample in samples)
+            {
+                if (sample.Alpha <= 0) continue;
+                float weight = sample.Alpha * (int)UInt128.PopCount(sample.Mask);
+                int rgb = _componentToRgb!(sample.Color);
+                alpha += weight;
+                red += weight * ((rgb >> 16) & 255);
+                green += weight * ((rgb >> 8) & 255);
+                blue += weight * (rgb & 255);
+            }
+            return alpha == 0 ? 0 : ((int)MathF.Round(red / alpha) << 16) |
+                ((int)MathF.Round(green / alpha) << 8) | (int)MathF.Round(blue / alpha);
         }
 
         private static int GetRgbDistanceSquared(int expected, int actual)
@@ -4011,7 +4241,11 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
             }
 
             PDColorSpace? groupColorSpace = attributes.GetColorSpace(form.GetResources());
+            bool trackEdges = drawer._transparencyGroupCompositor is KnockoutGroupCompositor { TracksEdges: true } ||
+                (attributes.IsIsolated() && groupColorSpace is PDDeviceCMYK && hasBlendMode &&
+                 HasIsolatedCmykBlendChild(form));
             bool requiresDeviceCmykComponentBlending =
+                trackEdges ||
                 requiresIccComponentBlending ||
                 drawer._transparencyGroupCompositor?.UsesComponents == true ||
                 (attributes.IsIsolated() &&
@@ -4028,7 +4262,8 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
                     knockout: false,
                     componentToRgb: componentToRgb,
                     sourceToComponents: CreateSourceToComponents(drawer, componentToRgb),
-                    parentComponentSource: drawer._transparencyGroupCompositor?.GetCurrentComponentSource());
+                    parentComponentSource: drawer._transparencyGroupCompositor?.GetCurrentComponentSource(),
+                    trackEdges: trackEdges);
             }
 
             if (!attributes.IsIsolated() &&
