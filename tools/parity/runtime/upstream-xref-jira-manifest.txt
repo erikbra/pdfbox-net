@@ -1,0 +1,5 @@
+# Optional PDFBOX-6201 corpus for #651. Set PDFBOX_6201_DIR to the directory
+# containing the two JIRA attachments linked in reports/issue-651-xref-recovery.md.
+# Also inspect the name field. A successful load alone can hide a lost value.
+${PDFBOX_6201_DIR}/pdfbox-6201-1.pdf
+${PDFBOX_6201_DIR}/pdfbox-6201-2.pdf
