@@ -26,7 +26,7 @@ This index splits the conversion workflow into small, focused skills.
     this keeps dependency-specific functionality movable into separate packages later.
     For Java AWT/ImageIO-style APIs, prefer Java-shaped proxy classes in the core
     package (`BufferedImage`, `Graphics2D`, `ImageIO`, etc.) and place concrete
-    SkiaSharp/System.Drawing/ImageSharp implementations in optional backend packages.
+    SkiaSharp and System.Drawing implementations in optional backend packages.
     Do not introduce broad new rendering abstractions when a one-for-one Java proxy
     plus a small backend peer interface will preserve Java-source comparability.
 12. Keep JavaBean-style accessor methods in mechanically converted files. When adding a
