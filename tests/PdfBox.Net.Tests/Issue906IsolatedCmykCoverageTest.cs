@@ -54,7 +54,7 @@ public class Issue906IsolatedCmykCoverageTest
         float[] result = new float[4];
         BlendComposite composite = BlendComposite.GetInstance(mode, 0.5f);
 
-        float alpha = composite.Compose(source, 1f, backdrop, 0f, result, subtractive: true);
+        float alpha = composite.ComposeIsolatedCmyk(source, 1f, backdrop, 0f, result);
         Assert.Equal(0.5f, alpha);
         for (int i = 0; i < 4; i++)
         {
@@ -63,13 +63,18 @@ public class Issue906IsolatedCmykCoverageTest
 
         // With both alphas at 0.5, source-only, backdrop-only and overlap
         // each contribute one third of the resulting straight color.
-        alpha = composite.Compose(source, 1f, backdrop, 0.5f, result, subtractive: true);
+        alpha = composite.ComposeIsolatedCmyk(source, 1f, backdrop, 0.5f, result);
         Assert.Equal(0.75f, alpha);
         Assert.Equal(halfBackdropBlack, result[3], 6);
 
-        alpha = composite.Compose(source, 1f, backdrop, 1f, result, subtractive: true);
+        alpha = composite.ComposeIsolatedCmyk(source, 1f, backdrop, 1f, result);
         Assert.Equal(1f, alpha);
         Assert.Equal(opaqueBackdropBlack, result[3], 6);
+
+        // The generic component path does not guarantee that K represents
+        // the original source ink. It must retain the backdrop channel.
+        composite.Compose(source, 1f, backdrop, 1f, result, subtractive: true);
+        Assert.Equal(backdrop[3], result[3]);
     }
 
     [Theory]
@@ -93,6 +98,24 @@ public class Issue906IsolatedCmykCoverageTest
             CreateGroup("/Blend gs /Stroke Do\n", isolated: true, resources));
         using PDDocument actualDocument = CreateSwatch(background + "/Restore Do\n", parentResources);
         using PDDocument expectedDocument = CreateSwatch(background, parentResources);
+        using BufferedImage actual = new PDFRenderer(actualDocument).RenderImage(0, 2f, ImageType.RGB);
+        using BufferedImage expected = new PDFRenderer(expectedDocument).RenderImage(0, 2f, ImageType.RGB);
+
+        AssertImagesEqual(expected, actual, tolerance: 1);
+    }
+
+    [Fact]
+    public void NonisolatedLuminositySourceRetainsExistingBackdropBlack()
+    {
+        const string background = "0 0 0 0.25 k 0 0 32 32 re f\n";
+        PDResources resources = new();
+        PDExtendedGraphicsState blend = new();
+        blend.SetBlendMode(BlendMode.LUMINOSITY);
+        resources.Put(COSName.GetPDFName("Blend"), blend);
+        resources.Put(COSName.GetPDFName("Source"), CreateGroup("0 0 0 0.8 k\n" + Cross, isolated: false));
+
+        using PDDocument actualDocument = CreateSwatch(background + "/Blend gs /Source Do\n", resources);
+        using PDDocument expectedDocument = CreateSwatch(background, resources);
         using BufferedImage actual = new PDFRenderer(actualDocument).RenderImage(0, 2f, ImageType.RGB);
         using BufferedImage expected = new PDFRenderer(expectedDocument).RenderImage(0, 2f, ImageType.RGB);
 

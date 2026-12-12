@@ -62,6 +62,28 @@ public sealed class BlendComposite
         Span<float> result,
         bool subtractive = false)
     {
+        return ComposeCore(src, srcAlpha, dst, dstAlpha, result, subtractive, isolatedCmyk: false);
+    }
+
+    internal float ComposeIsolatedCmyk(
+        ReadOnlySpan<float> src,
+        float srcAlpha,
+        ReadOnlySpan<float> dst,
+        float dstAlpha,
+        Span<float> result)
+    {
+        return ComposeCore(src, srcAlpha, dst, dstAlpha, result, subtractive: true, isolatedCmyk: true);
+    }
+
+    private float ComposeCore(
+        ReadOnlySpan<float> src,
+        float srcAlpha,
+        ReadOnlySpan<float> dst,
+        float dstAlpha,
+        Span<float> result,
+        bool subtractive,
+        bool isolatedCmyk)
+    {
         if (src.Length != dst.Length)
         {
             throw new ArgumentException("Source and destination component counts must match.");
@@ -135,7 +157,7 @@ public sealed class BlendComposite
                 result[i] = Clamp01(value);
             }
 
-            if (subtractive && dst.Length == 4)
+            if (isolatedCmyk && dst.Length == 4)
             {
                 // ISO 32000-1, 11.3.5–6. Only the overlapping portion takes
                 // the blend's K. A transparent backdrop leaves the source K intact.
