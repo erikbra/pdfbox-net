@@ -42,6 +42,64 @@ public class Issue906IsolatedCmykCoverageTest
     private const string OrangeBackdrop = "0 0.5 1 0 k 0 0 32 32 re f\n";
 
     [Theory]
+    [InlineData(BlendMode.HUE, 0.4f, 0.2f)]
+    [InlineData(BlendMode.SATURATION, 0.4f, 0.2f)]
+    [InlineData(BlendMode.COLOR, 0.4f, 0.2f)]
+    [InlineData(BlendMode.LUMINOSITY, 0.6f, 0.5f)]
+    public void NonseparableBlackUsesTheBlendOnlyWhereColorsOverlap(
+        BlendMode mode, float halfBackdropBlack, float opaqueBackdropBlack)
+    {
+        float[] source = [0.1f, 0.3f, 0.5f, 0.8f];
+        float[] backdrop = [0.4f, 0.6f, 0.2f, 0.2f];
+        float[] result = new float[4];
+        BlendComposite composite = BlendComposite.GetInstance(mode, 0.5f);
+
+        float alpha = composite.Compose(source, 1f, backdrop, 0f, result, subtractive: true);
+        Assert.Equal(0.5f, alpha);
+        for (int i = 0; i < 4; i++)
+        {
+            Assert.Equal(source[i], result[i], 6);
+        }
+
+        // With both alphas at 0.5, source-only, backdrop-only and overlap
+        // each contribute one third of the resulting straight color.
+        alpha = composite.Compose(source, 1f, backdrop, 0.5f, result, subtractive: true);
+        Assert.Equal(0.75f, alpha);
+        Assert.Equal(halfBackdropBlack, result[3], 6);
+
+        alpha = composite.Compose(source, 1f, backdrop, 1f, result, subtractive: true);
+        Assert.Equal(1f, alpha);
+        Assert.Equal(opaqueBackdropBlack, result[3], 6);
+    }
+
+    [Theory]
+    [InlineData(BlendMode.HUE)]
+    [InlineData(BlendMode.SATURATION)]
+    [InlineData(BlendMode.COLOR)]
+    [InlineData(BlendMode.LUMINOSITY)]
+    public void IsolatedStrokeKeepsBlackOnTransparentPortionsOfTheGroup(BlendMode mode)
+    {
+        const string ink = "0.27 0.28 0.28 0.05";
+        const string background = ink + " k 0 0 32 32 re f\n";
+        PDResources resources = new();
+        PDExtendedGraphicsState blend = new();
+        blend.SetBlendMode(mode);
+        resources.Put(COSName.GetPDFName("Blend"), blend);
+        resources.Put(COSName.GetPDFName("Stroke"),
+            CreateGroup(ink + " K 1.25 w 4.5 6 m 26 20 l S\n", isolated: false));
+
+        PDResources parentResources = new();
+        parentResources.Put(COSName.GetPDFName("Restore"),
+            CreateGroup("/Blend gs /Stroke Do\n", isolated: true, resources));
+        using PDDocument actualDocument = CreateSwatch(background + "/Restore Do\n", parentResources);
+        using PDDocument expectedDocument = CreateSwatch(background, parentResources);
+        using BufferedImage actual = new PDFRenderer(actualDocument).RenderImage(0, 2f, ImageType.RGB);
+        using BufferedImage expected = new PDFRenderer(expectedDocument).RenderImage(0, 2f, ImageType.RGB);
+
+        AssertImagesEqual(expected, actual, tolerance: 1);
+    }
+
+    [Theory]
     [InlineData("Darken", 1f)]
     [InlineData("Darken", 2f)]
     [InlineData("Multiply", 1f)]
@@ -156,6 +214,11 @@ public class Issue906IsolatedCmykCoverageTest
         if (earlyCross) content += "/Early Do\n";
         if (restoreCross) content += "q " + restoreTransform + " /Opacity gs /Restore Do Q\n";
         if (expectedCrossColor is not null) content += expectedCrossColor + " k\n" + Cross;
+        return CreateSwatch(content, parentResources);
+    }
+
+    private static PDDocument CreateSwatch(string content, PDResources parentResources)
+    {
         PDTransparencyGroup parent = CreateGroup(content, isolated: true, parentResources);
         parent.SetMatrix(new Matrix(1, 0, 0, 1, 8, 8));
 

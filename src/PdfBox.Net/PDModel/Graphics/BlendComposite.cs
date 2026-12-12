@@ -135,9 +135,22 @@ public sealed class BlendComposite
                 result[i] = Clamp01(value);
             }
 
-            for (int i = 3; i < dst.Length; i++)
+            if (subtractive && dst.Length == 4)
             {
-                result[i] = Clamp01(dst[i]);
+                // ISO 32000-1, 11.3.5–6. Only the overlapping portion takes
+                // the blend's K. A transparent backdrop leaves the source K intact.
+                float sourceBlack = Clamp01(src[3]);
+                float backdropBlack = Clamp01(dst[3]);
+                float blendedBlack = BlendMode == BlendMode.LUMINOSITY ? sourceBlack : backdropBlack;
+                float value = sourceBlack + dstAlpha * (blendedBlack - sourceBlack);
+                result[3] = Clamp01(backdropBlack + srcAlphaRatio * (value - backdropBlack));
+            }
+            else
+            {
+                for (int i = 3; i < dst.Length; i++)
+                {
+                    result[i] = Clamp01(dst[i]);
+                }
             }
         }
 
