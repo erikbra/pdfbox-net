@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-15T03:04:13.541Z",
+  "generated_at_utc": "2026-12-16T02:44:39.905Z",
   "upstream_repository": "apache/pdfbox",
   "upstream_branch": "trunk",
   "excluded_upstream_modules": [
@@ -8,7 +8,7 @@
   "excluded_upstream_module_counts": {
     "pdfbox-layout-fop": 4
   },
-  "upstream_head": "411cc7e8bc1f96e6a2019d49b944b5fdc40fcb57",
+  "upstream_head": "335b9427968ab3340955a699adc56b61d930484d",
   "tracked_parity_baseline_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
   "canonical_mapping_method": "mapped = provenance(PDFBOX_SOURCE_PATH) UNION traceability(source_path)",
   "total": 1093,
