@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDResources.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
+ * PORT_LAST_SYNC_COMMIT: 24b448444e81eeba0b583ed85eda0a27c80065df
  */
 
 /*
@@ -58,6 +58,8 @@ public class PDResources
     private readonly COSDictionary _dict;
     private readonly ResourceCache? _resourceCache;
     private readonly Dictionary<COSName, WeakReference<PDFont>> _directFontCache = [];
+    private readonly HashSet<COSName> _pendingColorSpaces = [];
+    private readonly HashSet<COSName> _pendingDefaultColorSpaces = [];
 
     /// <summary>Creates a PDResources wrapper around the given COS resource dictionary.</summary>
     public PDResources(COSDictionary dict)
@@ -307,7 +309,23 @@ public class PDResources
             throw new IOException($"Missing color space: {name.GetName()}");
         }
 
-        PDColorSpace colorSpace = PDColorSpace.Create(entry, this);
+        PDColorSpace colorSpace;
+        lock (_pendingColorSpaces)
+        {
+            HashSet<COSName> pending = wasDefault ? _pendingDefaultColorSpaces : _pendingColorSpaces;
+            if (!pending.Add(name))
+            {
+                throw new IOException($"Recursive color space: {name.GetName()}");
+            }
+            try
+            {
+                colorSpace = PDColorSpace.Create(entry, this, wasDefault);
+            }
+            finally
+            {
+                pending.Remove(name);
+            }
+        }
         if (_resourceCache is not null && indirect is not null && colorSpace is not PDPattern)
         {
             _resourceCache.Put(indirect, colorSpace);

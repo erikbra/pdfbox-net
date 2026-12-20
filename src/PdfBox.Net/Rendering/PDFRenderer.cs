@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/rendering/PDFRenderer.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: 24b448444e81eeba0b583ed85eda0a27c80065df
  */
 
 /*
@@ -30,6 +30,7 @@ using PdfBox.Net.COS;
 using PdfBox.Net.PDModel.Annotations;
 using PdfBox.Net.PDModel.Common;
 using PdfBox.Net.PDModel.Graphics;
+using PdfBox.Net.PDModel.Graphics.Image;
 using PdfBox.Net.PDModel.Graphics.OptionalContent;
 using PdfBox.Net.PDModel.Graphics.State;
 using PdfBox.Net.PDModel.Resources;
@@ -228,6 +229,59 @@ public partial class PDFRenderer
         pageDrawer.SetAnnotationFilter(_annotationFilter);
         return pageDrawer;
     }
+
+    /// <summary>
+    /// Returns a downscaled version of an inline image drawn much smaller than its size.
+    /// Override this method to select an alternate scaling strategy or cache results.
+    /// The input image can reflect subsampling, masking or color transformations. The input
+    /// raster is borrowed for this call. An override owns the returned raster and may retain
+    /// it in a cache, disposing it when no longer needed.
+    /// </summary>
+    protected virtual BufferedImage GetScaledImage(PDImage pdImage, BufferedImage image, int width, int height)
+        => ScaleImage(image, width, height);
+
+    /// <summary>
+    /// Returns a downscaled version of an image XObject. The native XObject hierarchy has its
+    /// own type and this overload provides the same hook and ownership rules as for an inline image.
+    /// </summary>
+    protected virtual BufferedImage GetScaledImage(PDImageXObject pdImage, BufferedImage image, int width, int height)
+        => ScaleImage(image, width, height);
+
+    private static BufferedImage ScaleImage(BufferedImage image, int width, int height)
+    {
+        BufferedImage scaled = new(width, height, image.Type);
+        try
+        {
+            using Graphics2D graphics = scaled.CreateGraphics();
+            graphics.Scale((double)width / image.Width, (double)height / image.Height);
+            graphics.DrawImage(image, 0, 0);
+            return scaled;
+        }
+        catch
+        {
+            scaled.Dispose();
+            throw;
+        }
+    }
+
+    // Skia already performs the default downscaling in one draw. A custom renderer can
+    // replace that stage, without changing default raster sampling for existing callers.
+    internal bool HasImageScalingOverride(Type imageType)
+    {
+        var method = GetType().GetMethod(nameof(GetScaledImage),
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
+            null, [imageType, typeof(BufferedImage), typeof(int), typeof(int)], null);
+        return method is not null && method.DeclaringType != typeof(PDFRenderer) &&
+            method.GetBaseDefinition().DeclaringType == typeof(PDFRenderer);
+    }
+
+    internal BufferedImage ScaleImageForDrawing(COSObjectable image, BufferedImage raster, int width, int height)
+        => image switch
+        {
+            PDImageXObject xObject => GetScaledImage(xObject, raster, width, height),
+            PDImage inlineImage => GetScaledImage(inlineImage, raster, width, height),
+            _ => throw new ArgumentException("Unsupported image type", nameof(image))
+        };
 
     internal BufferedImage? GetPageImage() => _pageImage;
 

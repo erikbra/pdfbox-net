@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDDeviceN.java
  * PDFBOX_SOURCE_COMMIT: fee11b453d66725c2b3a28b6f862a8dc24d33177
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_LAST_SYNC_COMMIT: 24b448444e81eeba0b583ed85eda0a27c80065df
  */
 
 /*
@@ -111,11 +111,24 @@ public sealed partial class PDDeviceN : PDColorSpace
 
     public PDDeviceN(COSArray array, PDResources? resources) : base(array)
     {
+        if (array.Size() is not (4 or 5))
+        {
+            throw new IOException("Invalid DeviceN color space array length");
+        }
+        if (array.GetObject(AlternateColorSpaceIndex) is COSArray nested && nested.Size() > 0 &&
+            nested.GetObject(0) is COSName kind && kind.GetName() is "Indexed" or "Pattern" or "Separation" or "DeviceN")
+        {
+            throw new IOException($"Illegal DeviceN color space: {kind.GetName()}");
+        }
         COSArray? names = array.Size() > ColorantNamesIndex ? array.GetObject(ColorantNamesIndex) as COSArray : null;
-        COSBase? alternateColorSpace = array.GetObject(AlternateColorSpaceIndex);
+        COSBase? alternateColorSpace = array.Get(AlternateColorSpaceIndex);
         _alternateColorSpace = alternateColorSpace is null or COSNull
             ? PDDeviceGray.Instance
             : Create(alternateColorSpace, resources);
+        if (_alternateColorSpace is PDSpecialColorSpace or PDSeparation or PDDeviceN or PDIndexed or PDPattern)
+        {
+            throw new IOException($"Illegal DeviceN alternate colorspace: {_alternateColorSpace.GetName()}");
+        }
         COSBase? tintTransform = array.GetObject(TintTransformIndex);
         _tintTransform = tintTransform is null or COSNull
             ? new PDFunctionTypeIdentity(COSName.IDENTITY)

@@ -132,6 +132,27 @@ public class PatternOptionalContentInlineImageTest
     }
 
     [Fact]
+    public void InlineImage_DecodesFilterChainAndStopsBeforeRequestedFilter()
+    {
+        byte[] samples = [0x12, 0x34, 0x56, 0x78];
+        byte[] intermediate = System.Text.Encoding.ASCII.GetBytes("12345678>");
+        byte[] encoded = EncodeFlate(intermediate);
+        COSDictionary parameters = new();
+        parameters.SetInt(COSName.GetPDFName("W"), 2);
+        parameters.SetInt(COSName.H, 2);
+        parameters.SetInt(COSName.GetPDFName("BPC"), 8);
+        parameters.SetItem(COSName.CS, COSName.GetPDFName("G"));
+        parameters.SetItem(COSName.F, COSArray.OfCOSNames(["FlateDecode", "ASCIIHexDecode"]));
+        PDInlineImage image = new(parameters, encoded, new PDResources());
+        Assert.Equal(samples, image.GetData());
+
+        using Stream stream = image.CreateInputStream(["ASCIIHexDecode"]);
+        using MemoryStream output = new();
+        stream.CopyTo(output);
+        Assert.Equal(intermediate, output.ToArray());
+    }
+
+    [Fact]
     public void ParsedInlineImageOperator_CanBeWrappedAsPdInlineImage()
     {
         Operator inlineImage = Operator.GetOperator(OperatorName.BEGIN_INLINE_IMAGE);
