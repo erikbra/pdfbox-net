@@ -324,7 +324,8 @@ def main() -> None:
         "--upstream-ref",
         help=(
             "Apache PDFBox branch, tag, or commit to scan. Defaults to "
-            "PDFBOX_UPSTREAM_REF, then reports/upstream-sync-state.json."
+            "PDFBOX_UPSTREAM_REF, then reports/upstream-sync-state.json. "
+            "This selects the reference for the current scan."
         ),
     )
     parser.add_argument(
@@ -633,7 +634,6 @@ def main() -> None:
     )
 
     if args.write_sync_state:
-        sync_state["upstream_branch"] = upstream_branch
         if excluded_modules:
             sync_state["excluded_upstream_modules"] = excluded_modules
             sync_state["excluded_upstream_module_counts"] = excluded_module_count_payload

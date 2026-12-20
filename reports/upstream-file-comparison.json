@@ -1,7 +1,7 @@
 {
-  "generated_at_utc": "2026-12-20T13:32:02.951Z",
+  "generated_at_utc": "2026-12-20T15:11:04.281Z",
   "upstream_repository": "apache/pdfbox",
-  "upstream_branch": "24b448444e81eeba0b583ed85eda0a27c80065df",
+  "upstream_branch": "trunk",
   "excluded_upstream_modules": [
     "pdfbox-layout-fop"
   ],
