@@ -1,8 +1,8 @@
 # PDFBox API Surface Parity Analysis
 
-Generated (UTC): 2026-12-12T19:46:53Z
-Apache PDFBox source commit: `0ac5846eaa8939be39807c4a33b21fd7490d7dba`
-PdfBox.Net commit: `dc285ac32aa314861f7f18f23009a9943e9e1399`
+Generated (UTC): 2026-12-20T13:49:11Z
+Apache PDFBox source commit: `d81ba8749bf5a174828af13b93655a3ccde323ee`
+PdfBox.Net commit: `bd49fa3fee81a6e01910a936959b0e9d8beca5f5`
 
 ## Scope
 
@@ -22,13 +22,13 @@ PdfBox.Net commit: `dc285ac32aa314861f7f18f23009a9943e9e1399`
 | Renamed public .NET replacements | 6 |
 | Mapped but non-public/replacement-marker types | 2 |
 | Missing mapped public .NET types | 0 |
-| Java public/protected members | 6309 |
-| Matched members | 5426 |
+| Java public/protected members | 6318 |
+| Matched members | 5435 |
 | Arity-drift members | 41 |
 | Missing members | 842 |
-| Reflected .NET extra members on matched types | 1718 |
+| Reflected .NET extra members on matched types | 1719 |
 
-Member coverage by name/signature heuristic: **5467 / 6309 = 86.7%**.
+Member coverage by name/signature heuristic: **5476 / 6318 = 86.7%**.
 
 ## Review Disposition Backlog
 
@@ -63,8 +63,8 @@ Ratchet baseline: `reports/api-surface-ratchet-baseline.json`
 | Module | Java types | Same-name types | Renamed public types | Non-public/replacement types | Missing types | Java members | Matched/arity-drift members | Missing members | Member coverage |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `fontbox` | 113 | 108 | 4 | 1 | 0 | 1008 | 986 | 22 | 97.8% |
-| `io` | 15 | 15 | 0 | 0 | 0 | 131 | 126 | 5 | 96.2% |
-| `pdfbox` | 394 | 393 | 0 | 1 | 0 | 4225 | 3759 | 466 | 89.0% |
+| `io` | 15 | 15 | 0 | 0 | 0 | 139 | 134 | 5 | 96.4% |
+| `pdfbox` | 394 | 393 | 0 | 1 | 0 | 4226 | 3760 | 466 | 89.0% |
 | `xmpbox` | 65 | 63 | 2 | 0 | 0 | 945 | 596 | 349 | 63.1% |
 
 ## Highest Missing-Member Types
