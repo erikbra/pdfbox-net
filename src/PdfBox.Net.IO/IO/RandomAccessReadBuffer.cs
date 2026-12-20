@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: io/src/main/java/org/apache/pdfbox/io/RandomAccessReadBuffer.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -228,6 +228,39 @@ public class RandomAccessReadBuffer : RandomAccessRead
     {
         CheckClosed();
         return _pointer;
+    }
+
+    /// <inheritdoc/>
+    public int Peek()
+    {
+        CheckClosed();
+        // Read the next byte directly when it is in the current buffer.
+        if (_pointer < _size && _currentBufferPointer < _chunkSize)
+        {
+            return _currentBuffer![_currentBufferPointer] & 0xff;
+        }
+
+        int value = Read();
+        if (value != -1)
+        {
+            Rewind(1);
+        }
+        return value;
+    }
+
+    /// <inheritdoc/>
+    public void Rewind(int bytes)
+    {
+        CheckClosed();
+        if (bytes >= 0 && bytes <= _currentBufferPointer)
+        {
+            _currentBufferPointer -= bytes;
+            _pointer -= bytes;
+        }
+        else
+        {
+            Seek(_pointer - bytes);
+        }
     }
 
     public int Read()

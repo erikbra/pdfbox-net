@@ -33,6 +33,31 @@ namespace PdfBox.Net.Tests;
 public class ColorSpaceTest
 {
     [Fact]
+    public void DefaultRgbCanBeResolvedThroughAnOrdinaryResourceAlias()
+    {
+        COSDictionary colorSpaces = new();
+        colorSpaces.SetItem(COSName.GetPDFName("DefaultRGB"), COSName.GetPDFName("NamedRgb"));
+        colorSpaces.SetItem(COSName.GetPDFName("NamedRgb"), COSName.GetPDFName("DeviceRGB"));
+        COSDictionary dictionary = new();
+        dictionary.SetItem(COSName.COLORSPACE, colorSpaces);
+        var resources = new PdfBox.Net.PDModel.Resources.PDResources(dictionary);
+        Assert.Same(PDDeviceRGB.Instance, PDColorSpace.Create(COSName.GetPDFName("DeviceRGB"), resources));
+        Assert.Same(PDDeviceRGB.Instance, PDColorSpace.Create(COSName.GetPDFName("DeviceRGB"), resources));
+    }
+
+    [Fact]
+    public void TristimulusReadsIndirectNumericValuesAndFormatsThem()
+    {
+        var values = COSArray.Of(0.5f, 1.25f, 2.5f);
+        values.Set(0, new COSObject(new COSFloat(0.5f)));
+        PDTristimulus tristimulus = new(values);
+        Assert.Equal(0.5f, tristimulus.GetX());
+        Assert.Equal(1.25f, tristimulus.GetY());
+        Assert.Equal(2.5f, tristimulus.GetZ());
+        Assert.Equal("PDTristimulus{0.5, 1.25, 2.5}", tristimulus.ToString());
+    }
+
+    [Fact]
     public void DeviceColorSpaces_ToRGB_ConvertExpectedValues()
     {
         Assert.Equal(new[] { 0.25f, 0.5f, 0.75f }, PDDeviceRGB.Instance.ToRGB([0.25f, 0.5f, 0.75f]));

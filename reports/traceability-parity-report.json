@@ -743,11 +743,11 @@
     "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/CreateSignature.java",
     "target_path": "src/PdfBox.Net.Examples/Signature/CreateSignature.cs",
     "source_commit": "eeb5d611e0cea8beac3d7025a4dbccbef51d5caf",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:22:42Z",
-    "note": "Adds the password-aware detached signing entry points and preserves the previous overloads."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Doubled preferred reservation for both internal and external signature paths. Native detached CMS and reserved-size checks in TestCreateSignature."
   },
   {
     "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/CreateSignatureBase.java",
@@ -773,21 +773,21 @@
     "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/CreateVisibleSignature.java",
     "target_path": "src/PdfBox.Net.Examples/Signature/CreateVisibleSignature.cs",
     "source_commit": "eeb5d611e0cea8beac3d7025a4dbccbef51d5caf",
-    "sync_commit": "eeb5d611e0cea8beac3d7025a4dbccbef51d5caf",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-29T16:09:20Z",
-    "note": "Ported from Java upstream to src/PdfBox.Net.Examples/Signature/CreateVisibleSignature.cs"
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Always passes options with doubled preferred reservation, including ordinary nonvisual signing. Native visible/nonvisual internal/external CMS cases."
   },
   {
     "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/CreateVisibleSignature2.java",
     "target_path": "src/PdfBox.Net.Examples/Signature/CreateVisibleSignature2.cs",
     "source_commit": "eeb5d611e0cea8beac3d7025a4dbccbef51d5caf",
-    "sync_commit": "eeb5d611e0cea8beac3d7025a4dbccbef51d5caf",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-29T16:09:20Z",
-    "note": "Ported from Java upstream to src/PdfBox.Net.Examples/Signature/CreateVisibleSignature2.cs"
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Uses doubled preferred reservation for its incremental signature. Native visible signature revision capacity and CMS checks."
   },
   {
     "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/ShowSignature.java",
@@ -803,11 +803,11 @@
     "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/SigUtils.java",
     "target_path": "src/PdfBox.Net.Examples/Signature/SigUtils.cs",
     "source_commit": "1187c45f9dcee38ed5ac12bc15df04913b348875",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:22:42Z",
-    "note": "Ports catalog DocMDP lookup and validation, relevant-signature selection, and allowlisted HTTP(S) with bounded timeout and same-path HTTPS upgrade. Existing native chain APIs remain."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Ported guidance on example code. Existing URL restrictions remain; test-only Java dynamic URL allowance is not needed for current local certificate fixtures. Existing native tests; new Java offline PKI URL hooks deferred."
   },
   {
     "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/TSAClient.java",
@@ -895,19 +895,19 @@
     "source_commit": "10950c29006e36cfba48e74d4031784e31562cbf",
     "sync_commit": "10950c29006e36cfba48e74d4031784e31562cbf",
     "port_mode": "adapted",
-    "status": "in-sync",
-    "last_checked_utc": "2026-07-14T19:12:39Z",
-    "note": "Reviewed PDFBOX-6218 Bouncy Castle 1.85 stream-constructor change. SignedCms is the native .NET replacement and already consumes byte arrays without the Java workaround."
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "CRL VRI creation now runs regardless of presence of parent corresponding CRL array. Existing native whole-CRL hash approximation and incomplete issuer-recursion behavior remain deferred. Existing examples run; live CRL/TSA cases and local PKI parity deferred."
   },
   {
     "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/validation/CertInformationCollector.java",
     "target_path": "src/PdfBox.Net.Examples/Signature/Validation/CertInformationCollector.cs",
     "source_commit": "10950c29006e36cfba48e74d4031784e31562cbf",
-    "sync_commit": "10950c29006e36cfba48e74d4031784e31562cbf",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-07-14T19:12:39Z",
-    "note": "Reviewed PDFBOX-6218 Bouncy Castle 1.85 stream-constructor change. SignedCms is the native .NET replacement and already consumes byte arrays without the Java workaround."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Iterates a snapshot to tolerate issuer certificates discovered while collecting chains. Existing examples run; new Java longer-chain PKI fixture deferred."
   },
   {
     "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/validation/CertInformationHelper.java",
@@ -1603,11 +1603,11 @@
     "source_path": "io/src/test/java/org/apache/pdfbox/io/RandomAccessReadBufferTest.java",
     "target_path": "tests/PdfBox.Net.Tests/RandomAccessReadBufferTest.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-18T21:46:00Z",
-    "note": "Mechanically ported from upstream JUnit to xUnit v3 with expanded parity including deterministic local fixture for PDFBOX-5111 and ByteBuffer-limit semantics test PDFBOX-5764."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Existing native tests and focused valid-data assertions cover the changed behavior. Converted or native-equivalent ordinary behavior coverage."
   },
   {
     "source_path": "io/src/test/java/org/apache/pdfbox/io/RandomAccessReadBufferedFileTest.java",
@@ -1903,21 +1903,21 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/Loader.java",
     "target_path": "src/PdfBox.Net/Loader.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "The native path uses File.ReadAllBytes, so a later exception cannot leak an open File instance."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "FDF path already owns the input file with using and loads buffered data, so the underlying handle closes on success and failure. Existing native FDF tests."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/contentstream/PDFStreamEngine.java",
     "target_path": "src/PdfBox.Net/ContentStream/PDFStreamEngine.cs",
     "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Ports the shared per-page nested operation limit, initialization and disposal, and form and annotation stream dispatch through the existing managed processor."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Supporting adaptation for BeginInlineImage: carries Type3 and pattern color scope across stream processing."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/contentstream/operator/DrawObject.java",
@@ -2086,34 +2086,34 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/contentstream/operator/graphics/BeginInlineImage.java",
     "target_path": "src/PdfBox.Net/ContentStream/Operator/Graphics/BeginInlineImage.cs",
     "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
-    "port_mode": "mechanical",
-    "sync_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
+    "port_mode": "adapted",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "conversion_notes": "Ported missing graphics/path/painting/inline-image/type3/compatibility operator processor.",
     "status": "in-sync",
-    "note": "Ported missing graphics/path/painting/inline-image/type3/compatibility operator processor.",
-    "last_checked_utc": "2026-05-26T19:50:25Z"
+    "note": "Skips empty decoded inline images and skips nonstencil images before decoding when color is supplied externally. Native dispatch now reaches DrawImage for ordinary decoded images. The content engine carries context through tiling and Type3 streams. Native ordinary inline image rendering checks its pixels through the dispatcher; existing inline image suites.",
+    "last_checked_utc": "2026-12-20T13:47:54Z"
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/contentstream/operator/graphics/BeginInlineImage.java",
     "target_path": "src/PdfBox.Net/ContentStream/Operator/Graphics/BeginInlineImageData.cs",
     "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
     "port_mode": "mechanical",
-    "sync_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "conversion_notes": "Ported missing graphics/path/painting/inline-image/type3/compatibility operator processor.",
     "status": "in-sync",
-    "note": "ID operator processor in the .NET split-architecture design. Upstream BeginInlineImage.java handles BI/ID/EI as a unit; the .NET port splits them into three OperatorProcessor subclasses (BeginInlineImage, BeginInlineImageData, EndInlineImage). In normal PDF processing the ID token is consumed by PDFStreamParser internally, so this processor fires only in edge-case direct token dispatch. Reconciled with upstream behaviour and architecture notes.",
-    "last_checked_utc": "2026-05-30T22:42:27Z"
+    "note": "Skips empty decoded inline images and skips nonstencil images before decoding when color is supplied externally. Native dispatch now reaches DrawImage for ordinary decoded images. The content engine carries context through tiling and Type3 streams. Native ordinary inline image rendering checks its pixels through the dispatcher; existing inline image suites.",
+    "last_checked_utc": "2026-12-20T13:47:54Z"
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/contentstream/operator/graphics/BeginInlineImage.java",
     "target_path": "src/PdfBox.Net/ContentStream/Operator/Graphics/EndInlineImage.cs",
     "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
     "port_mode": "mechanical",
-    "sync_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "conversion_notes": "Ported missing graphics/path/painting/inline-image/type3/compatibility operator processor.",
     "status": "in-sync",
-    "note": "EI operator processor in the .NET split-architecture design. Upstream BeginInlineImage.java handles BI/ID/EI as a unit; the .NET port splits them into three OperatorProcessor subclasses (BeginInlineImage, BeginInlineImageData, EndInlineImage). In normal PDF processing the EI token is consumed by PDFStreamParser internally, so this processor fires only in edge-case direct token dispatch. Reconciled with upstream behaviour and architecture notes.",
-    "last_checked_utc": "2026-05-30T22:42:27Z"
+    "note": "Skips empty decoded inline images and skips nonstencil images before decoding when color is supplied externally. Native dispatch now reaches DrawImage for ordinary decoded images. The content engine carries context through tiling and Type3 streams. Native ordinary inline image rendering checks its pixels through the dispatcher; existing inline image suites.",
+    "last_checked_utc": "2026-12-20T13:47:54Z"
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/contentstream/operator/graphics/ClipEvenOddRule.java",
@@ -2604,11 +2604,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSString.java",
     "target_path": "src/PdfBox.Net/COS/COSString.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Preserves the original managed literal syntax, escaping CR and LF to keep encrypted and literal bytes stable during the upstream line-ending normalization."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "The leading whitespace offset was already applied to the final hex digit. Ported normal odd-length hexadecimal assertions."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSUpdateInfo.java",
@@ -3114,11 +3114,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDResources.java",
     "target_path": "src/PdfBox.Net/PDModel/Resources/PDResources.cs",
     "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
-    "sync_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-24T16:41:22Z",
-    "note": "Added ExtGState and typed XObject lookup helpers for gs/Do processing."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Tracks pending ordinary/default color-space names, preserves recursive context, and caches the resulting resource. Native default DeviceRGB alias resolution and existing resource tests."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDStructureElementNameTreeNode.java",
@@ -4324,11 +4324,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFont.java",
     "target_path": "src/PdfBox.Net/PDModel/Font/PDCIDFont.cs",
     "source_commit": "10950c29006e36cfba48e74d4031784e31562cbf",
-    "sync_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-12T19:47:35Z",
-    "note": "PDFBOX-6319 separates DW2 defaults from W2 parsing. The native loop advances past malformed non-numeric entries and keeps explicit metrics ahead of compact ranges."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "The native W2 reader already advances its index past each analyzed entry, including the branch corrected upstream. Existing native CID width/range tests."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
@@ -4644,11 +4644,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDCIEDictionaryBasedColorSpace.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDCIEDictionaryBasedColorSpace.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Handles an absent CIE parameters dictionary and applies whitepoint adaptation targeting the native D65 conversion matrix."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Validates numeric tristimulus arrays and selects defaults where values are missing or invalid. ColorSpaceTest exercises color conversions and numeric tristimulus values."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDDeviceColorSpace.java",
@@ -4664,21 +4664,21 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDDeviceNAttributes.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDDeviceNAttributes.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Checks and caches Separation colorants, preserving indirect asset identity."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Aligns the existing Separation-only colorant validation message with upstream. Existing native colorant test."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDDeviceNProcess.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDDeviceNProcess.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
-    "sync_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-30T12:49:25Z",
-    "note": "Mechanical port of PDDeviceNProcess dictionary wrapper."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Requires device or CIE-based process color space, accounting for native class hierarchy. Existing native color-space tests."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDGamma.java",
@@ -4724,11 +4724,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDTristimulus.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDTristimulus.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
-    "sync_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-30T12:49:25Z",
-    "note": "Mechanical port of PDTristimulus (three-float XYZ tristimulus wrapper)."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Reads indirect numeric values with zero fallback and adds invariant native string representation. Native ordinary indirect value and formatted string regression."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/form/PDFormXObject.java",
@@ -6854,11 +6854,11 @@
     "source_path": "pdfbox/src/test/java/org/apache/pdfbox/cos/TestCOSString.java",
     "target_path": "tests/PdfBox.Net.Tests/TestCOSString.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-12T19:47:35Z",
-    "note": "Adds the PDFBOX-6321 double-padded hexadecimal assertion and the single-padded example to TestGetString."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Existing native tests and focused valid-data assertions cover the changed behavior. Converted or native-equivalent ordinary behavior coverage."
   },
   {
     "source_path": "pdfbox/src/test/java/org/apache/pdfbox/cos/UnmodifiableCOSDictionaryTest.java",
@@ -8924,21 +8924,21 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDDeviceN.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDDeviceN.cs",
     "source_commit": "ddb7e78992bebc36140ba0d864c8212ec5da697b",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Selects the alternate color space when DeviceN spot attributes paint ink at zero tint."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Checks array shape, rejects special alternate types before and after resolution, resolves references through the cache, and preserves optional attributes dictionary guard. Existing native DeviceN construction/conversion tests."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDSeparation.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDSeparation.cs",
     "source_commit": "ddb7e78992bebc36140ba0d864c8212ec5da697b",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Rejects invalid alternate special color spaces while retaining the public native constructors."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Checks shape and alternate array before resolving, then retains final special color-space restriction. Existing native separation/factory tests."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/optionalcontent/PDOptionalContentGroup.java",
@@ -9056,9 +9056,9 @@
     "source_commit": "ddef86fcb1a5407035fdd1c8587832c3d1c761b9",
     "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
     "port_mode": "adapted",
-    "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:22:42Z",
-    "note": "Reuses the native document signing round trips and validates encrypted signing through the new password overload."
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Native focused checks cover the implemented behavior. Remaining upstream fixture or broader test-harness cases are deferred. Focused native cases converted; other upstream cases deferred."
   },
   {
     "source_path": "examples/src/test/java/org/apache/pdfbox/examples/signature/cert/CRLVerifierTest.java",
@@ -9574,11 +9574,11 @@
     "source_path": "io/src/main/java/org/apache/pdfbox/io/RandomAccessReadBuffer.java",
     "target_path": "src/PdfBox.Net.IO/IO/RandomAccessReadBuffer.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:20:10Z",
-    "note": "Keeps the chunk cursor at the end when seeking to exact EOF and stops bulk reads when no progress is possible."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Peeks directly within the current chunk and rewinds without seeking when the new position lies in it. Native ordinary chunk-boundary test and existing suite."
   },
   {
     "source_path": "io/src/main/java/org/apache/pdfbox/io/RandomAccessReadMemoryMappedFile.java",
@@ -9594,11 +9594,11 @@
     "source_path": "io/src/main/java/org/apache/pdfbox/io/RandomAccessReadView.java",
     "target_path": "src/PdfBox.Net.IO/IO/RandomAccessReadView.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:20:10Z",
-    "note": "Rejects rewind before the start of a view with the upstream IOException."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Peeks using one restoration of the underlying position and respects the view end. Native ordinary view boundaries and existing suite."
   },
   {
     "source_path": "io/src/main/java/org/apache/pdfbox/io/RandomAccessReadWriteBuffer.java",
@@ -9614,11 +9614,11 @@
     "source_path": "io/src/main/java/org/apache/pdfbox/io/ScratchFile.java",
     "target_path": "src/PdfBox.Net.IO/IO/ScratchFile.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:20:10Z",
-    "note": "Serializes close, snapshots buffers after setting the closed flag, releases pages outside the I/O lock, and frees the requested page slice including its offset."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Java removes a redundant finally. Native cleanup retains finally to keep file cleanup and free-page reset on exceptions. Existing scratch cache and buffer tests."
   },
   {
     "source_path": "io/src/main/java/org/apache/pdfbox/io/ScratchFileBuffer.java",
@@ -9634,11 +9634,11 @@
     "source_path": "io/src/main/java/org/apache/pdfbox/io/SequenceRandomAccessRead.java",
     "target_path": "src/PdfBox.Net.IO/IO/SequenceRandomAccessRead.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:20:10Z",
-    "note": "Keeps read progress stable at end of input, rejects a sequence with no readable input, and attempts to release each source when closing."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Peeks through the current reader, advancing to the next component at the boundary, and rewinds locally where possible. Native ordinary sequence boundaries and existing suite."
   },
   {
     "source_path": "io/src/test/java/org/apache/pdfbox/io/ScratchFileBufferTest.java",
@@ -9974,21 +9974,21 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDColorSpace.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDColorSpace.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Adds component clamping used by shading and bounded conversion paths."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Validates default color spaces and underlying pattern color, uses indirect cache, and forwards named default resolution context. Native factory wrapper delegates to Create. Native default RGB alias and regular color-space tests."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDIndexed.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDIndexed.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Reads the integer hival directly from the color space array and uses native equivalent callers."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Checks base color-space restrictions before and after resolution and in the public factory. Native indexed conversion/factory coverage."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDLab.java",
@@ -10054,11 +10054,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/PDFRenderer.java",
     "target_path": "src/PdfBox.Net/Rendering/PDFRenderer.cs",
     "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
-    "port_mode": "mechanical",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Ports hinting, disposes each native drawer and searches nested forms for blend modes."
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Adds protected scaling hooks for inline images and native XObjects at the quality/bicubic threshold. Native default Skia draw retains one-pass sampling. Rendered page dimensions round to the nearest pixel, retaining the native positive minimum and pixel count guard. Native subclass test selects the smaller XObject; fractional page dimensions verify rounding."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/PageDrawer.java",
@@ -10066,9 +10066,9 @@
     "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
     "sync_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
     "port_mode": "adapted",
-    "status": "partially-in-sync",
-    "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Ports TrueType pixels-per-em and hint outlines to the native Skia backend. Java AWT-specific soft-mask coordinate, composite, and draw-state changes still need individual Skia comparisons."
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Missing shading patterns already resolve transparently. Skia draws image overrides through the renderer hook and retains one-pass default sampling. Its earlier soft-mask, composite, draw-state and stencil alpha compositor divergences remain recorded. Existing shading/rendering tests and native image scaling override regression."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/PageDrawerParameters.java",
@@ -10479,5 +10479,165 @@
     "status": "in-sync",
     "last_checked_utc": "2026-12-12T19:47:35Z",
     "note": "Native PDFBOX-6410 tests for the default limit, positive overrides, RGB expansion, CMYK samples, invalid dimensions and bit depths, and extreme products. The environment setting is restored after each isolated test."
+  },
+  {
+    "source_path": "io/src/main/java/org/apache/pdfbox/io/NonSeekableRandomAccessReadInputStream.java",
+    "target_path": "src/PdfBox.Net.IO/IO/NonSeekableRandomAccessReadInputStream.cs",
+    "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "port_mode": "mechanical",
+    "status": "in-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Peeks directly in the current readable buffer with read/rewind fallback. Existing native nonseekable tests."
+  },
+  {
+    "source_path": "io/src/main/java/org/apache/pdfbox/io/RandomAccessReadBufferedFile.java",
+    "target_path": "src/PdfBox.Net.IO/IO/RandomAccessReadBufferedFile.cs",
+    "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "port_mode": "mechanical",
+    "status": "in-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Peeks directly within the cached page and rewinds in-page; handles clamped file positions by fallback seeking. Native ordinary page-boundary test and existing suite."
+  },
+  {
+    "source_path": "io/src/test/java/org/apache/pdfbox/io/RandomAccessReadPeekRewindTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/RandomAccessReadBufferTest.cs",
+    "source_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "port_mode": "native-test",
+    "status": "in-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Existing native tests and focused valid-data assertions cover the changed behavior. Converted or native-equivalent ordinary behavior coverage."
+  },
+  {
+    "source_path": "io/src/test/java/org/apache/pdfbox/io/SequenceRandomAccessReadTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/SequenceRandomAccessReadTest.cs",
+    "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "port_mode": "mechanical",
+    "status": "in-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Existing native tests and focused valid-data assertions cover the changed behavior. Converted or native-equivalent ordinary behavior coverage."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDColorSpace.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDColorSpaceFactory.cs",
+    "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "port_mode": "adapted",
+    "status": "in-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Validates default color spaces and underlying pattern color, uses indirect cache, and forwards named default resolution context. Native factory wrapper delegates to Create. Native default RGB alias and regular color-space tests."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/image/PDInlineImage.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Image/PDInlineImage.cs",
+    "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "port_mode": "adapted",
+    "status": "in-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Bounds filter output at each stage, reuses decoding for stop-filter reads, and preserves decoded parameter repairs only for complete decoding. Native valid two-filter and stop-filter tests, plus existing single-filter test."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/PageDrawer.java",
+    "target_path": "src/PdfBox.Net/Rendering/PageDrawer.cs",
+    "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "port_mode": "adapted",
+    "status": "in-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Missing shading patterns already resolve transparently. Skia draws image overrides through the renderer hook and retains one-pass default sampling. Its earlier soft-mask, composite, draw-state and stencil alpha compositor divergences remain recorded. Existing shading/rendering tests and native image scaling override regression."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/contentstream/operator/graphics/BeginInlineImageTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/PatternOptionalContentInlineImageTest.cs",
+    "source_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "sync_commit": null,
+    "port_mode": "native-test",
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Native focused checks cover the implemented behavior. Remaining upstream fixture or broader test-harness cases are deferred. Focused native cases converted; other upstream cases deferred."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/cos/TestCOSIncrement.java",
+    "target_path": "tests/PdfBox.Net.Tests/COSIncrementTest.cs",
+    "source_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "sync_commit": null,
+    "port_mode": "native-test",
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Java test moved to Maven-managed resources or new Java PKI/online test infrastructure. Existing native suite retained; no equivalent full Java test conversion claimed. Deferred exact Java fixture or Java PKI/test infrastructure."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdfwriter/COSWriterTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/ParserWriterRoundtripTest.cs",
+    "source_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "sync_commit": null,
+    "port_mode": "native-test",
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Java test moved to Maven-managed resources or new Java PKI/online test infrastructure. Existing native suite retained; no equivalent full Java test conversion claimed. Deferred exact Java fixture or Java PKI/test infrastructure."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/graphics/color/PDColorSpaceTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/ColorSpaceTest.cs",
+    "source_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "sync_commit": null,
+    "port_mode": "native-test",
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Native focused checks cover the implemented behavior. Remaining upstream fixture or broader test-harness cases are deferred. Focused native cases converted; other upstream cases deferred."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/graphics/color/PDTristimulusTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/ColorSpaceTest.cs",
+    "source_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "port_mode": "native-test",
+    "status": "in-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Existing native tests and focused valid-data assertions cover the changed behavior. Converted or native-equivalent ordinary behavior coverage."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/graphics/image/PDInlineImageTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/PatternOptionalContentInlineImageTest.cs",
+    "source_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "sync_commit": null,
+    "port_mode": "native-test",
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Native focused checks cover the implemented behavior. Remaining upstream fixture or broader test-harness cases are deferred. Focused native cases converted; other upstream cases deferred."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/DocumentSigningTest.java",
+    "target_path": "tests/PdfBox.Net.Examples.Tests/PDModel/TestCreateSignature.cs",
+    "source_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "sync_commit": null,
+    "port_mode": "native-test",
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Native focused checks cover the implemented behavior. Remaining upstream fixture or broader test-harness cases are deferred. Focused native cases converted; other upstream cases deferred."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/TestSigner.java",
+    "target_path": "tests/PdfBox.Net.Examples.Tests/PDModel/TestCreateSignature.cs",
+    "source_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "sync_commit": null,
+    "port_mode": "native-test",
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Native focused checks cover the implemented behavior. Remaining upstream fixture or broader test-harness cases are deferred. Focused native cases converted; other upstream cases deferred."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/rendering/PageDrawerTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/RenderingSmokeTest.cs",
+    "source_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "sync_commit": null,
+    "port_mode": "native-test",
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-20T13:47:54Z",
+    "note": "Native focused checks cover the implemented behavior. Remaining upstream fixture or broader test-harness cases are deferred. Focused native cases converted; other upstream cases deferred."
   }
 ]

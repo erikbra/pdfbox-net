@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: examples/src/main/java/org/apache/pdfbox/examples/signature/CreateVisibleSignature.java
  * PDFBOX_SOURCE_COMMIT: eeb5d611e0cea8beac3d7025a4dbccbef51d5caf
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: eeb5d611e0cea8beac3d7025a4dbccbef51d5caf
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -174,17 +174,15 @@ public class CreateVisibleSignature : CreateSignatureBase
 
             SignatureInterface? signInterface = IsExternalSigning ? null : this;
 
+            signatureOptions = new SignatureOptions();
+            // Size can vary, but should be enough for a certificate chain and a timestamp.
+            signatureOptions.SetPreferredSignatureSize(SignatureOptions.DEFAULT_SIGNATURE_SIZE * 2);
             if (_visibleSignatureProperties.IsVisualSignEnabled())
             {
-                signatureOptions = new SignatureOptions();
                 signatureOptions.SetVisualSignature(_visibleSignatureProperties.GetVisibleSignature());
                 signatureOptions.SetPage(_visibleSignatureProperties.GetPage() - 1);
-                _doc.AddSignature(signature, signInterface, signatureOptions);
             }
-            else
-            {
-                _doc.AddSignature(signature, signInterface);
-            }
+            _doc.AddSignature(signature, signInterface, signatureOptions);
 
             if (IsExternalSigning)
             {

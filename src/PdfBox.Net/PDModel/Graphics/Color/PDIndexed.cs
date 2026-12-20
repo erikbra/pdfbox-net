@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDIndexed.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -41,7 +41,20 @@ public sealed class PDIndexed : PDColorSpace
 
     public PDIndexed(COSArray array, PDResources? resources) : base(array)
     {
-        _baseColorSpace = Create(array.GetObject(1), resources);
+        if (array.Size() < 4)
+        {
+            throw new IOException("Invalid Indexed color space array length");
+        }
+        if (array.GetObject(1) is COSArray nested && nested.Size() > 0 &&
+            nested.GetObject(0) is COSName kind && kind.GetName() is "Indexed" or "Pattern")
+        {
+            throw new IOException($"Illegal Indexed color space: {kind.GetName()}");
+        }
+        _baseColorSpace = Create(array.Get(1), resources);
+        if (_baseColorSpace is PDIndexed or PDPattern)
+        {
+            throw new IOException($"Illegal indexed base colour space: {_baseColorSpace.GetName()}");
+        }
         _highValue = array.Size() > 2 && array.GetObject(2) is COSNumber n ? n.IntValue() : 255;
         _lookup = ReadLookupTable(array.Size() > 3 ? array.GetObject(3) : null);
         _initialColor = new PDColor([0f], this);
@@ -64,6 +77,10 @@ public sealed class PDIndexed : PDColorSpace
             throw new ArgumentOutOfRangeException(nameof(highValue), "hival has to be a positive value <= 255");
         }
 
+        if (baseColorSpace is PDIndexed or PDPattern)
+        {
+            throw new IOException($"Illegal indexed base colour space: {baseColorSpace.GetName()}");
+        }
         int expectedLength = (highValue + 1) * baseColorSpace.GetNumberOfComponents();
         if (lookupData.Length < expectedLength)
         {

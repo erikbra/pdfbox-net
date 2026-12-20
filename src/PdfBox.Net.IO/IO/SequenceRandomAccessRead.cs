@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: io/src/main/java/org/apache/pdfbox/io/SequenceRandomAccessRead.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -113,6 +113,32 @@ public class SequenceRandomAccessRead : RandomAccessRead
         }
 
         return _currentRandomAccessRead;
+    }
+
+    /// <inheritdoc/>
+    public int Peek()
+    {
+        CheckClosed();
+        if (IsEOF())
+        {
+            return -1;
+        }
+        return GetCurrentReader().Peek();
+    }
+
+    /// <inheritdoc/>
+    public void Rewind(int bytes)
+    {
+        CheckClosed();
+        if (bytes >= 0 && bytes <= _currentPosition - _startPositions[_currentIndex])
+        {
+            _currentRandomAccessRead!.Rewind(bytes);
+            _currentPosition -= bytes;
+        }
+        else
+        {
+            Seek(_currentPosition - bytes);
+        }
     }
 
     public int Read()

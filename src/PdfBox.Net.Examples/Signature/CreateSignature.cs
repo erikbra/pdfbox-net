@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: examples/src/main/java/org/apache/pdfbox/examples/signature/CreateSignature.java
  * PDFBOX_SOURCE_COMMIT: eeb5d611e0cea8beac3d7025a4dbccbef51d5caf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -108,7 +108,9 @@ public class CreateSignature : CreateSignatureBase
             System.Security.Cryptography.X509Certificates.X509NameType.SimpleName, false));
         signature.SetSignDate(DateTimeOffset.UtcNow);
 
-        SignatureOptions options = new();
+        using SignatureOptions options = new();
+        // Size can vary, but should be enough for a certificate chain and a timestamp.
+        options.SetPreferredSignatureSize(SignatureOptions.DEFAULT_SIGNATURE_SIZE * 2);
 
         if (IsExternalSigning)
         {

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDCIEDictionaryBasedColorSpace.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -164,14 +164,14 @@ public abstract partial class PDCIEDictionaryBasedColorSpace : PDCIEBasedColorSp
     public PDTristimulus GetWhitepoint()
     {
         COSArray? wp = Dictionary.GetCOSArray(COSName.GetPDFName("WhitePoint"));
-        if (wp == null)
+        if (!IsTristimulus(wp))
         {
             wp = new COSArray();
             wp.Add(COSFloat.ONE);
             wp.Add(COSFloat.ONE);
             wp.Add(COSFloat.ONE);
         }
-        return new PDTristimulus(wp);
+        return new PDTristimulus(wp!);
     }
 
     /// <summary>
@@ -180,14 +180,14 @@ public abstract partial class PDCIEDictionaryBasedColorSpace : PDCIEBasedColorSp
     public PDTristimulus GetBlackPoint()
     {
         COSArray? bp = Dictionary.GetCOSArray(COSName.GetPDFName("BlackPoint"));
-        if (bp == null)
+        if (!IsTristimulus(bp))
         {
             bp = new COSArray();
             bp.Add(COSFloat.ZERO);
             bp.Add(COSFloat.ZERO);
             bp.Add(COSFloat.ZERO);
         }
-        return new PDTristimulus(bp);
+        return new PDTristimulus(bp!);
     }
 
     /// <summary>
@@ -208,4 +208,7 @@ public abstract partial class PDCIEDictionaryBasedColorSpace : PDCIEBasedColorSp
     {
         Dictionary.SetItem(COSName.GetPDFName("BlackPoint"), blackpoint?.GetCOSObject());
     }
+    // True if the first three values are numbers.
+    private static bool IsTristimulus(COSArray? array) => array is not null && array.Size() >= 3 &&
+        array.GetObject(0) is COSNumber && array.GetObject(1) is COSNumber && array.GetObject(2) is COSNumber;
 }

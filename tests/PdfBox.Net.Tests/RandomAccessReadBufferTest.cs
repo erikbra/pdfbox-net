@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: io/src/test/java/org/apache/pdfbox/io/RandomAccessReadBufferTest.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -36,6 +36,46 @@ namespace PdfBox.Net.Tests;
 /// </summary>
 public class RandomAccessReadBufferTest
 {
+    [Fact]
+    public void PeekAndRewindPreservePositionAcrossBufferPageAndSequenceBoundaries()
+    {
+        byte[] bytes = Enumerable.Range(0, 8192).Select(i => (byte)(i % 251)).ToArray();
+        string path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllBytes(path, bytes);
+            using RandomAccessRead buffer = new RandomAccessReadBuffer(new MemoryStream(bytes));
+            using RandomAccessRead file = new RandomAccessReadBufferedFile(path);
+            using RandomAccessRead sequence = new SequenceRandomAccessRead([
+                new RandomAccessReadBuffer(bytes[..4096]), new RandomAccessReadBuffer(bytes[4096..])]);
+            foreach (RandomAccessRead reader in new[] { buffer, file, sequence })
+            {
+                reader.Seek(4095);
+                Assert.Equal((int)bytes[4095], reader.Read());
+                Assert.Equal((int)bytes[4096], reader.Peek());
+                Assert.Equal(4096, reader.GetPosition());
+                reader.Rewind(1);
+                Assert.Equal(4095, reader.GetPosition());
+                Assert.Equal((int)bytes[4095], reader.Peek());
+                reader.Seek(8192);
+                Assert.Equal(-1, reader.Peek());
+                reader.Rewind(1);
+                Assert.Equal((int)bytes[^1], reader.Peek());
+            }
+            using RandomAccessRead view = new RandomAccessReadView(buffer, 4095, 2);
+            Assert.Equal((int)bytes[4095], view.Peek());
+            Assert.Equal((int)bytes[4095], view.Read());
+            Assert.Equal((int)bytes[4096], view.Peek());
+            Assert.Equal(1, view.GetPosition());
+            Assert.Equal((int)bytes[4096], view.Read());
+            Assert.Equal(-1, view.Peek());
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     [Fact]
     public void TestPositionSkip()
     {

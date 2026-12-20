@@ -1201,6 +1201,7 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
     private void DrawImage(PDImage image, Matrix matrix)
     {
         DrawDecodedImage(
+            image,
             SampledImageReader.GetRGBImage(image),
             image.GetWidth(),
             image.GetHeight(),
@@ -1216,6 +1217,7 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
         byte[]? alpha = CreateSoftMaskAlpha(image, width, height);
 
         DrawDecodedImage(
+            image,
             rgb,
             width,
             height,
@@ -1226,6 +1228,7 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
     }
 
     private void DrawDecodedImage(
+        COSObjectable pdImage,
         byte[] rgb,
         int width,
         int height,
@@ -1246,6 +1249,24 @@ internal class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawerPeer
 
         using SKBitmap bitmap = CreateBitmapFromRgb(rgb, width, height, alpha);
         using SKPaint paint = CreateImagePaint(GetGraphicsState());
+        PDFRenderer renderer = GetRenderer();
+        Type imageType = pdImage is PDImageXObject ? typeof(PDImageXObject) : typeof(PDImage);
+        RenderingHints? hints = _parameters.GetRenderingHints();
+        Matrix deviceTransform = new(_xform);
+        int targetWidth = Math.Max(1, AbsJavaRounded(matrix.GetScalingFactorX() * deviceTransform.GetScalingFactorX()));
+        int targetHeight = Math.Max(1, AbsJavaRounded(matrix.GetScalingFactorY() * deviceTransform.GetScalingFactorY()));
+        float threshold = _parameters.GetImageDownscalingOptimizationThreshold();
+        if (renderer.HasImageScalingOverride(imageType) &&
+            hints?.TryGetValue("Rendering", out object? rendering) == true && Equals(rendering, "Quality") &&
+            hints.TryGetValue("Interpolation", out object? interpolation) && Equals(interpolation, "Bicubic") &&
+            targetWidth < threshold * width && targetHeight < threshold * height)
+        {
+            using BufferedImage raster = new(new SkiaBufferedImagePeer(bitmap, BufferedImage.TYPE_INT_ARGB));
+            BufferedImage downscaled = renderer.ScaleImageForDrawing(pdImage, raster, targetWidth, targetHeight);
+            DrawBitmap(downscaled.GetSkiaBitmap(), matrix, paint, GetImageSamplingOptions(
+                downscaled.Width, downscaled.Height, matrix, interpolate, preferDctSampling));
+            return;
+        }
         DrawBitmap(bitmap, matrix, paint, GetImageSamplingOptions(width, height, matrix, interpolate, preferDctSampling));
     }
 

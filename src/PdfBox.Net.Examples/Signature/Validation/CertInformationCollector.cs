@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: examples/src/main/java/org/apache/pdfbox/examples/signature/validation/CertInformationCollector.java
  * PDFBOX_SOURCE_COMMIT: 10950c29006e36cfba48e74d4031784e31562cbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 10950c29006e36cfba48e74d4031784e31562cbf
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -303,7 +303,8 @@ public class CertInformationCollector
         }
 
         int found = 0;
-        foreach (X509Certificate2 issuer in _certificateSet)
+        // Processing an issuer's chain can add downloaded certificates to the set.
+        foreach (X509Certificate2 issuer in _certificateSet.ToArray())
         {
             if (!IsIssuerOf(certificate, issuer)) continue;
 

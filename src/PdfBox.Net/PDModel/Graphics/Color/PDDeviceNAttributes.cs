@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDDeviceNAttributes.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -90,7 +90,7 @@ public sealed class PDDeviceNAttributes
                 PDColorSpace colorSpace = PDColorSpace.Create(value, resources);
                 if (colorSpace is not PDSeparation separation)
                 {
-                    throw new IOException($"Colorant must be a Separation color space, but is {colorSpace.GetType().Name}");
+                    throw new IOException($"Illegal DeviceN colorant: {colorSpace.GetName()}");
                 }
 
                 actuals[name.GetName()] = separation;

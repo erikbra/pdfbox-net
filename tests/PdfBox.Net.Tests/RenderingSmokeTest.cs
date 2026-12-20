@@ -39,6 +39,69 @@ namespace PdfBox.Net.Tests;
 /// </summary>
 public class RenderingSmokeTest
 {
+    [Fact]
+    public void RenderImageRoundsFractionalPageDimensions()
+    {
+        using PDDocument document = new();
+        document.AddPage(new PDPage(new PDRectangle(20.5f, 30.75f)));
+        using BufferedImage image = new PDFRenderer(document).RenderImage(0);
+        Assert.Equal(21, image.Width);
+        Assert.Equal(31, image.Height);
+    }
+
+    [Fact]
+    public void RenderImageDrawsOrdinaryInlineImage()
+    {
+        const string content = "q\n20 0 0 20 10 10 cm\nBI /W 1 /H 1 /CS /RGB /BPC 8 /F /AHx ID\n000000>\nEI\nQ\n";
+        using PDDocument document = CreateDocument(content);
+        using BufferedImage image = new PDFRenderer(document).RenderImage(0);
+        Assert.Equal(0, image.GetRgb(20, 772) & 0xFFFFFF);
+        Assert.Equal(0xFFFFFF, image.GetRgb(5, 772) & 0xFFFFFF);
+    }
+
+    [Fact]
+    public void RendererImageScalingOverrideIsUsedForSmallImagesOnly()
+    {
+        using PDDocument document = new();
+        PDPage page = new();
+        document.AddPage(page);
+        using BufferedImage source = new(32, 32, BufferedImage.TYPE_INT_RGB);
+        source.Clear(Color.Black);
+        var xObject = PdfBox.Net.PDModel.Graphics.Image.LosslessFactory.CreateFromImage(document, source);
+        using (PDPageContentStream content = new(document, page))
+        {
+            content.DrawImage(xObject, 10, 10, 4, 4);
+            content.DrawImage(xObject, 30, 30, 32, 32);
+        }
+        using var renderer = new ScalingRenderer(document);
+        using BufferedImage rendered = renderer.RenderImage(0);
+        Assert.Single(renderer.Sizes);
+        Assert.Equal((4, 4), renderer.Sizes[0]);
+    }
+
+    private sealed class ScalingRenderer(PDDocument document) : PDFRenderer(document), IDisposable
+    {
+        private readonly List<BufferedImage> _scaled = [];
+        public List<(int Width, int Height)> Sizes { get; } = [];
+
+        protected override BufferedImage GetScaledImage(PdfBox.Net.PDModel.Graphics.Image.PDImageXObject pdImage,
+            BufferedImage image, int width, int height)
+        {
+            Sizes.Add((width, height));
+            BufferedImage result = base.GetScaledImage(pdImage, image, width, height);
+            _scaled.Add(result);
+            return result;
+        }
+
+        public void Dispose()
+        {
+            foreach (BufferedImage image in _scaled)
+            {
+                image.Dispose();
+            }
+        }
+    }
+
     // ── Helper ────────────────────────────────────────────────────────────────
 
     /// <summary>

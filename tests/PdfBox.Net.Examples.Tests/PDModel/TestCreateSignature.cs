@@ -43,13 +43,15 @@ namespace PdfBox.Net.Examples.Tests.PDModel;
 /// </summary>
 public class TestCreateSignature
 {
-    [Fact]
-    public void TestDetachedSha256()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TestDetachedSha256(bool external)
     {
         byte[] inputPdf = CreateInputPdf();
         byte[] keyStore = CreateKeyStore("password");
 
-        CreateSignature signer = new(keyStore, "password");
+        CreateSignature signer = new(keyStore, "password") { IsExternalSigning = external };
         using MemoryStream signedPdf = new();
         signer.SignDetached(new MemoryStream(inputPdf), signedPdf);
 
@@ -61,6 +63,7 @@ public class TestCreateSignature
         Assert.Equal("Adobe.PPKLite", signature.GetFilter());
         Assert.Equal("adbe.pkcs7.detached", signature.GetSubFilter());
         Assert.Equal(4, signature.GetByteRange().Length);
+        Assert.Equal(SignatureOptions.DEFAULT_SIGNATURE_SIZE * 2, signature.GetContents().Length);
 
         SignedCms cms = new(new ContentInfo(signature.GetSignedContent(signedPdfBytes)), detached: true);
         cms.Decode(signature.GetContents(signedPdfBytes));
@@ -175,9 +178,103 @@ public class TestCreateSignature
     {
     }
 
-    [Fact(Skip = "Visible-signature appearance parity is not covered by this deterministic suite.")]
-    public void TestCreateVisibleSignature2()
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void TestCreateVisibleSignatureReservesExpandedContents(bool visualSignEnabled, bool external)
     {
+        string directory = Directory.CreateTempSubdirectory("pdfbox-visible-signature-").FullName;
+        try
+        {
+            string input = Path.Combine(directory, "input.pdf");
+            string signed = Path.Combine(directory, "signed.pdf");
+            File.WriteAllBytes(input, CreateInputPdf());
+
+            CreateVisibleSignature signer = new() { IsExternalSigning = external };
+            signer.SetKeystore(CreateKeyStore("password"), "password");
+            using MemoryStream optionalImage = new();
+            signer.SetVisibleSignDesigner(input, 100, 100, 0, optionalImage, 1);
+            signer.SetVisibleSignatureProperties(
+                "Signer", "Location", "Reason", 0, 1, visualSignEnabled);
+            signer.SignPDF(input, signed, null);
+
+            byte[] bytes = File.ReadAllBytes(signed);
+            using PDDocument result = PDDocument.Load(new MemoryStream(bytes));
+            PDSignature signature = Assert.Single(result.GetSignatureDictionaries());
+            Assert.Equal(SignatureOptions.DEFAULT_SIGNATURE_SIZE * 2, signature.GetContents().Length);
+            SignedCms cms = new(new ContentInfo(signature.GetSignedContent(bytes)), detached: true);
+            cms.Decode(signature.GetContents(bytes));
+            cms.CheckSignature(verifySignatureOnly: true);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TestCreateVisibleSignature2(bool external)
+    {
+        string directory = Directory.CreateTempSubdirectory("pdfbox-certification-").FullName;
+        try
+        {
+            string input = Path.Combine(directory, "input.pdf");
+            string certified = Path.Combine(directory, "certified.pdf");
+            string approved = Path.Combine(directory, "approved.pdf");
+            using (PDDocument document = new())
+            {
+                document.SetVersion(1.7f);
+                document.AddPage(new PDPage());
+                document.Save(input);
+            }
+
+            // PDFBOX-3699: append a visible approval to an already certified document.
+            CreateVisibleSignature2 signer = new();
+            signer.SetKeystore(CreateKeyStore("password"), "password");
+            signer.SignPDF(input, certified, 100, 100, 150, 50, null);
+            byte[] firstRevision = File.ReadAllBytes(certified);
+            signer.IsExternalSigning = external;
+            signer.SignPDF(certified, approved, 100, 200, 150, 50, null);
+
+            byte[] bytes = File.ReadAllBytes(approved);
+            Assert.True(bytes.AsSpan().StartsWith(firstRevision));
+            using PDDocument result = PDDocument.Load(new MemoryStream(bytes));
+            Assert.Equal(SigUtils.MDPPermissionFillForms, SigUtils.GetMDPPermission(result));
+            var catalog = (COSDictionary)result.GetDocumentCatalog().GetCOSObject();
+            var certification = catalog.GetCOSDictionary(COSName.GetPDFName("Perms"))!
+                .GetCOSDictionary(COSName.GetPDFName("DocMDP"));
+            var fields = result.GetSignatureFields();
+            Assert.Equal(2, fields.Count);
+            PDSignature first = fields[0].GetSignature()!;
+            PDSignature second = fields[1].GetSignature()!;
+            Assert.Same(certification, first.GetCOSObject());
+            Assert.Null(((COSDictionary)second.GetCOSObject()).GetItem(COSName.GetPDFName("Reference")));
+            var widget = Assert.Single(fields[1].GetWidgets());
+            Assert.Equal(150f, widget.GetRectangle()!.GetWidth());
+            Assert.Equal(50f, widget.GetRectangle()!.GetHeight());
+            Assert.NotNull(widget.GetNormalAppearanceStream());
+
+            CheckRevision(first, firstRevision.Length);
+            CheckRevision(second, bytes.Length);
+
+            void CheckRevision(PDSignature signature, int length)
+            {
+                int[] range = signature.GetByteRange();
+                Assert.Equal(length, range[2] + range[3]);
+                Assert.Equal(SignatureOptions.DEFAULT_SIGNATURE_SIZE * 2, signature.GetContents().Length);
+                SignedCms cms = new(new ContentInfo(signature.GetSignedContent(bytes)), detached: true);
+                cms.Decode(signature.GetContents(bytes));
+                cms.CheckSignature(verifySignatureOnly: true);
+            }
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 
     [Fact(Skip = "Requires online OCSP and CRL responders.")]
