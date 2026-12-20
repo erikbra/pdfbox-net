@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/contentstream/PDFStreamEngine.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -148,6 +148,7 @@ public class PDFStreamEngine
         _currentPoint = null;
         _pendingClipWindingRule = null;
         _compatibilitySectionDepth = 0;
+        _shouldProcessColorOperators = true;
         _resources = page.GetResources();
 
         if (page.HasContents())
@@ -240,6 +241,10 @@ public class PDFStreamEngine
         return false;
     }
 
+    private bool _shouldProcessColorOperators = true;
+
+    public bool IsShouldProcessColorOperators() => _shouldProcessColorOperators;
+
     protected void ProcessTilingPattern(PDTilingPattern tilingPattern, PDColor? color, PDColorSpace? colorSpace, Matrix patternMatrix)
     {
         ArgumentNullException.ThrowIfNull(tilingPattern);
@@ -258,6 +263,8 @@ public class PDFStreamEngine
         _currentPoint = null;
         _pendingClipWindingRule = null;
 
+        bool previousShouldProcessColor = _shouldProcessColorOperators;
+        _shouldProcessColorOperators = tilingPattern.GetPaintType() != PDTilingPattern.PAINT_UNCOLORED;
         try
         {
             // A pattern is a separate content stream with a clean graphics state.
@@ -280,6 +287,7 @@ public class PDFStreamEngine
         }
         finally
         {
+            _shouldProcessColorOperators = previousShouldProcessColor;
             _resources = previousResources;
             _initialMatrix = previousInitialMatrix;
             RestoreGraphicsStack(savedStack);
@@ -685,8 +693,16 @@ public class PDFStreamEngine
     /// <summary>Processes a Type 3 glyph stream.</summary>
     protected virtual void ProcessType3Stream(PDType3CharProc charProc, Matrix textRenderingMatrix)
     {
-        ProcessChildStream(charProc.GetCOSObject(), charProc.GetResources(),
-            charProc.GetFont().GetFontMatrix().Multiply(textRenderingMatrix), charProc.GetGlyphBBox());
+        bool previousShouldProcessColor = _shouldProcessColorOperators;
+        try
+        {
+            ProcessChildStream(charProc.GetCOSObject(), charProc.GetResources(),
+                charProc.GetFont().GetFontMatrix().Multiply(textRenderingMatrix), charProc.GetGlyphBBox());
+        }
+        finally
+        {
+            _shouldProcessColorOperators = previousShouldProcessColor;
+        }
     }
 
     private void ProcessChildStream(COSStream? stream, PDResources? resources, Matrix matrix, PDRectangle? bbox)
@@ -772,6 +788,7 @@ public class PDFStreamEngine
 
     public virtual void SetType3GlyphWidthAndBoundingBox(float wx, float wy, float llx, float lly, float urx, float ury)
     {
+        _shouldProcessColorOperators = false;
     }
 
     public virtual void BeginCompatibilitySection()

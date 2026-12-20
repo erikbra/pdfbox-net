@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDTristimulus.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -76,7 +76,7 @@ public sealed partial class PDTristimulus : COSObjectable
     /// <summary>
     /// Returns the x value of the tristimulus.
     /// </summary>
-    public float GetX() => (_values.Get(0) as COSNumber)?.FloatValue() ?? 0f;
+    public float GetX() => GetValue(0);
 
     /// <summary>
     /// Sets the x value of the tristimulus.
@@ -87,7 +87,7 @@ public sealed partial class PDTristimulus : COSObjectable
     /// <summary>
     /// Returns the y value of the tristimulus.
     /// </summary>
-    public float GetY() => (_values.Get(1) as COSNumber)?.FloatValue() ?? 0f;
+    public float GetY() => GetValue(1);
 
     /// <summary>
     /// Sets the y value of the tristimulus.
@@ -98,11 +98,17 @@ public sealed partial class PDTristimulus : COSObjectable
     /// <summary>
     /// Returns the z value of the tristimulus.
     /// </summary>
-    public float GetZ() => (_values.Get(2) as COSNumber)?.FloatValue() ?? 0f;
+    public float GetZ() => GetValue(2);
 
     /// <summary>
     /// Sets the z value of the tristimulus.
     /// </summary>
     /// <param name="z">the z value for the tristimulus</param>
     public void SetZ(float z) => _values.Set(2, new COSFloat(z));
+    // Return zero if the value is missing or not numeric.
+    private float GetValue(int index) => index < _values.Size() && _values.GetObject(index) is COSNumber value
+        ? value.FloatValue()
+        : 0f;
+
+    public override string ToString() => FormattableString.Invariant($"PDTristimulus{{{GetX()}, {GetY()}, {GetZ()}}}");
 }

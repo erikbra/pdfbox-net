@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: examples/src/main/java/org/apache/pdfbox/examples/signature/SigUtils.java
  * PDFBOX_SOURCE_COMMIT: 1187c45f9dcee38ed5ac12bc15df04913b348875
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -38,6 +38,11 @@ namespace PdfBox.Net.Examples.Signature;
 /// <summary>
 /// Utility methods for working with PDF digital signatures.
 /// </summary>
+/// <remarks>
+/// These examples demonstrate signing, timestamping and validation with PDFBox.
+/// Review and adapt them to your production security requirements, including the
+/// URL access control in <see cref="CheckAccess"/>, certificate checks and timeouts.
+/// </remarks>
 public sealed class SigUtils
 {
     private static ILogger<SigUtils> LOG => PdfBoxLogging.CreateLogger<SigUtils>();

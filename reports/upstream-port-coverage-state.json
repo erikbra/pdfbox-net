@@ -11,14 +11,14 @@
     "preflight": 116,
     "preflight-app": 0
   },
-  "upstream_head_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
-  "tracked_parity_baseline_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
-  "last_scan_utc": "2026-12-12T19:47:36.248Z",
+  "upstream_head_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+  "tracked_parity_baseline_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+  "last_scan_utc": "2026-12-20T13:47:55.763Z",
   "upstream_java_files_total": 1096,
   "mapped_java_files_total": 1096,
   "missing_java_files_total": 0,
   "mapped_java_files_provenance_total": 1095,
-  "mapped_java_files_traceability_total": 908,
+  "mapped_java_files_traceability_total": 910,
   "canonical_mapping_method": "mapped = provenance(PDFBOX_SOURCE_PATH) UNION traceability(source_path)",
   "missing_source_paths_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "missing_source_paths_sample": [],
@@ -26,7 +26,7 @@
   "target_100_percent_parity": {
     "mapped_equals_total": true,
     "missing_equals_zero": true,
-    "traceability_non_insync_rows": 21,
+    "traceability_non_insync_rows": 20,
     "definition": "100% parity requires mapped==total, missing==0, and no scoped traceability rows with status partial/partially-in-sync."
   }
 }

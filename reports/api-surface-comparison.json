@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "generated_at_utc": "2026-12-12T19:46:53Z",
-  "upstream_root": "/Users/erik/.codex/worktrees/pdfbox-981-sync/pdfbox-net/artifacts/pdfbox-java",
-  "upstream_commit": "0ac5846eaa8939be39807c4a33b21fd7490d7dba",
-  "pdfbox_net_commit": "dc285ac32aa314861f7f18f23009a9943e9e1399",
+  "generated_at_utc": "2026-12-20T13:49:11Z",
+  "upstream_root": "/private/tmp/pdfbox-upstream-999-api",
+  "upstream_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+  "pdfbox_net_commit": "bd49fa3fee81a6e01910a936959b0e9d8beca5f5",
   "scope": {
     "modules": [
       "io",
@@ -19,11 +19,11 @@
     "java_types": 587,
     "matched_types": 585,
     "same_name_matched_types": 579,
-    "java_members": 6309,
-    "matched_members": 5426,
+    "java_members": 6318,
+    "matched_members": 5435,
     "arity_drift_members": 41,
     "missing_members": 842,
-    "csharp_extra_members": 1718,
+    "csharp_extra_members": 1719,
     "nonpublic_or_replacement_types": 2,
     "renamed_public_types": 6,
     "missing_types": 0
@@ -46,8 +46,8 @@
       "java_types": 15,
       "same_name_matched_types": 15,
       "matched_types": 15,
-      "java_members": 131,
-      "matched_members": 126,
+      "java_members": 139,
+      "matched_members": 134,
       "arity_drift_members": 0,
       "missing_members": 5,
       "csharp_extra_members": 37,
@@ -59,11 +59,11 @@
       "java_types": 394,
       "same_name_matched_types": 393,
       "matched_types": 393,
-      "java_members": 4225,
-      "matched_members": 3725,
+      "java_members": 4226,
+      "matched_members": 3726,
       "arity_drift_members": 34,
       "missing_members": 466,
-      "csharp_extra_members": 1180,
+      "csharp_extra_members": 1181,
       "nonpublic_or_replacement_types": 1,
       "renamed_public_types": 0,
       "missing_types": 0
@@ -204,8 +204,8 @@
       "java_types": 15,
       "same_name_matched_types": 15,
       "matched_types": 15,
-      "java_members": 131,
-      "matched_members": 126,
+      "java_members": 139,
+      "matched_members": 134,
       "arity_drift_members": 0,
       "missing_members": 5,
       "csharp_extra_members": 37,
@@ -334,11 +334,11 @@
       "java_types": 4,
       "same_name_matched_types": 4,
       "matched_types": 4,
-      "java_members": 67,
-      "matched_members": 66,
+      "java_members": 68,
+      "matched_members": 67,
       "arity_drift_members": 0,
       "missing_members": 1,
-      "csharp_extra_members": 11,
+      "csharp_extra_members": 12,
       "renamed_public_types": 0,
       "nonpublic_or_replacement_types": 0,
       "missing_types": 0
@@ -13004,12 +13004,12 @@
       "java_type_name": "NonSeekableRandomAccessReadInputStream",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 18,
+      "java_member_count": 19,
       "missing_member_count": 0,
-      "matched_member_count": 18,
+      "matched_member_count": 19,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.IO.NonSeekableRandomAccessReadInputStream",
-      "csharp_member_count": 18,
+      "csharp_member_count": 19,
       "csharp_extra_member_count": 0,
       "csharp_targets": [
         {
@@ -13137,6 +13137,15 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public long length() throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "peek",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int peek() throws IOException"
         },
         {
           "java_kind": "method",
@@ -13516,12 +13525,12 @@
       "java_type_name": "RandomAccessReadBuffer",
       "type_name_status": "same-name",
       "status": "same-name-type/partial-member-match",
-      "java_member_count": 24,
+      "java_member_count": 26,
       "missing_member_count": 5,
-      "matched_member_count": 19,
+      "matched_member_count": 21,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.IO.RandomAccessReadBuffer",
-      "csharp_member_count": 24,
+      "csharp_member_count": 26,
       "csharp_extra_member_count": 8,
       "csharp_targets": [
         {
@@ -13715,6 +13724,24 @@
         },
         {
           "java_kind": "method",
+          "java_name": "peek",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int peek() throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "rewind",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public void rewind(int bytes) throws IOException"
+        },
+        {
+          "java_kind": "method",
           "java_name": "read",
           "java_arity": 3,
           "java_visibility": "public",
@@ -13804,12 +13831,12 @@
       "java_type_name": "RandomAccessReadBufferedFile",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 12,
+      "java_member_count": 14,
       "missing_member_count": 0,
-      "matched_member_count": 12,
+      "matched_member_count": 14,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.IO.RandomAccessReadBufferedFile",
-      "csharp_member_count": 11,
+      "csharp_member_count": 13,
       "csharp_extra_member_count": 1,
       "csharp_targets": [
         {
@@ -13881,6 +13908,24 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public int read() throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "peek",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int peek() throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "rewind",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public void rewind(int bytes) throws IOException"
         },
         {
           "java_kind": "method",
@@ -14081,12 +14126,12 @@
       "java_type_name": "RandomAccessReadView",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 12,
+      "java_member_count": 13,
       "missing_member_count": 0,
-      "matched_member_count": 12,
+      "matched_member_count": 13,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.IO.RandomAccessReadView",
-      "csharp_member_count": 12,
+      "csharp_member_count": 13,
       "csharp_extra_member_count": 0,
       "csharp_targets": [
         {
@@ -14178,6 +14223,15 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public boolean isClosed()"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "peek",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int peek() throws IOException"
         },
         {
           "java_kind": "method",
@@ -14522,12 +14576,12 @@
       "java_type_name": "SequenceRandomAccessRead",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 10,
+      "java_member_count": 12,
       "missing_member_count": 0,
-      "matched_member_count": 10,
+      "matched_member_count": 12,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.IO.SequenceRandomAccessRead",
-      "csharp_member_count": 10,
+      "csharp_member_count": 12,
       "csharp_extra_member_count": 0,
       "csharp_targets": [
         {
@@ -14556,6 +14610,24 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "public void close() throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "peek",
+          "java_arity": 0,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public int peek() throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "rewind",
+          "java_arity": 1,
+          "java_visibility": "public",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "public void rewind(int bytes) throws IOException"
         },
         {
           "java_kind": "method",
@@ -66269,13 +66341,13 @@
       "java_type_name": "PDFRenderer",
       "type_name_status": "same-name",
       "status": "same-name-type/full-member-match",
-      "java_member_count": 26,
+      "java_member_count": 27,
       "missing_member_count": 0,
-      "matched_member_count": 26,
+      "matched_member_count": 27,
       "arity_drift_count": 0,
       "csharp_type": "PdfBox.Net.Rendering.PDFRenderer",
-      "csharp_member_count": 29,
-      "csharp_extra_member_count": 3,
+      "csharp_member_count": 31,
+      "csharp_extra_member_count": 4,
       "csharp_targets": [
         {
           "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/PDFRenderer.java",
@@ -66519,6 +66591,15 @@
           "status": "matched",
           "matched_via": "method",
           "signature": "protected PageDrawer createPageDrawer(PageDrawerParameters parameters) throws IOException"
+        },
+        {
+          "java_kind": "method",
+          "java_name": "getScaledImage",
+          "java_arity": 4,
+          "java_visibility": "protected",
+          "status": "matched",
+          "matched_via": "method",
+          "signature": "protected Image getScaledImage(PDImage pdImage, BufferedImage image, int width, int height)"
         }
       ]
     },
@@ -82036,9 +82117,9 @@
       "family": "io",
       "java_type": "org.apache.pdfbox.io.RandomAccessReadBuffer",
       "csharp_type": "PdfBox.Net.IO.RandomAccessReadBuffer",
-      "java_member_count": 24,
+      "java_member_count": 26,
       "missing_member_count": 5,
-      "matched_member_count": 19,
+      "matched_member_count": 21,
       "arity_drift_count": 0
     },
     {

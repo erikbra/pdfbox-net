@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: io/src/main/java/org/apache/pdfbox/io/NonSeekableRandomAccessReadInputStream.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -105,6 +105,24 @@ public class NonSeekableRandomAccessReadInputStream : RandomAccessRead
     {
         CheckClosed();
         return Position;
+    }
+
+    /// <inheritdoc/>
+    public int Peek()
+    {
+        CheckClosed();
+        // Read the next byte directly when it is in the current buffer.
+        if (!_isEOF && CurrentBufferPointer < _bufferBytes[Current])
+        {
+            return _buffers[Current][CurrentBufferPointer] & 0xff;
+        }
+
+        int value = Read();
+        if (value != -1)
+        {
+            Rewind(1);
+        }
+        return value;
     }
 
     public int Read()

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: io/src/main/java/org/apache/pdfbox/io/RandomAccessReadBufferedFile.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -138,6 +138,39 @@ public class RandomAccessReadBufferedFile : RandomAccessRead
         }
 
         return page;
+    }
+
+    /// <inheritdoc/>
+    public int Peek()
+    {
+        CheckClosed();
+        // Read the next byte directly when it is in the current buffer.
+        if (_fileOffset < _fileLength && _offsetWithinPage >= 0 && _offsetWithinPage < PageSize)
+        {
+            return _curPage![_offsetWithinPage] & 0xff;
+        }
+
+        int value = Read();
+        if (value != -1)
+        {
+            Rewind(1);
+        }
+        return value;
+    }
+
+    /// <inheritdoc/>
+    public void Rewind(int bytes)
+    {
+        CheckClosed();
+        if (bytes >= 0 && bytes <= _offsetWithinPage && _offsetWithinPage <= PageSize && _fileOffset == _curPageOffset + _offsetWithinPage)
+        {
+            _offsetWithinPage -= bytes;
+            _fileOffset -= bytes;
+        }
+        else
+        {
+            Seek(_fileOffset - bytes);
+        }
     }
 
     public int Read()

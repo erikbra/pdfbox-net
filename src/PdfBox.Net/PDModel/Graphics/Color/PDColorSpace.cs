@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDColorSpace.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -63,6 +63,9 @@ public abstract class PDColorSpace : COSObjectable
     }
 
     public static PDColorSpace Create(COSBase? colorSpace, PDResources? resources)
+        => Create(colorSpace, resources, false);
+
+    internal static PDColorSpace Create(COSBase? colorSpace, PDResources? resources, bool wasDefault)
     {
         if (colorSpace is null)
         {
@@ -71,16 +74,48 @@ public abstract class PDColorSpace : COSObjectable
 
         if (colorSpace is COSObject cosObject)
         {
-            return Create(cosObject.GetObject(), resources);
+            ResourceCache? cache = resources?.GetResourceCache();
+            PDColorSpace? cached = cache?.GetColorSpace(cosObject);
+            if (cached is not null)
+            {
+                return cached;
+            }
+            PDColorSpace resolved = Create(cosObject.GetObject(), resources, wasDefault);
+            if (resolved is not PDPattern)
+            {
+                cache?.Put(cosObject, resolved);
+            }
+            return resolved;
         }
 
         if (colorSpace is COSName name)
         {
-            if (name.Equals(DeviceGray) || name.GetName() == "G") return PDDeviceGray.Instance;
-            if (name.Equals(DeviceRGB) || name.GetName() == "RGB") return PDDeviceRGB.Instance;
-            if (name.Equals(DeviceCMYK) || name.GetName() == "CMYK") return PDDeviceCMYK.Instance;
+            PDColorSpace? device = name.GetName() switch
+            {
+                "DeviceGray" or "G" => PDDeviceGray.Instance,
+                "DeviceRGB" or "RGB" => PDDeviceRGB.Instance,
+                "DeviceCMYK" or "CMYK" => PDDeviceCMYK.Instance,
+                _ => null
+            };
+            if (device is not null)
+            {
+                if (resources is not null && !wasDefault)
+                {
+                    COSName defaultName = COSName.GetPDFName("Default" + device.GetName()[6..]);
+                    if (resources.HasColorSpace(defaultName))
+                    {
+                        PDColorSpace replacement = resources.GetColorSpace(defaultName, true);
+                        if (replacement is PDLab or PDIndexed or PDPattern)
+                        {
+                            throw new IOException($"Invalid default colorSpace: {replacement.GetName()}");
+                        }
+                        return replacement;
+                    }
+                }
+                return device;
+            }
             if (name.Equals(Pattern)) return new PDPattern(resources);
-            if (resources is not null && resources.HasColorSpace(name)) return resources.GetColorSpace(name);
+            if (resources is not null && resources.HasColorSpace(name)) return resources.GetColorSpace(name, wasDefault);
             throw new IOException($"Unknown color space: {name.GetName()}");
         }
 
@@ -105,13 +140,25 @@ public abstract class PDColorSpace : COSObjectable
             if (kind.Equals(DeviceN)) return new PDDeviceN(array, resources);
             if (kind.Equals(Pattern))
             {
-                return array.Size() > 1
-                    ? new PDPattern(resources, Create(array.GetObject(1), resources))
-                    : new PDPattern(resources);
+                if (array.Size() <= 1)
+                {
+                    return new PDPattern(resources);
+                }
+                COSBase? underlying = array.GetObject(1);
+                if (underlying is COSArray nested && nested.Size() > 0 && Pattern.Equals(nested.GetObject(0)))
+                {
+                    throw new IOException("Illegal underlying colour space for Pattern: Pattern");
+                }
+                PDColorSpace baseColorSpace = Create(array.Get(1), resources);
+                if (baseColorSpace is PDPattern)
+                {
+                    throw new IOException("Illegal underlying colour space for Pattern: Pattern");
+                }
+                return new PDPattern(resources, baseColorSpace);
             }
             if (kind.Equals(DeviceGray) || kind.Equals(DeviceRGB) || kind.Equals(DeviceCMYK))
             {
-                return Create(kind, resources);
+                return Create(kind, resources, wasDefault);
             }
 
             throw new IOException($"Invalid color space kind: {kind.GetName()}");
@@ -119,7 +166,7 @@ public abstract class PDColorSpace : COSObjectable
 
         if (colorSpace is COSDictionary dictionary && dictionary.ContainsKey(COSName.COLORSPACE))
         {
-            return Create(dictionary.GetDictionaryObject(COSName.COLORSPACE), resources);
+            return Create(dictionary.GetDictionaryObject(COSName.COLORSPACE), resources, wasDefault);
         }
 
         throw new IOException($"Expected a name or array but got: {colorSpace.GetType().Name}");

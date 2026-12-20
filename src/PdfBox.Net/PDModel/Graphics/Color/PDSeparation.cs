@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDSeparation.java
  * PDFBOX_SOURCE_COMMIT: ddb7e78992bebc36140ba0d864c8212ec5da697b
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -58,7 +58,16 @@ public sealed partial class PDSeparation : PDColorSpace
 
     public PDSeparation(COSArray array, PDResources? resources) : base(array)
     {
-        COSBase? alternateColorSpace = array.GetObject(AlternateColorSpaceIndex);
+        if (array.Size() < 4)
+        {
+            throw new IOException("Invalid Separation color space array length");
+        }
+        if (array.GetObject(AlternateColorSpaceIndex) is COSArray nested && nested.Size() > 0 &&
+            nested.GetObject(0) is COSName kind && kind.GetName() is "Indexed" or "Pattern" or "Separation" or "DeviceN")
+        {
+            throw new IOException($"Illegal Separation color space: {kind.GetName()}");
+        }
+        COSBase? alternateColorSpace = array.Get(AlternateColorSpaceIndex);
         _alternateColorSpace = alternateColorSpace is null or COSNull
             ? PDDeviceGray.Instance
             : Create(alternateColorSpace, resources);

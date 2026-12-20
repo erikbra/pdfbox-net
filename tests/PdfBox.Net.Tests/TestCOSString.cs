@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/test/java/org/apache/pdfbox/cos/TestCOSString.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 0ac5846eaa8939be39807c4a33b21fd7490d7dba
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -92,6 +92,9 @@ public class TestCOSString
 
         Assert.Equal("42", COSString.ParseHex(" 3432 ").GetString());
         Assert.Equal("AB", COSString.ParseHex("  4142  ").GetString());
+        Assert.Equal("x0", COSString.ParseHex("783").GetString());
+        Assert.Equal("x0", COSString.ParseHex(" 783").GetString());
+        Assert.Equal("x0", COSString.ParseHex("  783").GetString());
     }
 
     [Fact]

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: io/src/main/java/org/apache/pdfbox/io/RandomAccessReadView.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
+ * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
  */
 
 /*
@@ -133,6 +133,17 @@ public class RandomAccessReadView(RandomAccessRead randomAccessRead, long startP
         }
         _randomAccessRead!.Rewind(bytes);
         _currentPosition -= bytes;
+    }
+
+    /// <inheritdoc/>
+    public int Peek()
+    {
+        if (IsEOF())
+        {
+            return -1;
+        }
+        RestorePosition();
+        return _randomAccessRead!.Peek();
     }
 
     public bool IsEOF()
