@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/image/SampledImageReader.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 219aa3e7d37ed3ac59bb857e78633664e5d19284
+ * PORT_LAST_SYNC_COMMIT: 24b448444e81eeba0b583ed85eda0a27c80065df
  */
 
 /*
@@ -132,6 +132,16 @@ internal sealed class SampledImageReader
         if (components <= 0 || (long)width * height > Array.MaxLength / Math.Max(components, 3))
         {
             throw new IOException("Invalid image raster size");
+        }
+        const string maxImageSizeProperty = "org.apache.pdfbox.pdmodel.graphics.image.maximagesize";
+        long maxBytes = 1_000_000_000L;
+        if (long.TryParse(Environment.GetEnvironmentVariable(maxImageSizeProperty), out long parsed) && parsed > 0)
+        {
+            maxBytes = parsed;
+        }
+        if ((long)width * height > maxBytes / components)
+        {
+            throw new IOException($"Image storage size ({width} x {height} x {components}) larger than {maxBytes}");
         }
         long rowBits = (long)width * components * bitsPerComponent;
         long rowBytes = (rowBits + 7) / 8;

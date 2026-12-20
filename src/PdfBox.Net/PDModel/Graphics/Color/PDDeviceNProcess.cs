@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDDeviceNProcess.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: 24b448444e81eeba0b583ed85eda0a27c80065df
  */
 
 /*
@@ -70,7 +70,16 @@ public class PDDeviceNProcess
     public PDColorSpace? GetColorSpace()
     {
         COSBase? cosColorSpace = _dictionary.GetDictionaryObject(ColorSpaceKey);
-        return cosColorSpace is null ? null : PDColorSpace.Create(cosColorSpace);
+        if (cosColorSpace is null)
+        {
+            return null;
+        }
+        PDColorSpace colorSpace = PDColorSpace.Create(cosColorSpace);
+        if (colorSpace is not (PDCIEBasedColorSpace or PDDeviceColorSpace or PDDeviceGray or PDDeviceRGB or PDDeviceCMYK or PDICCBased))
+        {
+            throw new IOException($"Illegal DeviceN process colorspace: {colorSpace.GetName()}");
+        }
+        return colorSpace;
     }
 
     /// <summary>

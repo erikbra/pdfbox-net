@@ -6,7 +6,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/rendering/PageDrawer.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
+ * PORT_LAST_SYNC_COMMIT: 24b448444e81eeba0b583ed85eda0a27c80065df
  */
 
 /*
@@ -1514,6 +1514,7 @@ internal partial class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawer
         }
 
         DrawDecodedImage(
+            image,
             SampledImageReader.GetRGBImage(image, GetColorManagementContext()),
             image.GetWidth(),
             image.GetHeight(),
@@ -1537,6 +1538,7 @@ internal partial class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawer
         byte[]? alpha = CreateSoftMaskAlpha(image, width, height);
 
         DrawDecodedImage(
+            image,
             rgb,
             width,
             height,
@@ -1623,6 +1625,7 @@ internal partial class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawer
     }
 
     private void DrawDecodedImage(
+        COSObjectable pdImage,
         byte[] rgb,
         int width,
         int height,
@@ -1644,6 +1647,24 @@ internal partial class SkiaPageDrawerPeer : PDFGraphicsStreamEngine, IPageDrawer
 
         using SKBitmap bitmap = CreateBitmapFromRgb(rgb, width, height, alpha);
         using SKPaint paint = CreateImagePaint(GetGraphicsState());
+        PDFRenderer renderer = GetRenderer();
+        Type imageType = pdImage is PDImageXObject ? typeof(PDImageXObject) : typeof(PDImage);
+        RenderingHints? hints = _parameters.GetRenderingHints();
+        Matrix deviceTransform = new(_xform);
+        int targetWidth = Math.Max(1, AbsJavaRounded(matrix.GetScalingFactorX() * deviceTransform.GetScalingFactorX()));
+        int targetHeight = Math.Max(1, AbsJavaRounded(matrix.GetScalingFactorY() * deviceTransform.GetScalingFactorY()));
+        float threshold = _parameters.GetImageDownscalingOptimizationThreshold();
+        if (renderer.HasImageScalingOverride(imageType) &&
+            hints?.TryGetValue("Rendering", out object? rendering) == true && Equals(rendering, "Quality") &&
+            hints.TryGetValue("Interpolation", out object? interpolation) && Equals(interpolation, "Bicubic") &&
+            targetWidth < threshold * width && targetHeight < threshold * height)
+        {
+            using BufferedImage raster = new(new SkiaBufferedImagePeer(bitmap, BufferedImage.TYPE_INT_ARGB));
+            BufferedImage downscaled = renderer.ScaleImageForDrawing(pdImage, raster, targetWidth, targetHeight);
+            DrawBitmap(downscaled.GetSkiaBitmap(), matrix, paint, GetImageSamplingOptions(
+                downscaled.Width, downscaled.Height, matrix, interpolate, preferDctSampling), processImage);
+            return;
+        }
         DrawBitmap(bitmap, matrix, paint, GetImageSamplingOptions(width, height, matrix, interpolate, preferDctSampling),
             processImage);
     }

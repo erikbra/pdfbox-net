@@ -4,7 +4,7 @@
  *
  * PDFBOX_SOURCE_PATH: examples/src/main/java/org/apache/pdfbox/examples/signature/validation/AddValidationInformation.java
  * PDFBOX_SOURCE_COMMIT: ddef86fcb1a5407035fdd1c8587832c3d1c761b9
- * PORT_MODE: mechanical
+ * PORT_MODE: adapted
  * PORT_LAST_SYNC_COMMIT: ddef86fcb1a5407035fdd1c8587832c3d1c761b9
  */
 
@@ -337,29 +337,21 @@ public class AddValidationInformation
         // Write the CRL bytes to a COSStream and add to the CRLs array.
         COSStream crlStream = WriteDataToStream(crlBytes);
         _crls!.Add(crlStream);
-        if (_correspondingCRLs != null)
+        _correspondingCRLs?.Add(crlStream);
+
+        // VRI entry of the CRL, as for OCSP responses, also for CRLs of TSA certificates.
+        // The adapted .NET implementation uses SHA-1 of the encoded CRL as an approximation
+        // of the ETSI TS 102 778-4 hash of the BER-encoded signature octet string.
+        byte[] signatureHash = SHA1.HashData(crlBytes);
+        string signatureHashHex = Convert.ToHexString(signatureHash);
+
+        if (!_vriBase!.ContainsKey(signatureHashHex))
         {
-            _correspondingCRLs.Add(crlStream);
+            COSDictionary crlVri = new();
+            _vriBase.SetItem(COSName.GetPDFName(signatureHashHex), crlVri);
 
-            // Compute the SHA-1 VRI hash for the CRL signature bytes (ETSI TS 102 778-4).
-            // CRL signature bytes are available via X509Certificate2Collection or raw DER parsing;
-            // here we use the SHA-1 of the entire encoded CRL as a practical approximation.
-            byte[] signatureHash = SHA1.HashData(crlBytes);
-            string signatureHashHex = Convert.ToHexString(signatureHash);
-
-            if (!_vriBase!.ContainsKey(signatureHashHex))
-            {
-                COSArray? savedCRLs = _correspondingCRLs;
-
-                COSDictionary crlVri = new();
-                _vriBase.SetItem(COSName.GetPDFName(signatureHashHex), crlVri);
-
-                // Find the issuer cert for the CRL signer.
-                // We use a simple approach: assume the CRL issuer is already in certificateSet.
-                // Full CRL signature verification would require a managed X509Crl type which
-                // is not available in .NET BCL — we skip it here.
-                _correspondingCRLs = savedCRLs;
-            }
+            // The adapted implementation assumes that the CRL issuer is already in the
+            // certificate set. Recursive issuer validation remains a parity gap.
         }
 
         _foundRevocationInformation.Add(certInfo.Certificate!);

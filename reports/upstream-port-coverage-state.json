@@ -1,6 +1,6 @@
 {
   "upstream_repository": "apache/pdfbox",
-  "upstream_branch": "trunk",
+  "upstream_branch": "24b448444e81eeba0b583ed85eda0a27c80065df",
   "excluded_upstream_modules": [
     "pdfbox-layout-fop"
   ],
@@ -8,13 +8,13 @@
     "pdfbox-layout-fop": 4
   },
   "upstream_head_commit": "24b448444e81eeba0b583ed85eda0a27c80065df",
-  "tracked_parity_baseline_commit": "219aa3e7d37ed3ac59bb857e78633664e5d19284",
-  "last_scan_utc": "2026-12-20T12:59:25.903Z",
+  "tracked_parity_baseline_commit": "24b448444e81eeba0b583ed85eda0a27c80065df",
+  "last_scan_utc": "2026-12-20T13:32:02.951Z",
   "upstream_java_files_total": 1093,
   "mapped_java_files_total": 1093,
   "missing_java_files_total": 0,
   "mapped_java_files_provenance_total": 1092,
-  "mapped_java_files_traceability_total": 912,
+  "mapped_java_files_traceability_total": 914,
   "canonical_mapping_method": "mapped = provenance(PDFBOX_SOURCE_PATH) UNION traceability(source_path)",
   "missing_source_paths_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "missing_source_paths_sample": [],

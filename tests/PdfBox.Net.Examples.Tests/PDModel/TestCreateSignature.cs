@@ -43,13 +43,15 @@ namespace PdfBox.Net.Examples.Tests.PDModel;
 /// </summary>
 public class TestCreateSignature
 {
-    [Fact]
-    public void TestDetachedSha256()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TestDetachedSha256(bool external)
     {
         byte[] inputPdf = CreateInputPdf();
         byte[] keyStore = CreateKeyStore("password");
 
-        CreateSignature signer = new(keyStore, "password");
+        CreateSignature signer = new(keyStore, "password") { IsExternalSigning = external };
         using MemoryStream signedPdf = new();
         signer.SignDetached(new MemoryStream(inputPdf), signedPdf);
 
@@ -61,6 +63,7 @@ public class TestCreateSignature
         Assert.Equal("Adobe.PPKLite", signature.GetFilter());
         Assert.Equal("adbe.pkcs7.detached", signature.GetSubFilter());
         Assert.Equal(4, signature.GetByteRange().Length);
+        Assert.Equal(SignatureOptions.DEFAULT_SIGNATURE_SIZE * 2, signature.GetContents().Length);
 
         SignedCms cms = new(new ContentInfo(signature.GetSignedContent(signedPdfBytes)), detached: true);
         cms.Decode(signature.GetContents(signedPdfBytes));
@@ -176,6 +179,42 @@ public class TestCreateSignature
     }
 
     [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void TestCreateVisibleSignatureReservesExpandedContents(bool visualSignEnabled, bool external)
+    {
+        string directory = Directory.CreateTempSubdirectory("pdfbox-visible-signature-").FullName;
+        try
+        {
+            string input = Path.Combine(directory, "input.pdf");
+            string signed = Path.Combine(directory, "signed.pdf");
+            File.WriteAllBytes(input, CreateInputPdf());
+
+            CreateVisibleSignature signer = new() { IsExternalSigning = external };
+            signer.SetKeystore(CreateKeyStore("password"), "password");
+            using MemoryStream optionalImage = new();
+            signer.SetVisibleSignDesigner(input, 100, 100, 0, optionalImage, 1);
+            signer.SetVisibleSignatureProperties(
+                "Signer", "Location", "Reason", 0, 1, visualSignEnabled);
+            signer.SignPDF(input, signed, null);
+
+            byte[] bytes = File.ReadAllBytes(signed);
+            using PDDocument result = PDDocument.Load(new MemoryStream(bytes));
+            PDSignature signature = Assert.Single(result.GetSignatureDictionaries());
+            Assert.Equal(SignatureOptions.DEFAULT_SIGNATURE_SIZE * 2, signature.GetContents().Length);
+            SignedCms cms = new(new ContentInfo(signature.GetSignedContent(bytes)), detached: true);
+            cms.Decode(signature.GetContents(bytes));
+            cms.CheckSignature(verifySignatureOnly: true);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void TestCreateVisibleSignature2(bool external)
@@ -226,6 +265,7 @@ public class TestCreateSignature
             {
                 int[] range = signature.GetByteRange();
                 Assert.Equal(length, range[2] + range[3]);
+                Assert.Equal(SignatureOptions.DEFAULT_SIGNATURE_SIZE * 2, signature.GetContents().Length);
                 SignedCms cms = new(new ContentInfo(signature.GetSignedContent(bytes)), detached: true);
                 cms.Decode(signature.GetContents(bytes));
                 cms.CheckSignature(verifySignatureOnly: true);

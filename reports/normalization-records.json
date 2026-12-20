@@ -582,12 +582,11 @@
     "target_path": "tests/PdfBox.Net.Tests/RandomAccessReadBufferTest.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Java syntax leftovers -> C# syntax equivalents",
-      "Namespace/type qualification fixes needed for C# compilation"
+      "Upstream delta and native C# API adaptations"
     ],
-    "semantic_risk": "low",
+    "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Converted JUnit assertions/annotations to xUnit v3, adapted Java try-with-resources to explicit close patterns, replaced remote fixture usage with deterministic local fixture, and added PDFBOX-5764 parity coverage."
+    "note": "Existing native tests and focused valid-data assertions cover the changed behavior. Converted or native-equivalent ordinary behavior coverage."
   },
   {
     "source_path": "io/src/test/java/org/apache/pdfbox/io/RandomAccessReadViewTest.java",
@@ -747,7 +746,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Fixture-driven load\u2192save\u2192reload smoke checks for classic xref, flate-content, xref-stream, and object-stream paths. Validates page count, title, and author are preserved after the basic save/reload cycle."
+    "note": "Fixture-driven load→save→reload smoke checks for classic xref, flate-content, xref-stream, and object-stream paths. Validates page count, title, and author are preserved after the basic save/reload cycle."
   },
   {
     "source_path": "n/a",
@@ -823,12 +822,11 @@
     "target_path": "src/PdfBox.Net/Loader.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Loader entry points adapted to the current PDDocument load APIs",
-      "FDF load overloads aligned with the current FDFDocument parser path while XFDF/public-key overloads stay deferred"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "The file overload buffers input with File.ReadAllBytes; there is no live file handle to close if later loading fails."
+    "note": "FDF path already owns the input file with using and loads buffered data, so the underlying handle closes on success and failure. Existing native FDF tests."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/contentstream/operator/DrawObject.java",
@@ -1077,12 +1075,11 @@
     "target_path": "src/PdfBox.Net/COS/COSString.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Java syntax leftovers -> C# syntax equivalents",
-      "Hex parsing and UTF-16/PDFDoc text handling adapted to .NET encoding APIs"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "The native trimmed hex index was already correct. Escapes CR and LF when writing literal strings, preserving existing non-ASCII literal syntax and preventing normalization from changing binary or literal bytes."
+    "note": "The leading whitespace offset was already applied to the final hex digit. Ported normal odd-length hexadecimal assertions."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSUpdateInfo.java",
@@ -1195,7 +1192,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "The port uses PDFCloneUtility\u2019s identity map per output file and fixed-up destinations, rather than Java\u2019s structure-tree second pass. The new lookups in Java apply to that structure pass."
+    "note": "The port uses PDFCloneUtility’s identity map per output file and fixed-up destinations, rather than Java’s structure-tree second pass. The new lookups in Java apply to that structure pass."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfparser/BaseParser.java",
@@ -1505,11 +1502,11 @@
     "target_path": "src/PdfBox.Net/PDModel/Resources/PDResources.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Java PDFBox font model semantics adapted to existing .NET architecture and available dependencies"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Updated resource font lookup to construct concrete PDFont instances via PDFontFactory."
+    "note": "Tracks pending ordinary/default color-space names, preserves recursive context, and caches the resulting resource. Native default DeviceRGB alias resolution and existing resource tests."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDStructureElementNameTreeNode.java",
@@ -4111,7 +4108,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Uses the appearance\u2019s font dictionary to check the existing entry, avoiding a repeated font load."
+    "note": "Uses the appearance’s font dictionary to check the existing entry, avoiding a repeated font load."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/form/PDField.java",
@@ -4518,12 +4515,11 @@
     "target_path": "tests/PdfBox.Net.Tests/TestCOSString.cs",
     "normalization_applied": true,
     "change_categories": [
-      "JUnit assertions/annotations converted to xUnit v3",
-      "COSWriter-dependent checks adapted to direct COSString.WritePDF assertions"
+      "Upstream delta and native C# API adaptations"
     ],
-    "semantic_risk": "low",
+    "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Adds the two-space hexadecimal string case alongside the single-space example."
+    "note": "Existing native tests and focused valid-data assertions cover the changed behavior. Converted or native-equivalent ordinary behavior coverage."
   },
   {
     "source_path": "pdfbox/src/test/java/org/apache/pdfbox/cos/UnmodifiableCOSDictionaryTest.java",
@@ -4949,24 +4945,22 @@
     "target_path": "src/PdfBox.Net/ContentStream/Operator/Graphics/BeginInlineImageData.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Architecture split: BI/ID/EI split into 3 operator processors",
-      "XML doc comments added"
+      "Upstream delta and native C# API adaptations"
     ],
-    "semantic_risk": "low",
+    "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Added Apache license header and XML doc comments explaining the .NET split-operator architecture. No semantic logic changed."
+    "note": "Skips empty decoded inline images and skips nonstencil images before decoding when color is supplied externally. Native content engine carries context through tiling and Type3 streams. Existing inline and stencil rendering coverage; no crafted recursion or resource-exhaustion fixtures copied."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/contentstream/operator/graphics/BeginInlineImage.java",
     "target_path": "src/PdfBox.Net/ContentStream/Operator/Graphics/EndInlineImage.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Architecture split: BI/ID/EI split into 3 operator processors",
-      "XML doc comments added"
+      "Upstream delta and native C# API adaptations"
     ],
-    "semantic_risk": "low",
+    "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Added Apache license header and XML doc comments explaining the .NET split-operator architecture. No semantic logic changed."
+    "note": "Skips empty decoded inline images and skips nonstencil images before decoding when color is supplied externally. Native content engine carries context through tiling and Type3 streams. Existing inline and stencil rendering coverage; no crafted recursion or resource-exhaustion fixtures copied."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDPageContentStream.java",
@@ -5301,7 +5295,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Uses the single stream\u2019s decoded CreateView and closes the combined input reader. The Java filter-less shortcut for Flate streams is absent, so the native path already honors predictors."
+    "note": "Uses the single stream’s decoded CreateView and closes the combined input reader. The Java filter-less shortcut for Flate streams is absent, so the native path already honors predictors."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDResources.java",
@@ -5319,11 +5313,11 @@
     "target_path": "src/PdfBox.Net/PDModel/Font/PDCIDFont.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Java runtime API to existing .NET equivalent"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Default /DW2 metrics are read separately from /W2 arrays and ranges. The port advances past a nonnumeric CID to avoid revisiting the same entry."
+    "note": "The native W2 reader already advances its index past each analyzed entry, including the branch corrected upstream. Existing native CID width/range tests."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType0.java",
@@ -5334,7 +5328,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Issue #954: Implemented CFF embedded/substitute loading and parent-aware CID glyph/width routing; mismatched Identity ROS resolves glyphs through parent ToUnicode plus substitute cmap, with original same-ROS CFF charset behavior retained. Upstream-test parity: converted: PDCIDFontType0SubstituteTest synthetic Identity CID-keyed OTF and UniCNS without ToUnicode; independent real PDFBOX-6249 plus full official NotoSansCJKtc-Regular passed (H present/13 segments/width728; \u4e2d GID9544 equals cmap; rendered Hello Tika 123 \u4e2d\u6587); added UniCNS-UTF16-H without ToUnicode, CNS CID34 to A to substitute GID1 regression after real-fixture gate exposed absent CMaps."
+    "note": "Issue #954: Implemented CFF embedded/substitute loading and parent-aware CID glyph/width routing; mismatched Identity ROS resolves glyphs through parent ToUnicode plus substitute cmap, with original same-ROS CFF charset behavior retained. Upstream-test parity: converted: PDCIDFontType0SubstituteTest synthetic Identity CID-keyed OTF and UniCNS without ToUnicode; independent real PDFBOX-6249 plus full official NotoSansCJKtc-Regular passed (H present/13 segments/width728; 中 GID9544 equals cmap; rendered Hello Tika 123 中文); added UniCNS-UTF16-H without ToUnicode, CNS CID34 to A to substitute GID1 regression after real-fixture gate exposed absent CMaps."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType2.java",
@@ -5441,11 +5435,11 @@
     "target_path": "src/PdfBox.Net.Examples/Signature/SigUtils.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Upstream synchronization; C# syntax/type/runtime adaptations"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Adds RootCAIV CRL allowlist URL, 10s connect/20s request timeout, 307/308 exact HTTPS upgrade handling with existing one-hop redirect limit. Strict HTTP(S) scheme check already matched. Existing eager HttpClient response buffering and using scopes release failed/successful requests without a connection-owning returned stream. New Java BouncyCastle timestamp-certificate lookup helper has no corresponding .NET SigUtils API; established native TSAClient path retained, not asserted as API parity. Follow-up to current upstream: Ports DocMDP getter extraction/catalog reference semantics and invalid-value default2; rejects invalid certification permissions before mutation, retains approval-signature exclusion and timestamp exemption; latest signature type is validated/logged. ALLOW_URL_SET field/diagnostic spelling synchronized and existing URL tests updated. Existing .NET eager response buffering already releases failed get/body reads via using; no Java network connection escapes. Java BouncyCastle timestamp-store helper cleanups have no native SigUtils API counterpart and do not add TSA API parity."
+    "note": "Ported guidance on example code. Existing URL restrictions remain; test-only Java dynamic URL allowance is not needed for current local certificate fixtures. Existing native tests; new Java offline PKI URL hooks deferred."
   },
   {
     "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/ShowSignature.java",
@@ -5642,11 +5636,11 @@
     "target_path": "tests/PdfBox.Net.Examples.Tests/PDModel/TestCreateSignature.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Upstream synchronization; C# syntax/type/runtime adaptations"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "New PDFBOX-6289 encrypted signing test converted using deterministic self-signed certificate and synthetic encrypted PDF; both internal/external paths check actual CMS signature, decrypted signer name and five zero padding bytes. Existing network TSA/LTV tests remain explicitly skipped. Review expansion:8 internal/external \u00d7 type/noType \u00d7 RC4/AES signing cases and2 full-save noType roundtrips; AES key length explicitly128 and version4 asserted. Earlier PreferAes-only default40 fixture actually exercised RC4; revised matrix corrects the coverage statement."
+    "note": "Native focused checks cover the implemented behavior. Remaining upstream fixture or broader test-harness cases are deferred. Focused native cases converted; other upstream cases deferred."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/cmap/CMapParser.java",
@@ -5697,12 +5691,11 @@
     "target_path": "src/PdfBox.Net/ContentStream/PDFStreamEngine.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Java syntax/API to C# equivalents",
-      "Existing adapted document/stream integration"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Counts and bounds nested stream operators per page using the native dispatcher depth. Skips later nested streams after the limit and restores depth on every exit."
+    "note": "Supporting adaptation for BeginInlineImage: carries Type3 and pattern color scope across stream processing."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/filter/CCITTFaxFilter.java",
@@ -5769,7 +5762,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "Uses SASLprep for revision 6, grants only verified user permissions, matches Java\u2019s owner-first authentication, and derives the legacy owner file key from the recovered padded password."
+    "note": "Uses SASLprep for revision 6, grants only verified user permissions, matches Java’s owner-first authentication, and derives the legacy owner file key from the recovered padded password."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/fdf/FDFUtils.java",
@@ -5831,12 +5824,11 @@
     "target_path": "src/PdfBox.Net/Rendering/PageDrawer.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Java syntax/API to C# equivalents",
-      "Existing adapted document/stream integration"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Skia tiling and annotation render state already use finally. The adapted renderer also logs cache statistics after drawing."
+    "note": "Missing shading patterns already resolve transparently. Skia draws image overrides through the renderer hook; its native default and stencil path retain existing sampling. Existing shading/rendering tests and native image scaling override regression."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/SoftMask.java",
@@ -5995,11 +5987,11 @@
     "target_path": "src/PdfBox.Net.SkiaSharp/Rendering/SkiaPageDrawerPeer.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Java runtime API to existing .NET equivalent"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "The core forwards to its backend. The Skia rendering peer checks active visibility-expression arrays by identity, allowing repeated visits to a shared acyclic expression."
+    "note": "Missing shading patterns already resolve transparently. Skia draws image overrides through the renderer hook; its native default and stencil path retain existing sampling. Existing shading/rendering tests and native image scaling override regression."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/TilingPaint.java",
@@ -6298,7 +6290,7 @@
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "PDFBOX-6289 prerequisite discovered by real encrypted signing test: retain parser-derived encryption key internally for incremental string/stream serialization, preserve Encrypt/ID in incremental trailer, exclude only signature Contents from encryption and decryption. Tests verify CMS, decrypted signer name and zero padding in both signing modes. Read-only review identified optional /Type signatures: shared internal predicate now matches upstream SecurityHandler.java lines634\u2013638, recognizing Sig/DocTimeStamp OR Contents(COSString)+ByteRange(COSArray). Reader/writer both use it."
+    "note": "PDFBOX-6289 prerequisite discovered by real encrypted signing test: retain parser-derived encryption key internally for incremental string/stream serialization, preserve Encrypt/ID in incremental trailer, exclude only signature Contents from encryption and decryption. Tests verify CMS, decrypted signer name and zero padding in both signing modes. Read-only review identified optional /Type signatures: shared internal predicate now matches upstream SecurityHandler.java lines634–638, recognizing Sig/DocTimeStamp OR Contents(COSString)+ByteRange(COSArray). Reader/writer both use it."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDDocumentNameDictionary.java",
@@ -7066,11 +7058,11 @@
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDCIEDictionaryBasedColorSpace.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Upstream synchronization; C# syntax/type/runtime adaptations"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Port malformed-parameter-dictionary repair and Bradford adaptation cached per whitepoint. PORT-LOCAL adaptation targets D65 directly because the existing native XYZ-to-sRGB matrix consumes D65; Java targets D50 then delegates its ICC PCS conversion. This avoids introducing an AWT ICC dependency. Whitepoint neutrality/gamma and actual D50 image fixture pass."
+    "note": "Validates numeric tristimulus arrays and selects defaults where values are missing or invalid. ColorSpaceTest exercises color conversions and numeric tristimulus values."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDCalGray.java",
@@ -7099,44 +7091,44 @@
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDColorSpace.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Upstream synchronization; C# syntax/type/runtime adaptations"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Add virtual per-space Clamp(float[]) using unit bounds by default."
+    "note": "Validates default color spaces and underlying pattern color, uses indirect cache, and forwards named default resolution context. Native factory wrapper delegates to Create. Native default RGB alias and regular color-space tests."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDColorSpace.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDColorSpaceFactory.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Upstream synchronization; C# syntax/type/runtime adaptations"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Add virtual per-space Clamp(float[]) using unit bounds by default."
+    "note": "Validates default color spaces and underlying pattern color, uses indirect cache, and forwards named default resolution context. Native factory wrapper delegates to Create. Native default RGB alias and regular color-space tests."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDDeviceN.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDDeviceN.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Upstream synchronization; C# syntax/type/runtime adaptations"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Port process/spot attribute conversion with cached decision; fall back to tint transform when an active spot colorant is not white at zero tint. Inspect zero via the raw tint function to avoid tint-cache aliasing. Preserve native Identity-function dictionary representation by writing COSName.IDENTITY."
+    "note": "Checks array shape, rejects special alternate types before and after resolution, resolves references through the cache, and preserves optional attributes dictionary guard. Existing native DeviceN construction/conversion tests."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDIndexed.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDIndexed.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Upstream synchronization; C# syntax/type/runtime adaptations"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Upstream cast-to-getInt change only hardens malformed hival. Existing C# constructor uses typed pattern/default handling without the failing cast."
+    "note": "Checks base color-space restrictions before and after resolution and in the public factory. Native indexed conversion/factory coverage."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDLab.java",
@@ -7154,11 +7146,11 @@
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDSeparation.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Upstream synchronization; C# syntax/type/runtime adaptations"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Rejects special color spaces as alternates and accounts for native classes with different base types."
+    "note": "Checks shape and alternate array before resolving, then retains final special color-space restriction. Existing native separation/factory tests."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/image/LosslessFactory.java",
@@ -7242,11 +7234,11 @@
     "target_path": "src/PdfBox.Net/Rendering/PDFRenderer.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Upstream synchronization; C# syntax/type/runtime adaptations"
+      "Upstream delta and native C# API adaptations"
     ],
-    "semantic_risk": "low",
+    "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Add false-by-default hinting option; snapshot into PageDrawerParameters. Traverse nested form resources for non-Normal blend modes using visited dictionaries; skip image instantiation and tolerate broken XObjects as upstream."
+    "note": "Adds protected scaling hooks for inline images and native XObjects, selection at quality/bicubic downscale threshold for overridden hooks; native default Skia draw retains one-pass sampling. Native stencil-mask compositor uses its own sampling route. Native subclass rendering test selects only the smaller ordinary XObject."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/PageDrawerParameters.java",
@@ -7473,11 +7465,11 @@
     "target_path": "src/PdfBox.Net.Examples/Signature/CreateSignature.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Upstream synchronization; C# syntax/type/runtime adaptations"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Adds upstream-shaped TSA URL/PDF password overload plus Stream password adapter; existing two/three-argument APIs forward. Real AES-encrypted PDFs now sign internally and externally, preserving readable signer name, valid CMS, and unencrypted zero padding. Serializer prerequisite is recorded separately below."
+    "note": "Doubled preferred reservation for both internal and external signature paths. Native detached CMS and reserved-size checks in TestCreateSignature."
   },
   {
     "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/CreateSignature.java",
@@ -7561,22 +7553,22 @@
     "target_path": "src/PdfBox.Net.IO/IO/RandomAccessReadBuffer.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Upstream synchronization; C# syntax/type/runtime adaptations"
+      "Upstream delta and native C# API adaptations"
     ],
-    "semantic_risk": "low",
+    "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Keeps the chunk cursor at the end when seeking to exact EOF and stops bulk reads when no progress is possible."
+    "note": "Peeks directly within the current chunk and rewinds without seeking when the new position lies in it. Native ordinary chunk-boundary test and existing suite."
   },
   {
     "source_path": "io/src/main/java/org/apache/pdfbox/io/RandomAccessReadBufferedFile.java",
     "target_path": "src/PdfBox.Net.IO/IO/RandomAccessReadBufferedFile.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Upstream synchronization; C# syntax/type/runtime adaptations"
+      "Upstream delta and native C# API adaptations"
     ],
-    "semantic_risk": "low",
+    "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Java seek becomes final; .NET Seek is already a nonvirtual method. No behavior change."
+    "note": "Peeks directly within the cached page and rewinds in-page; handles clamped file positions by fallback seeking. Native ordinary page-boundary test and existing suite."
   },
   {
     "source_path": "io/src/main/java/org/apache/pdfbox/io/RandomAccessReadWriteBuffer.java",
@@ -7928,7 +7920,7 @@
     ],
     "semantic_risk": "low",
     "compiles_after_change": true,
-    "note": "PDFBOX-6289 prerequisite discovered by real encrypted signing test: retain parser-derived encryption key internally for incremental string/stream serialization, preserve Encrypt/ID in incremental trailer, exclude only signature Contents from encryption and decryption. Tests verify CMS, decrypted signer name and zero padding in both signing modes. Read-only review identified optional /Type signatures: shared internal predicate now matches upstream SecurityHandler.java lines634\u2013638, recognizing Sig/DocTimeStamp OR Contents(COSString)+ByteRange(COSArray). Reader/writer both use it."
+    "note": "PDFBOX-6289 prerequisite discovered by real encrypted signing test: retain parser-derived encryption key internally for incremental string/stream serialization, preserve Encrypt/ID in incremental trailer, exclude only signature Contents from encryption and decryption. Tests verify CMS, decrypted signer name and zero padding in both signing modes. Read-only review identified optional /Type signatures: shared internal predicate now matches upstream SecurityHandler.java lines634–638, recognizing Sig/DocTimeStamp OR Contents(COSString)+ByteRange(COSArray). Reader/writer both use it."
   },
   {
     "source_path": null,
@@ -8334,22 +8326,24 @@
   {
     "source_path": "io/src/main/java/org/apache/pdfbox/io/RandomAccessReadView.java",
     "target_path": "src/PdfBox.Net.IO/IO/RandomAccessReadView.cs",
-    "normalization_applied": false,
-    "change_categories": [],
-    "semantic_risk": "low",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Rejects rewind before the start of a view with the upstream IOException."
+    "note": "Peeks using one restoration of the underlying position and respects the view end. Native ordinary view boundaries and existing suite."
   },
   {
     "source_path": "io/src/main/java/org/apache/pdfbox/io/ScratchFile.java",
     "target_path": "src/PdfBox.Net.IO/IO/ScratchFile.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Java syntax/API to C# equivalents"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Serializes close, snapshots buffers after setting the closed flag, releases pages outside the I/O lock, and frees the requested page slice including its offset."
+    "note": "Java removes a redundant finally. Native cleanup retains finally to keep file cleanup and free-page reset on exceptions. Existing scratch cache and buffer tests."
   },
   {
     "source_path": "io/src/main/java/org/apache/pdfbox/io/ScratchFileBuffer.java",
@@ -8367,11 +8361,11 @@
     "target_path": "src/PdfBox.Net.IO/IO/SequenceRandomAccessRead.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Java syntax/API to C# equivalents"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "Rejects a list with no nonempty readers, tries to close each reader while logging I/O failures, and retains forward-only progress on premature EOF."
+    "note": "Peeks through the current reader, advancing to the next component at the boundary, and rewinds locally where possible. Native ordinary sequence boundaries and existing suite."
   },
   {
     "source_path": "io/src/test/java/org/apache/pdfbox/io/ScratchFileBufferTest.java",
@@ -8517,11 +8511,13 @@
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDDeviceNAttributes.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDDeviceNAttributes.cs",
-    "normalization_applied": false,
-    "change_categories": [],
-    "semantic_risk": "low",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "The existing C# type guard already accepts a PDSeparation and rejects any other colorant with IOException. Indirect resource lookup is preserved."
+    "note": "Aligns the existing Separation-only colorant validation message with upstream. Existing native colorant test."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDPattern.java",
@@ -8539,11 +8535,11 @@
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Image/SampledImageReader.cs",
     "normalization_applied": true,
     "change_categories": [
-      "Java syntax/API to C# equivalents"
+      "Upstream delta and native C# API adaptations"
     ],
     "semantic_risk": "medium",
     "compiles_after_change": true,
-    "note": "The packed-sample reader has no AWT raster constructor. It validates native buffer sizes and bit depth, uses 64-bit offsets and reports invalid rasters as IOException."
+    "note": "Uses the upstream default storage budget with positive environment override, retaining native array storage checks. Native image tests; crafted huge-raster fixtures deferred."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/TilingPaintFactory.java",
@@ -8640,5 +8636,236 @@
     "semantic_risk": "low",
     "compiles_after_change": true,
     "note": "The page contains the inline image followed by an empty PDStream. Adjacent EI is detected with bounded binary lookahead and following operators are preserved."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/CreateVisibleSignature.java",
+    "target_path": "src/PdfBox.Net.Examples/Signature/CreateVisibleSignature.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Always passes options with doubled preferred reservation, including ordinary nonvisual signing. Native visible/nonvisual internal/external CMS cases."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/CreateVisibleSignature2.java",
+    "target_path": "src/PdfBox.Net.Examples/Signature/CreateVisibleSignature2.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Uses doubled preferred reservation for its incremental signature. Native visible signature revision capacity and CMS checks."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/validation/AddValidationInformation.java",
+    "target_path": "src/PdfBox.Net.Examples/Signature/Validation/AddValidationInformation.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "CRL VRI creation now runs regardless of presence of parent corresponding CRL array. Existing native whole-CRL hash approximation and incomplete issuer-recursion behavior remain deferred. Existing examples run; live CRL/TSA cases and local PKI parity deferred."
+  },
+  {
+    "source_path": "examples/src/main/java/org/apache/pdfbox/examples/signature/validation/CertInformationCollector.java",
+    "target_path": "src/PdfBox.Net.Examples/Signature/Validation/CertInformationCollector.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Iterates a snapshot to tolerate issuer certificates discovered while collecting chains. Existing examples run; new Java longer-chain PKI fixture deferred."
+  },
+  {
+    "source_path": "io/src/main/java/org/apache/pdfbox/io/NonSeekableRandomAccessReadInputStream.java",
+    "target_path": "src/PdfBox.Net.IO/IO/NonSeekableRandomAccessReadInputStream.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Peeks directly in the current readable buffer with read/rewind fallback. Existing native nonseekable tests."
+  },
+  {
+    "source_path": "io/src/test/java/org/apache/pdfbox/io/RandomAccessReadPeekRewindTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/RandomAccessReadBufferTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Existing native tests and focused valid-data assertions cover the changed behavior. Converted or native-equivalent ordinary behavior coverage."
+  },
+  {
+    "source_path": "io/src/test/java/org/apache/pdfbox/io/SequenceRandomAccessReadTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/SequenceRandomAccessReadTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Existing native tests and focused valid-data assertions cover the changed behavior. Converted or native-equivalent ordinary behavior coverage."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/contentstream/operator/graphics/BeginInlineImage.java",
+    "target_path": "src/PdfBox.Net/ContentStream/Operator/Graphics/BeginInlineImage.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Skips empty decoded inline images and skips nonstencil images before decoding when color is supplied externally. Native content engine carries context through tiling and Type3 streams. Existing inline and stencil rendering coverage; no crafted recursion or resource-exhaustion fixtures copied."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDDeviceNProcess.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDDeviceNProcess.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Requires device or CIE-based process color space, accounting for native class hierarchy. Existing native color-space tests."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDTristimulus.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDTristimulus.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Reads indirect numeric values with zero fallback and adds invariant native string representation. Native ordinary indirect value and formatted string regression."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/image/PDInlineImage.java",
+    "target_path": "src/PdfBox.Net/PDModel/Graphics/Image/PDInlineImage.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Bounds filter output at each stage, reuses decoding for stop-filter reads, and preserves decoded parameter repairs only for complete decoding. Native valid two-filter and stop-filter tests, plus existing single-filter test."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/PageDrawer.java",
+    "target_path": "src/PdfBox.Net.SkiaSharp/Rendering/SkiaPageDrawerPeer.ProcessOverprint.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Missing shading patterns already resolve transparently. Skia draws image overrides through the renderer hook; its native default and stencil path retain existing sampling. Existing shading/rendering tests and native image scaling override regression."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/contentstream/operator/graphics/BeginInlineImageTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/PatternOptionalContentInlineImageTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Native focused checks cover the implemented behavior. Remaining upstream fixture or broader test-harness cases are deferred. Focused native cases converted; other upstream cases deferred."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/cos/TestCOSIncrement.java",
+    "target_path": "tests/PdfBox.Net.Tests/COSIncrementTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Java test moved to Maven-managed resources or new Java PKI/online test infrastructure. Existing native suite retained; no equivalent full Java test conversion claimed. Deferred exact Java fixture or Java PKI/test infrastructure."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdfwriter/COSWriterTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/ParserWriterRoundtripTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Java test moved to Maven-managed resources or new Java PKI/online test infrastructure. Existing native suite retained; no equivalent full Java test conversion claimed. Deferred exact Java fixture or Java PKI/test infrastructure."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/graphics/color/PDColorSpaceTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/ColorSpaceTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Native focused checks cover the implemented behavior. Remaining upstream fixture or broader test-harness cases are deferred. Focused native cases converted; other upstream cases deferred."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/graphics/color/PDTristimulusTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/ColorSpaceTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Existing native tests and focused valid-data assertions cover the changed behavior. Converted or native-equivalent ordinary behavior coverage."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/graphics/image/PDInlineImageTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/PatternOptionalContentInlineImageTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Native focused checks cover the implemented behavior. Remaining upstream fixture or broader test-harness cases are deferred. Focused native cases converted; other upstream cases deferred."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/DocumentSigningTest.java",
+    "target_path": "tests/PdfBox.Net.Examples.Tests/PDModel/TestCreateSignature.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Native focused checks cover the implemented behavior. Remaining upstream fixture or broader test-harness cases are deferred. Focused native cases converted; other upstream cases deferred."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/TestSigner.java",
+    "target_path": "tests/PdfBox.Net.Examples.Tests/PDModel/TestCreateSignature.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Native focused checks cover the implemented behavior. Remaining upstream fixture or broader test-harness cases are deferred. Focused native cases converted; other upstream cases deferred."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/rendering/PageDrawerTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/RenderingSmokeTest.cs",
+    "normalization_applied": true,
+    "change_categories": [
+      "Upstream delta and native C# API adaptations"
+    ],
+    "semantic_risk": "medium",
+    "compiles_after_change": true,
+    "note": "Native focused checks cover the implemented behavior. Remaining upstream fixture or broader test-harness cases are deferred. Focused native cases converted; other upstream cases deferred."
   }
 ]

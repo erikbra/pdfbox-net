@@ -143,7 +143,7 @@ pdfbox:pdfbox/src/test/resources/input/rotation.pdf
 pdfbox:pdfbox/src/test/resources/input/sample_fonts_solidconvertor.pdf
 pdfbox:pdfbox/src/test/resources/input/sampleForSpec.pdf
 pdfbox:examples/src/test/resources/org/apache/pdfbox/examples/signature/sign_me.pdf
-pdfbox:examples/src/test/resources/org/apache/pdfbox/examples/signature/sign_me_protected.pdf
+pdfbox:pdfbox/src/test/resources/org/apache/pdfbox/pdmodel/interactive/digitalsignature/sign_me_protected.pdf
 pdfbox:examples/src/test/resources/org/apache/pdfbox/examples/signature/sign_me_tsa.pdf
 pdfbox:examples/src/test/resources/org/apache/pdfbox/examples/signature/sign_me_visible.pdf
 pdfbox:pdfbox/src/test/resources/input/simple-openoffice.pdf

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/image/PDInlineImage.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: 24b448444e81eeba0b583ed85eda0a27c80065df
  */
 
 /*
@@ -34,6 +34,8 @@ namespace PdfBox.Net.PDModel.Graphics.Image;
 
 public sealed partial class PDInlineImage : PDImage
 {
+    private static ILogger<PDInlineImage> LOG => PdfBoxLogging.CreateLogger<PDInlineImage>();
+
     private readonly COSDictionary _parameters;
     private readonly PDResources? _resources;
     private readonly byte[] _rawData;
@@ -45,34 +47,81 @@ public sealed partial class PDInlineImage : PDImage
         _resources = resources;
         _rawData = data ?? throw new ArgumentNullException(nameof(data));
 
-        DecodeResult? decodeResult = null;
         IReadOnlyList<COSName> filters = GetFilterNames();
-        if (filters.Count == 0)
-        {
-            _decodedData = data;
-        }
-        else
-        {
-            using ByteArrayInputStream input = new(data);
-            using MemoryStream output = new(data.Length);
-            byte[] decoded = data;
-            Stream currentInput = input;
+        _decodedData = filters.Count == 0 ? data : DecodeFilters(filters, filters.Count, repairParameters: true) ?? [];
+    }
 
-            for (int i = 0; i < filters.Count; i++)
+    // Bound each intermediate decoding stage relative to the image and encoded data.
+    private byte[]? DecodeFilters(IReadOnlyList<COSName> filters, int count, bool repairParameters)
+    {
+        long expected = GetExpectedLength();
+        long maxLength = Math.Max(expected, _rawData.Length);
+        maxLength = Math.Min(maxLength, Array.MaxLength / 4L) * 4;
+        int initialLength = (int)Math.Min(expected > 0 ? Math.Min(expected, (long)_rawData.Length * 16) : _rawData.Length,
+            Array.MaxLength);
+        byte[] currentBytes = _rawData;
+        DecodeResult? decodeResult = null;
+        using LimitedOutputStream output = new(initialLength, maxLength);
+        for (int i = 0; i < count; i++)
+        {
+            output.SetLength(0);
+            output.Position = 0;
+            using MemoryStream input = new(currentBytes, writable: false);
+            Filter.Filter filter = FilterFactory.Instance.GetFilter(filters[i]);
+            try
             {
-                output.SetLength(0);
-                Filter.Filter filter = FilterFactory.Instance.GetFilter(filters[i]);
-                decodeResult = filter.Decode(currentInput, output, _parameters, i, DecodeOptions.DEFAULT);
-                decoded = output.ToArray();
-                currentInput = new ByteArrayInputStream(decoded);
+                decodeResult = filter.Decode(input, output, _parameters, i, DecodeOptions.DEFAULT);
             }
-
-            _decodedData = decoded;
+            catch (IOException) when (output.IsLimitExceeded)
+            {
+                // Some filters propagate the limit exception while others catch it.
+            }
+            if (output.IsLimitExceeded)
+            {
+                LOG.LogWarning("Inline image skipped, its data decoded with {Filter} is longer than {MaxLength} bytes",
+                    filters[i].GetName(), maxLength);
+                return null;
+            }
+            currentBytes = output.ToArray();
         }
-
-        if (decodeResult is not null)
+        if (repairParameters && decodeResult is not null)
         {
             _parameters.AddAll(decodeResult.GetParameters());
+        }
+        return currentBytes;
+    }
+
+    private long GetExpectedLength()
+    {
+        int width = GetWidth();
+        int height = GetHeight();
+        int bits = GetBitsPerComponent();
+        if (width <= 0 || height <= 0 || bits <= 0)
+        {
+            return 0;
+        }
+        int components;
+        try
+        {
+            components = GetColorSpace().GetNumberOfComponents();
+        }
+        catch (IOException ex)
+        {
+            LOG.LogDebug(ex, "Could not determine inline image color space, assuming four components");
+            components = 4;
+        }
+        if (components <= 0)
+        {
+            return 0;
+        }
+        try
+        {
+            long rowLength = checked(((long)width * components * bits + 7) / 8);
+            return checked(rowLength * height);
+        }
+        catch (OverflowException)
+        {
+            return long.MaxValue;
         }
     }
 
@@ -182,30 +231,13 @@ public sealed partial class PDInlineImage : PDImage
     {
         stopFilters ??= Array.Empty<string>();
         IReadOnlyList<COSName> filters = GetFilterNames();
-        if (filters.Count == 0)
+        int count = 0;
+        while (count < filters.Count && !stopFilters.Contains(filters[count].GetName(), StringComparer.Ordinal))
         {
-            return new MemoryStream(_rawData, writable: false);
+            count++;
         }
-
-        using Stream source = new MemoryStream(_rawData, writable: false);
-        Stream currentInput = source;
-        byte[] currentBytes = _rawData;
-
-        for (int i = 0; i < filters.Count; i++)
-        {
-            if (stopFilters.Contains(filters[i].GetName(), StringComparer.Ordinal))
-            {
-                break;
-            }
-
-            using MemoryStream output = new(currentBytes.Length);
-            Filter.Filter filter = FilterFactory.Instance.GetFilter(filters[i]);
-            filter.Decode(currentInput, output, _parameters, i, DecodeOptions.DEFAULT);
-            currentBytes = output.ToArray();
-            currentInput = new MemoryStream(currentBytes, writable: false);
-        }
-
-        return new MemoryStream(currentBytes, writable: false);
+        byte[] decoded = count == 0 ? _rawData : DecodeFilters(filters, count, repairParameters: false) ?? [];
+        return new MemoryStream(decoded, writable: false);
     }
 
     public override bool IsEmpty() => _decodedData.Length == 0;
@@ -296,6 +328,37 @@ public sealed partial class PDInlineImage : PDImage
         public ByteArrayInputStream(byte[] buffer)
             : base(buffer, writable: false)
         {
+        }
+    }
+    private sealed class LimitedOutputStream(int capacity, long maxLength) : MemoryStream(capacity)
+    {
+        public bool IsLimitExceeded { get; private set; }
+
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            CheckLength(count);
+            base.Write(buffer, offset, count);
+        }
+
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            CheckLength(buffer.Length);
+            base.Write(buffer);
+        }
+
+        public override void WriteByte(byte value)
+        {
+            CheckLength(1);
+            base.WriteByte(value);
+        }
+
+        private void CheckLength(int count)
+        {
+            if (count > maxLength - Position)
+            {
+                IsLimitExceeded = true;
+                throw new IOException($"Decoded data is longer than {maxLength} bytes");
+            }
         }
     }
 }

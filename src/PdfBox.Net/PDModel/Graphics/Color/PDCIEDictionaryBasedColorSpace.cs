@@ -5,7 +5,24 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDCIEDictionaryBasedColorSpace.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 5206dee5bfe0f435609f6506e3fccccbc46a95cc
+ * PORT_LAST_SYNC_COMMIT: 24b448444e81eeba0b583ed85eda0a27c80065df
+ */
+
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 /*
@@ -164,14 +181,14 @@ public abstract partial class PDCIEDictionaryBasedColorSpace : PDCIEBasedColorSp
     public PDTristimulus GetWhitepoint()
     {
         COSArray? wp = Dictionary.GetCOSArray(COSName.GetPDFName("WhitePoint"));
-        if (wp == null)
+        if (!IsTristimulus(wp))
         {
             wp = new COSArray();
             wp.Add(COSFloat.ONE);
             wp.Add(COSFloat.ONE);
             wp.Add(COSFloat.ONE);
         }
-        return new PDTristimulus(wp);
+        return new PDTristimulus(wp!);
     }
 
     /// <summary>
@@ -180,14 +197,14 @@ public abstract partial class PDCIEDictionaryBasedColorSpace : PDCIEBasedColorSp
     public PDTristimulus GetBlackPoint()
     {
         COSArray? bp = Dictionary.GetCOSArray(COSName.GetPDFName("BlackPoint"));
-        if (bp == null)
+        if (!IsTristimulus(bp))
         {
             bp = new COSArray();
             bp.Add(COSFloat.ZERO);
             bp.Add(COSFloat.ZERO);
             bp.Add(COSFloat.ZERO);
         }
-        return new PDTristimulus(bp);
+        return new PDTristimulus(bp!);
     }
 
     /// <summary>
@@ -208,4 +225,7 @@ public abstract partial class PDCIEDictionaryBasedColorSpace : PDCIEBasedColorSp
     {
         Dictionary.SetItem(COSName.GetPDFName("BlackPoint"), blackpoint?.GetCOSObject());
     }
+    // True if the first three values are numbers.
+    private static bool IsTristimulus(COSArray? array) => array is not null && array.Size() >= 3 &&
+        array.GetObject(0) is COSNumber && array.GetObject(1) is COSNumber && array.GetObject(2) is COSNumber;
 }
