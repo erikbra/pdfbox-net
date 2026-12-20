@@ -41,3 +41,9 @@ and fixture mappings and the prior signature-validation divergence.
   differences and no ratchet or disposition changes. GitHub CI performs the full
   final solution and runtime parity checks.
 - Canonical inventory and whitespace checks passed.
+
+- The first PR runtime-parity job stopped because Apache moved the protected signing
+  PDF into its core module. The runtime manifest now references the relocated,
+  byte-identical fixture at its original position. All 161 corpus entries resolve
+  at the pinned upstream commit and the 80 default merge pairs are retained.
+  The existing encryption category applies by basename.

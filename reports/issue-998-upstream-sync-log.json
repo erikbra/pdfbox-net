@@ -1346,8 +1346,10 @@
     },
     {
       "source_path": "pdfbox/src/test/resources/org/apache/pdfbox/pdmodel/interactive/digitalsignature/sign_me_protected.pdf",
-      "target_path": null,
-      "target_paths": [],
+      "target_path": "tools/parity/runtime/corpus-manifest.txt",
+      "target_paths": [
+        "tools/parity/runtime/corpus-manifest.txt"
+      ],
       "previous_sync_commit": null,
       "new_sync_commit": "24b448444e81eeba0b583ed85eda0a27c80065df",
       "source_commit": "24b448444e81eeba0b583ed85eda0a27c80065df",
@@ -1358,9 +1360,9 @@
       "conflict_type": "none",
       "local_region_count": 0,
       "last_checked_utc": "2026-12-20T13:32:01Z",
-      "note": "Java-only Maven test material or example documentation relocation. No corresponding native runtime change; native tests remain in place.",
-      "sync_note": "Java-only Maven test material or example documentation relocation. No corresponding native runtime change; native tests remain in place.",
-      "upstream_test_parity": "not applicable",
+      "note": "The protected signing PDF was relocated upstream with identical content (Git blob cbe614b5a57f5664ef13604b84ead217467e47cd). The runtime corpus references the relocated path at the original manifest position.",
+      "sync_note": "The protected signing PDF was relocated upstream with identical content (Git blob cbe614b5a57f5664ef13604b84ead217467e47cd). The runtime corpus references the relocated path at the original manifest position.",
+      "upstream_test_parity": "The existing runtime fixture and basename coverage are preserved.",
       "upstream_change": "renamed",
       "previous_source_path": "examples/src/test/resources/org/apache/pdfbox/examples/signature/sign_me_protected.pdf"
     },
