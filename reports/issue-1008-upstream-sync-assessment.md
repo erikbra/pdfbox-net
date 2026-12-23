@@ -31,4 +31,4 @@ fixtures were copied.
 - The configured upstream branch remains `trunk`.
 - Canonical parity inventory and whitespace validation passed.
 - The first guarded .NET Release build completed. The initial local run and first CI run found two content-stream compatibility failures. The fixes retain the configurable stream cache and match Apache's newline between stream parts, with assertions for both split operators and split literals. The coordinator will record the final build and test status.
-- The coordinator will run the API surface gate against the exact upstream checkout.
+- The API surface gate passed against the exact upstream checkout: 897 reviewed deltas, 0 unreviewed, with the ratchet baseline unchanged.
