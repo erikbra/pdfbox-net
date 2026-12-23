@@ -2908,7 +2908,7 @@
     "port_mode": "adapted",
     "status": "in-sync",
     "last_checked_utc": "2026-05-25T07:16:21Z",
-    "note": "Parser consumes dedicated bootstrap state, prevents cyclic /Prev recursion, enforces strict xref entry-state parsing, and now returns a populated COSDocument with canonical object-pool-backed trailer/object-stream resolution."
+    "note": "Parser consumes dedicated bootstrap state, prevents cyclic /Prev recursion, enforces strict xref entry-state parsing, and now returns a populated COSDocument with canonical object-pool-backed trailer/object-stream resolution. Issue #1009: The native 3.0 parser accepts a caller-owned COSDocument through an internal stream constructor; the public parser constructor retains its existing behavior. SignatureOptions releases the newly allocated document after a failed parse without double-buffering the input, preserving the original exception."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfparser/PDFXRefStream.java",
@@ -6188,7 +6188,7 @@
     "port_mode": "adapted",
     "status": "in-sync",
     "last_checked_utc": "2026-12-23T20:17:17Z",
-    "note": "Dispose previous visual signature and release newly allocated COSDocument when parsing fails. The C# parser buffers the input into managed bytes, so no separate retained random-access source is needed; the 3.0 Java implementation closes both the previous document and its source."
+    "note": "Dispose previous visual signature and release newly allocated COSDocument when parsing fails. The C# parser buffers the input into managed bytes, so no separate retained random-access source is needed; the 3.0 Java implementation closes both the previous document and its source. Issue #1009: The native 3.0 parser accepts a caller-owned COSDocument through an internal stream constructor; the public parser constructor retains its existing behavior. SignatureOptions releases the newly allocated document after a failed parse without double-buffering the input, preserving the original exception."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/SigningSupport.java",

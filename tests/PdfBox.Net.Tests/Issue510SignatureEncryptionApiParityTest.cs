@@ -38,7 +38,14 @@ public class Issue510SignatureEncryptionApiParityTest
         template.Position = 0;
         options.SetVisualSignature(template);
         Assert.True(previous.IsClosed());
-        Assert.False(options.GetVisualSignature()!.IsClosed());
+        COSDocument replacement = options.GetVisualSignature()!;
+        Assert.False(replacement.IsClosed());
+
+        // Failed replacement also releases the previous document and clears the visual signature.
+        using MemoryStream emptyTemplate = new();
+        Assert.Throws<IOException>(() => options.SetVisualSignature(emptyTemplate));
+        Assert.True(replacement.IsClosed());
+        Assert.Null(options.GetVisualSignature());
     }
 
     [Fact]

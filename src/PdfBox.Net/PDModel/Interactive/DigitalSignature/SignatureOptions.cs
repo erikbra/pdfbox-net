@@ -26,6 +26,7 @@
  */
 
 using PdfBox.Net.COS;
+using PdfBox.Net.IO;
 using PdfBox.Net.PdfParser;
 using PdfBox.Net.PDModel.Interactive.DigitalSignature.Visible;
 
@@ -54,17 +55,15 @@ public sealed partial class SignatureOptions : IDisposable
     {
         ArgumentNullException.ThrowIfNull(input);
         Dispose();
-        using MemoryStream buffer = new();
-        input.CopyTo(buffer);
         COSDocument document = new();
         try
         {
-            PDFParser parser = new(buffer.ToArray(), document);
+            PDFParser parser = new(document, input);
             _visualSignature = parser.Parse().Document;
         }
         catch
         {
-            document.Dispose();
+            IOUtils.CloseQuietly(document);
             throw;
         }
     }

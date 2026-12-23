@@ -2037,7 +2037,7 @@
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
     "port_mode": "adapted",
     "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "conversion_notes": "Refactored parser entry to consume PDFDocumentParser bootstrap state and hardened xref-table traversal with shared /Prev loop detection plus strict xref entry state validation. Parser now returns a populated COSDocument and shares the canonical COS object pool with trailer/object-stream resolution."
+    "conversion_notes": "Refactored parser entry to consume PDFDocumentParser bootstrap state and hardened xref-table traversal with shared /Prev loop detection plus strict xref entry state validation. Parser now returns a populated COSDocument and shares the canonical COS object pool with trailer/object-stream resolution. Issue #1009: The native 3.0 parser accepts a caller-owned COSDocument through an internal stream constructor; the public parser constructor retains its existing behavior. SignatureOptions releases the newly allocated document after a failed parse without double-buffering the input, preserving the original exception."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfparser/PDFXRefStream.java",
@@ -4693,7 +4693,7 @@
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
     "port_mode": "adapted",
     "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
-    "conversion_notes": "Dispose previous visual signature and release newly allocated COSDocument when parsing fails. The C# parser buffers the input into managed bytes, so no separate retained random-access source is needed; the 3.0 Java implementation closes both the previous document and its source."
+    "conversion_notes": "Dispose previous visual signature and release newly allocated COSDocument when parsing fails. The C# parser buffers the input into managed bytes, so no separate retained random-access source is needed; the 3.0 Java implementation closes both the previous document and its source. Issue #1009: The native 3.0 parser accepts a caller-owned COSDocument through an internal stream constructor; the public parser constructor retains its existing behavior. SignatureOptions releases the newly allocated document after a failed parse without double-buffering the input, preserving the original exception."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/SigningSupport.java",

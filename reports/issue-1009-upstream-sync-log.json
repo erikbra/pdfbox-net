@@ -369,7 +369,8 @@
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/SignatureOptions.java",
       "target_path": "src/PdfBox.Net/PDModel/Interactive/DigitalSignature/SignatureOptions.cs",
       "target_paths": [
-        "src/PdfBox.Net/PDModel/Interactive/DigitalSignature/SignatureOptions.cs"
+        "src/PdfBox.Net/PDModel/Interactive/DigitalSignature/SignatureOptions.cs",
+        "src/PdfBox.Net/PdfParser/PDFParser.cs"
       ],
       "previous_sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
       "new_sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
@@ -382,9 +383,9 @@
       "conflict_type": "semantic-divergence",
       "local_region_count": 0,
       "last_checked_utc": "2026-12-23T20:17:17Z",
-      "note": "Dispose previous visual signature and release newly allocated COSDocument when parsing fails. The C# parser buffers the input into managed bytes, so no separate retained random-access source is needed; the 3.0 Java implementation closes both the previous document and its source.",
-      "sync_note": "Dispose previous visual signature and release newly allocated COSDocument when parsing fails. The C# parser buffers the input into managed bytes, so no separate retained random-access source is needed; the 3.0 Java implementation closes both the previous document and its source.",
-      "upstream_test_parity": "Native repeated valid visual signature replacement test.",
+      "note": "Dispose previous visual signature and release newly allocated COSDocument when parsing fails. The C# parser buffers the input into managed bytes, so no separate retained random-access source is needed; the 3.0 Java implementation closes both the previous document and its source. The native 3.0 parser accepts a caller-owned COSDocument through an internal stream constructor; the public parser constructor retains its existing behavior. SignatureOptions releases the newly allocated document after a failed parse without double-buffering the input, preserving the original exception.",
+      "sync_note": "Dispose previous visual signature and release newly allocated COSDocument when parsing fails. The C# parser buffers the input into managed bytes, so no separate retained random-access source is needed; the 3.0 Java implementation closes both the previous document and its source. The native 3.0 parser accepts a caller-owned COSDocument through an internal stream constructor; the public parser constructor retains its existing behavior. SignatureOptions releases the newly allocated document after a failed parse without double-buffering the input, preserving the original exception.",
+      "upstream_test_parity": "Native repeated valid visual signature replacement test. Also verifies failed replacement with an empty input closes the previous document and clears the current visual signature.",
       "upstream_change": "modified",
       "previous_source_path": null
     },
