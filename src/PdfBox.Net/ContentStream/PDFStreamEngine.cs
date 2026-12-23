@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/contentstream/PDFStreamEngine.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
+ * PORT_LAST_SYNC_COMMIT: dbb7599895f4e7857873b511e37ed63129411691
  */
 
 /*
@@ -153,26 +153,10 @@ public class PDFStreamEngine
 
         if (page.HasContents())
         {
-            COSBase? contents = page.GetContents();
-            if (contents is COSStream stream)
+            using Stream? content = ((PDContentStream)page).GetContents();
+            if (content is not null)
             {
-                using Stream content = stream.CreateInputStream();
                 ProcessStream(content);
-            }
-            else if (contents is COSArray array)
-            {
-                using MemoryStream combinedStream = new();
-                for (int i = 0; i < array.Size(); i++)
-                {
-                    if (array.GetObject(i) is COSStream s)
-                    {
-                        using Stream contentPart = s.CreateInputStream();
-                        contentPart.CopyTo(combinedStream);
-                    }
-                }
-
-                combinedStream.Position = 0;
-                ProcessStream(combinedStream);
             }
         }
     }
@@ -566,7 +550,8 @@ public class PDFStreamEngine
             long before = input.Position;
             int code = font.ReadCode(input);
             int codeLength = (int)(input.Position - before);
-            if (code < 0 || codeLength <= 0)
+            // Four-byte CMap codes may have their high bit set.
+            if (codeLength <= 0)
             {
                 break;
             }
@@ -578,7 +563,17 @@ public class PDFStreamEngine
             }
 
             Matrix ctm = _currentGraphicsState.GetCurrentTransformationMatrix();
-            Matrix textRenderingMatrix = parameters.Multiply(_textMatrix).Multiply(ctm);
+            Matrix textRenderingMatrix;
+            try
+            {
+                textRenderingMatrix = parameters.Multiply(_textMatrix).Multiply(ctm);
+            }
+            catch (ArgumentException exception)
+            {
+                throw new IOException(
+                    $"Matrix multiply failure, parameters: {parameters}, textMatrix: {_textMatrix}, ctm: {ctm}",
+                    exception);
+            }
             if (font.IsVertical())
             {
                 textRenderingMatrix = textRenderingMatrix.Translate(font.GetPositionVector(code));

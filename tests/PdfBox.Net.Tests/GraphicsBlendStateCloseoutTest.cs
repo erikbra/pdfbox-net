@@ -8,6 +8,20 @@ namespace PdfBox.Net.Tests;
 public class GraphicsBlendStateCloseoutTest
 {
     [Fact]
+    public void PDFontSetting_UsesDefaultsForMissingArrayEntries()
+    {
+        COSArray array = new();
+        PDFontSetting setting = new(array);
+
+        Assert.Equal(2, array.Size());
+        Assert.Null(setting.GetFont());
+        Assert.Equal(1f, setting.GetFontSize());
+
+        setting.SetFontSize(14f);
+        Assert.Equal(14f, setting.GetFontSize());
+    }
+
+    [Fact]
     public void PDFontSetting_DefaultsToNullFontAndSizeOne()
     {
         PDFontSetting setting = new();

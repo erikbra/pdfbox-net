@@ -37,6 +37,37 @@ namespace PdfBox.Net.Tests;
 public class PDTrueTypeFontAndCIDType2Test
 {
     [Fact]
+    public void NonEmbeddedPredefinedUnicodeCodesRoundTripThroughSubstitute()
+    {
+        using Stream input = typeof(PDFont).Assembly.GetManifestResourceStream("PdfBox.Net.PDModel.Font.Resources.TTF.LiberationSans-Regular.ttf")!;
+        using TrueTypeFont ttf = new TTFParser().ParseEmbedded(input);
+        COSDictionary descendantDictionary = new();
+        COSDictionary systemInfo = new();
+        systemInfo.SetString(COSName.GetPDFName("Registry"), "Adobe");
+        systemInfo.SetString(COSName.GetPDFName("Ordering"), "GB1");
+        systemInfo.SetInt(COSName.GetPDFName("Supplement"), 5);
+        descendantDictionary.SetItem(COSName.GetPDFName("CIDSystemInfo"), systemInfo);
+        PDCIDFontType2 descendant = new(descendantDictionary, ttf, null, isEmbedded: false);
+        COSDictionary dictionary = new();
+        dictionary.SetItem(COSName.GetPDFName("Encoding"), COSName.GetPDFName("UniGB-UTF16-H"));
+        dictionary.SetItem(COSName.GetPDFName("DescendantFonts"), new COSArray { descendantDictionary });
+        PDType0Font font = new(dictionary, descendant);
+        Assert.Equal(new byte[] { 0, 65 }, font.Encode("A"));
+
+        string supplementary = char.ConvertFromUtf32(0x20087);
+        byte[] supplementaryCode = font.Encode(supplementary);
+        Assert.Equal(new byte[] { 0xD8, 0x40, 0xDC, 0x87 }, supplementaryCode);
+        using MemoryStream supplementaryInput = new(supplementaryCode);
+        int decodedCode = font.ReadCode(supplementaryInput);
+        Assert.Equal(4, supplementaryInput.Position);
+        Assert.Equal(supplementary, font.ToUnicode(decodedCode));
+
+        dictionary.SetItem(COSName.GetPDFName("Encoding"), COSName.GetPDFName("UniGB-UCS2-H"));
+        PDType0Font ucs2Font = new(dictionary, descendant);
+        Assert.Throws<ArgumentException>(() => ucs2Font.Encode(supplementary));
+    }
+
+    [Fact]
     public void CidVerticalMetricsUseDefaultsRangesAndIndividualTriples()
     {
         COSDictionary dictionary = new();

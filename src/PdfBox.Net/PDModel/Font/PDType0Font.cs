@@ -353,7 +353,7 @@ public partial class PDType0Font : PDVectorFont
             }
             if (cid == -1)
             {
-                byte[]? codes = GetToUnicodeCMap()?.GetCodesFromUnicode(((char)unicode).ToString());
+                byte[]? codes = GetToUnicodeCMap()?.GetCodesFromUnicode(char.ConvertFromUtf32(unicode));
                 if (codes is not null)
                 {
                     CodepointToEncodingMap[unicode] = codes;
@@ -363,7 +363,20 @@ public partial class PDType0Font : PDVectorFont
             }
         }
         else if (cmapName?.StartsWith("Uni", StringComparison.Ordinal) == true && _cMapUcs2 is not null)
+        {
+            if (unicode > 0xFFFF)
+            {
+                if (!cmapName.Contains("UTF16", StringComparison.Ordinal))
+                {
+                    throw new ArgumentException($"U+{unicode:X4} can't be encoded with {cmapName}");
+                }
+
+                byte[] codes = System.Text.Encoding.BigEndianUnicode.GetBytes(char.ConvertFromUtf32(unicode));
+                CodepointToEncodingMap[unicode] = codes;
+                return codes;
+            }
             cid = unicode; // Predefined Uni CMap codes are raw UTF-16BE Unicode values.
+        }
         else
             cid = type2.GetTrueTypeFont().GetUnicodeCmapLookup(false)?.GetGlyphId(unicode) ?? 0;
         if (cid == 0) throw new ArgumentException($"No glyph for U+{unicode:X4} in font {GetName()}");

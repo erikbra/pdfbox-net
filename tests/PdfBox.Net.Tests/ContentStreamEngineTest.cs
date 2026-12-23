@@ -80,6 +80,55 @@ public class ContentStreamEngineTest
     // ── Operator registration / dispatch ──────────────────────────────────────
 
     [Fact]
+    public void ProcessPageSeparatesAdjacentDecodedContentStreams()
+    {
+        using PDDocument document = new();
+        PDPage page = new();
+        document.AddPage(page);
+        PDStream first = new(document);
+        PDStream second = new(document);
+        using (Stream output = first.CreateOutputStream())
+        {
+            output.Write("q"u8);
+        }
+        using (Stream output = second.CreateOutputStream(COSName.FLATE_DECODE))
+        {
+            output.Write("Q"u8);
+        }
+        page.SetContents([first, second]);
+
+        using (var randomAccess = page.GetContentsForRandomAccess()!)
+        {
+            randomAccess.Seek(2);
+            Assert.Equal('Q', randomAccess.Read());
+            Assert.Equal('\n', randomAccess.Read());
+            Assert.Equal(-1, randomAccess.Read());
+        }
+        using (var parserAccess = page.GetContentsForStreamParsing()!)
+        {
+            byte[] bytes = new byte[3];
+            Assert.Equal(3, parserAccess.Read(bytes, 0, bytes.Length));
+            Assert.Equal("q\nQ", Encoding.ASCII.GetString(bytes));
+            Assert.Equal(-1, parserAccess.Read());
+        }
+
+        using (Stream contents = ((PDContentStream)page).GetContents()!)
+        {
+            Assert.False(contents.CanSeek);
+            Assert.Equal('q', contents.ReadByte());
+            Assert.Equal('\n', contents.ReadByte());
+            Assert.Equal('Q', contents.ReadByte());
+            Assert.Equal(-1, contents.ReadByte());
+        }
+
+        TrackingEngine engine = new();
+        engine.AddOperator(new ContentStream.Operator.State.Save(engine));
+        engine.AddOperator(new ContentStream.Operator.State.Restore(engine));
+        engine.ProcessPage(page);
+        Assert.Equal(new[] { "q", "Q" }, engine.DispatchedOperators);
+    }
+
+    [Fact]
     public void AddOperator_RegistersProcessor_DispatchedWhenNameMatches()
     {
         var engine = new TrackingEngine();

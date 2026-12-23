@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDPage.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: dbb7599895f4e7857873b511e37ed63129411691
  */
 
 /*
@@ -28,6 +28,7 @@
 using PdfBox.Net.COS;
 using PdfBox.Net.ContentStream;
 using PdfBox.Net.IO;
+using PdfBox.Net.Filter;
 using PdfBox.Net.PDModel.Annotations;
 using PdfBox.Net.PDModel.Common;
 using PdfBox.Net.PDModel.Interactive.Action;
@@ -509,12 +510,12 @@ public sealed partial class PDPage : COSObjectable, PDContentStream
     Stream? PDContentStream.GetContents()
     {
         COSBase? contents = GetContents();
-        return contents switch
+        return GetContentsAsInputStream() ?? (contents switch
         {
             COSStream stream => stream.CreateInputStream(),
             COSArray array => CreateConcatenatedContentsStream(array),
             _ => null,
-        };
+        });
     }
 
     RandomAccessRead? PDContentStream.GetContentsForRandomAccess()
@@ -524,8 +525,13 @@ public sealed partial class PDPage : COSObjectable, PDContentStream
             return stream.CreateView();
         }
 
-        using Stream? contents = ((PDContentStream)this).GetContents();
-        return contents is null ? null : new RandomAccessReadBuffer(contents);
+        if (GetContents() is COSArray array)
+        {
+            using Stream contents = CreateConcatenatedContentsStream(array);
+            return new RandomAccessReadBuffer(contents);
+        }
+
+        return null;
     }
 
     public RandomAccessRead? GetContentsForRandomAccess()
@@ -535,7 +541,131 @@ public sealed partial class PDPage : COSObjectable, PDContentStream
 
     public RandomAccessRead? GetContentsForStreamParsing()
     {
-        return GetContentsForRandomAccess();
+        Stream? input = GetContentsAsInputStream();
+        return input is null ? GetContentsForRandomAccess() : new NonSeekableRandomAccessReadInputStream(input);
+    }
+
+    private Stream? GetContentsAsInputStream()
+    {
+        if (GetContents() is COSStream stream && IsDecodedWhileParsing(stream))
+        {
+            return OpenContentStream(stream);
+        }
+
+        if (GetContents() is COSArray array)
+        {
+            List<COSStream> streams = Enumerable.Range(0, array.Size())
+                .Select(array.GetObject).OfType<COSStream>().ToList();
+            if (streams.Count > 0 && streams.All(IsDecodedWhileParsing))
+            {
+                return new ContentStreamSequence(streams);
+            }
+        }
+        return null;
+    }
+
+    private static bool IsDecodedWhileParsing(COSStream stream)
+    {
+        COSBase? filters = stream.GetFilters();
+        if (filters is null)
+        {
+            return true;
+        }
+        return !stream.UsesNonDefaultStreamCache && COSName.FLATE_DECODE.Equals(filters) &&
+            stream.GetCOSDictionary(COSName.DECODE_PARMS)?.GetInt(COSName.PREDICTOR, 1) is not > 1;
+    }
+
+    private static Stream OpenContentStream(COSStream stream)
+    {
+        Stream? raw = null;
+        try
+        {
+            raw = stream.CreateRawInputStream();
+            return stream.GetFilters() is null ? raw : new FlateFilterDecoderStream(raw);
+        }
+        catch (IOException exception)
+        {
+            raw?.Dispose();
+            LOG.LogWarning(exception, "Skipped malformed content stream");
+            return Stream.Null;
+        }
+    }
+
+    // Open each decoded stream only after consuming the previous one and its delimiter.
+    private sealed class ContentStreamSequence(IReadOnlyList<COSStream> streams) : Stream
+    {
+        private Stream? _current;
+        private int _nextIndex;
+        private bool _disposed;
+
+        public override bool CanRead => !_disposed;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+
+        public override int ReadByte()
+        {
+            Span<byte> buffer = stackalloc byte[1];
+            return Read(buffer) == 0 ? -1 : buffer[0];
+        }
+
+        public override int Read(Span<byte> buffer)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (buffer.IsEmpty)
+            {
+                return 0;
+            }
+
+            while (true)
+            {
+                if (_current is null)
+                {
+                    if (_nextIndex == streams.Count)
+                    {
+                        return 0;
+                    }
+                    _current = OpenContentStream(streams[_nextIndex++]);
+                }
+
+                int read = _current.Read(buffer);
+                if (read > 0)
+                {
+                    return read;
+                }
+
+                _current.Dispose();
+                _current = null;
+                if (_nextIndex < streams.Count)
+                {
+                    buffer[0] = (byte)'\n';
+                    return 1;
+                }
+            }
+        }
+
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _disposed = true;
+                _current?.Dispose();
+                _current = null;
+            }
+            base.Dispose(disposing);
+        }
     }
 
     /// <summary>
@@ -701,7 +831,6 @@ public sealed partial class PDPage : COSObjectable, PDContentStream
     private static Stream CreateConcatenatedContentsStream(COSArray array)
     {
         MemoryStream output = new();
-        bool first = true;
         for (int i = 0; i < array.Size(); i++)
         {
             if (array.GetObject(i) is not COSStream stream)
@@ -709,14 +838,10 @@ public sealed partial class PDPage : COSObjectable, PDContentStream
                 continue;
             }
 
-            if (!first)
-            {
-                output.WriteByte((byte)'\n');
-            }
-
             using Stream input = stream.CreateInputStream();
             input.CopyTo(output);
-            first = false;
+            // The upstream seekable/fallback path includes a delimiter after each stream.
+            output.WriteByte((byte)'\n');
         }
 
         output.Position = 0;

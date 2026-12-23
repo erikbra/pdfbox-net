@@ -44,7 +44,7 @@ public sealed class PDFParser
     private static readonly byte[] XrefBytes = Encoding.ASCII.GetBytes("xref");
 
     private readonly byte[] _data;
-    private readonly COSDocument _document = new();
+    private readonly COSDocument _document;
     private readonly Dictionary<COSObjectKey, COSObject> _objectPool;
     private readonly Dictionary<COSObjectKey, long> _resolvedXrefTable = [];
     private readonly string? _password;
@@ -53,8 +53,16 @@ public sealed class PDFParser
     private COSDictionary? _encryptionDictionary;
 
     public PDFParser(Stream input, string? password = null, DecryptionMaterial? decryptionMaterial = null)
+        : this(new COSDocument(), input, password, decryptionMaterial)
     {
+    }
+
+    // Allows callers responsible for a document's lifetime to dispose it after a parse failure.
+    internal PDFParser(COSDocument document, Stream input, string? password = null, DecryptionMaterial? decryptionMaterial = null)
+    {
+        ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(input);
+        _document = document;
         using MemoryStream buffer = new();
         input.CopyTo(buffer);
         _data = buffer.ToArray();

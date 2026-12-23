@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-20T13:47:55.763Z",
+  "generated_at_utc": "2026-12-23T20:17:18.925Z",
   "upstream_repository": "apache/pdfbox",
   "upstream_branch": "3.0",
   "excluded_upstream_modules": [
@@ -12,8 +12,8 @@
     "preflight": 116,
     "preflight-app": 0
   },
-  "upstream_head": "d81ba8749bf5a174828af13b93655a3ccde323ee",
-  "tracked_parity_baseline_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+  "upstream_head": "dbb7599895f4e7857873b511e37ed63129411691",
+  "tracked_parity_baseline_commit": "dbb7599895f4e7857873b511e37ed63129411691",
   "canonical_mapping_method": "mapped = provenance(PDFBOX_SOURCE_PATH) UNION traceability(source_path)",
   "total": 1096,
   "mapped": 1096,
@@ -303,9 +303,9 @@
     }
   ],
   "traceability_status_counts": {
-    "total_rows": 933,
-    "in-sync": 911,
-    "partially-in-sync": 20,
+    "total_rows": 936,
+    "in-sync": 914,
+    "partially-in-sync": 18,
     "partial": 0
   },
   "top_missing_modules": {}

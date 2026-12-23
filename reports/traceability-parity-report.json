@@ -1393,21 +1393,21 @@
     "source_path": "fontbox/src/main/java/org/apache/fontbox/type1/Type1Lexer.java",
     "target_path": "src/PdfBox.Net.FontBox/FontBox/Type1/Type1Lexer.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
-    "sync_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-23T20:54:48Z",
-    "note": "Type1 PostScript lexer for token stream parsing."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Reject negative lengths separately and check the remaining input without adding positions."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/type1/Type1Parser.java",
     "target_path": "src/PdfBox.Net.FontBox/FontBox/Type1/Type1Parser.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:20:10Z",
-    "note": "Bounds sparse subroutine indexes to the decrypted segment length. The .NET parser does not preallocate from the declared count."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Reject an empty ASCII token sequence with IOException."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/util/BoundingBox.java",
@@ -1913,11 +1913,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/contentstream/PDFStreamEngine.java",
     "target_path": "src/PdfBox.Net/ContentStream/PDFStreamEngine.cs",
     "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
-    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-20T13:47:54Z",
-    "note": "Supporting adaptation for BeginInlineImage: carries Type3 and pattern color scope across stream processing."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Translate matrix multiplication failures to IOException with the three matrix operands and process page content through PDContentStream. Four-byte CMap codes are treated as signed storage for an unsigned code, so a high bit does not prematurely stop valid text processing. Native inline-image parsing may buffer the remainder of a nonseekable stream."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/contentstream/operator/DrawObject.java",
@@ -2598,7 +2598,7 @@
     "port_mode": "adapted",
     "status": "in-sync",
     "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Ports decoded stream-cache views and filter dereferencing. Preserves the managed seekable-stream writer and cache ownership."
+    "note": "Ports decoded stream-cache views and filter dereferencing. Preserves the managed seekable-stream writer and cache ownership. Issue #1009: Stream raw or simple Flate content lazily, delimit adjacent streams, dispose opened streams, retain decoded fallback for other filters. Buffered parsing uses the existing nonseekable reader. Inline image parsing in the native PDFStreamParser may buffer the remaining nonseekable input. Other filter combinations use the existing fully decoded fallback. The lazy path inserts delimiters between streams only; the seekable/fallback array path appends a final delimiter as in Java. Filtered streams using a non-default scratch cache retain native cache-backed decoding. Single-byte sequence reads avoid allocating buffers."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSString.java",
@@ -2908,7 +2908,7 @@
     "port_mode": "adapted",
     "status": "in-sync",
     "last_checked_utc": "2026-05-25T07:16:21Z",
-    "note": "Parser consumes dedicated bootstrap state, prevents cyclic /Prev recursion, enforces strict xref entry-state parsing, and now returns a populated COSDocument with canonical object-pool-backed trailer/object-stream resolution."
+    "note": "Parser consumes dedicated bootstrap state, prevents cyclic /Prev recursion, enforces strict xref entry-state parsing, and now returns a populated COSDocument with canonical object-pool-backed trailer/object-stream resolution. Issue #1009: The native 3.0 parser accepts a caller-owned COSDocument through an internal stream constructor; the public parser constructor retains its existing behavior. SignatureOptions releases the newly allocated document after a failed parse without double-buffering the input, preserving the original exception."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdfparser/PDFXRefStream.java",
@@ -3084,11 +3084,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDPage.java",
     "target_path": "src/PdfBox.Net/PDModel/PDPage.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
-    "port_mode": "mechanical",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
+    "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Uses a cache-owned decoded single-stream view and closes temporary concatenated inputs. The native path always decodes predictor values."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Stream raw or simple Flate content lazily, delimit adjacent streams, dispose opened streams, retain decoded fallback for other filters. Buffered parsing uses the existing nonseekable reader. Inline image parsing in the native PDFStreamParser may buffer the remaining nonseekable input. Other filter combinations use the existing fully decoded fallback. The lazy path inserts delimiters between streams only; the seekable/fallback array path appends a final delimiter as in Java. Filtered streams using a non-default scratch cache retain native cache-backed decoding. Single-byte sequence reads avoid allocating buffers."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDPageTree.java",
@@ -3114,11 +3114,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDResources.java",
     "target_path": "src/PdfBox.Net/PDModel/Resources/PDResources.cs",
     "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
-    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-20T13:47:54Z",
-    "note": "Tracks pending ordinary/default color-space names, preserves recursive context, and caches the resulting resource. Native default DeviceRGB alias resolution and existing resource tests."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Use one pending resource-name set; expose IsCreatingColorSpace and retain the existing bool overload for API compatibility. Release 3.0 marks the forwarding bool overload Obsolete and ignores the flag, as upstream."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDStructureElementNameTreeNode.java",
@@ -3884,11 +3884,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/StandardSecurityHandler.java",
     "target_path": "src/PdfBox.Net/PDModel/Encryption/StandardSecurityHandler.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Ports Java 3.0 owner-first authentication, permission verification, SASLprep query and key metadata bounds."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Dereference the first document ID before checking its string type."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/fdf/FDFAnnotation.java",
@@ -4344,11 +4344,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType2.java",
     "target_path": "src/PdfBox.Net/PDModel/Font/PDCIDFontType2.cs",
     "source_commit": "10950c29006e36cfba48e74d4031784e31562cbf",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Ports embedded TrueType hinting and substitute selection including matching CID/GID identity, preserving the native resource model."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Encode supplementary code points as four UTF-16BE bytes for nonembedded predefined UTF16 CMaps; reject UCS2. This logic lives in native PDType0Font.Encode. Native regression uses GB1 U+20087 with a roundtrip to Unicode and confirms UCS2 rejects supplementary input."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType2Embedder.java",
@@ -4448,7 +4448,7 @@
     "port_mode": "adapted",
     "status": "in-sync",
     "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Ports protected font-loading constructors, predefined CMaps and ActualText, TrueType hinting and existing full-font embedding."
+    "note": "Ports protected font-loading constructors, predefined CMaps and ActualText, TrueType hinting and existing full-font embedding. Issue #1009: Encode supplementary code points as four UTF-16BE bytes for nonembedded predefined UTF16 CMaps; reject UCS2. This logic lives in native PDType0Font.Encode. Native regression uses GB1 U+20087 with a roundtrip to Unicode and confirms UCS2 rejects supplementary input."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType1Font.java",
@@ -4574,11 +4574,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/PDFontSetting.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/PDFontSetting.cs",
     "source_commit": "eeb5d611e0cea8beac3d7025a4dbccbef51d5caf",
-    "sync_commit": "eeb5d611e0cea8beac3d7025a4dbccbef51d5caf",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-30T19:03:34Z",
-    "note": "Ported graphics-state font setting wrapper for font and size arrays."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Insert missing native array defaults at construction, retaining existing numeric fallback. Native test confirms adding initial missing entries."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/PDLineDashPattern.java",
@@ -6184,11 +6184,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/SignatureOptions.java",
     "target_path": "src/PdfBox.Net/PDModel/Interactive/DigitalSignature/SignatureOptions.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Uses verified native disposal. Only the visual signature template is stored and owned by native code, with no separately owned pattern input."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Dispose previous visual signature and release newly allocated COSDocument when parsing fails. The C# parser buffers the input into managed bytes, so no separate retained random-access source is needed; the 3.0 Java implementation closes both the previous document and its source. Issue #1009: The native 3.0 parser accepts a caller-owned COSDocument through an internal stream constructor; the public parser constructor retains its existing behavior. SignatureOptions releases the newly allocated document after a failed parse without double-buffering the input, preserving the original exception."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/SigningSupport.java",
@@ -7176,9 +7176,9 @@
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
     "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
     "port_mode": "adapted",
-    "status": "partially-in-sync",
-    "last_checked_utc": "2026-12-12T19:47:35Z",
-    "note": "PDFBOX-6321 orders x-default first with missing language attributes in typed and XML alternatives. Parsed descriptions remain attached to the private metadata tree. The Java date-list and merge operations deferred in #974 remain open."
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Native DOM language setters already tolerate missing xml:lang; existing typed schema divergence remains."
   },
   {
     "source_path": "xmpbox/src/main/java/org/apache/xmpbox/schema/XMPSchemaFactory.java",
@@ -7716,9 +7716,9 @@
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
     "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
     "port_mode": "adapted",
-    "status": "partially-in-sync",
-    "last_checked_utc": "2026-12-11T15:22:43Z",
-    "note": "Ports the truncated end processing instruction error to the .NET parser. The Java nested schema typing and inline property instantiation path has no corresponding .NET DOM implementation."
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Native XML parser preserves attribute-only and nested structured RDF content; Java typed structured-field construction remains outside the current schema facade."
   },
   {
     "source_path": "xmpbox/src/main/java/org/apache/xmpbox/xml/PdfaExtensionHelper.java",
@@ -7754,11 +7754,11 @@
     "source_path": "xmpbox/src/main/java/org/apache/xmpbox/xml/XmpSerializer.java",
     "target_path": "src/PdfBox.Net.XmpBox/XmpBox/Xml/XmpSerializer.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-05-29T05:05:40Z",
-    "note": "Issue #78 slice entry point: adapted serializer pipeline for deterministic xpacket and RDF output."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Native XML-backed serializer already preserves nested RDF resources and attributes without creating spurious rdf:li elements."
   },
   {
     "source_path": "debugger/src/main/java/org/apache/pdfbox/debugger/PDFDebugger.java",
@@ -9104,21 +9104,21 @@
     "source_path": "fontbox/src/main/java/org/apache/fontbox/cmap/CMap.java",
     "target_path": "src/PdfBox.Net.FontBox/FontBox/CMap/CMap.cs",
     "source_commit": "746cf4e103f4c5ef3897edd3715088ca43beee42",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:20:10Z",
-    "note": "Tracks imported maps so local entries, wider inheritance chains, and local ranges resolve with Apache precedence."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Reject a missing codespace range before allocating the input buffer."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/cmap/CMapParser.java",
     "target_path": "src/PdfBox.Net.FontBox/FontBox/CMap/CMapParser.cs",
     "source_commit": "746cf4e103f4c5ef3897edd3715088ca43beee42",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:20:10Z",
-    "note": "Limits bfrange expansion and stops on code overflow. Handles inherited maps through the same named lookup. The package embeds all 92 exact Apache 3.0 CMaps required by the new inheritance cases."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Require every entry in a bfrange destination array to be a byte string before mapping."
   },
   {
     "source_path": "fontbox/src/main/java/org/apache/fontbox/cmap/CMapStrings.java",
@@ -9974,11 +9974,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDColorSpace.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDColorSpace.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
-    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-20T13:47:54Z",
-    "note": "Validates default color spaces and underlying pattern color, uses indirect cache, and forwards named default resolution context. Native factory wrapper delegates to Create. Native default RGB alias and regular color-space tests."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Resolve device defaults only when their name is not pending, preserving native resource cache and compatibility factory. Release 3.0 retains the Java deprecated public three-argument Create overload as an Obsolete forwarding method; its wasDefault flag is ignored."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDIndexed.java",
@@ -10054,11 +10054,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/PDFRenderer.java",
     "target_path": "src/PdfBox.Net/Rendering/PDFRenderer.cs",
     "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
-    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-20T13:47:54Z",
-    "note": "Adds protected scaling hooks for inline images and native XObjects at the quality/bicubic threshold. Native default Skia draw retains one-pass sampling. Rendered page dimensions round to the nearest pixel, retaining the native positive minimum and pixel count guard. Native subclass test selects the smaller XObject; fractional page dimensions verify rounding."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Restore floor-based pixel dimensions for fractional pages (PDFBOX-6432), preserving minimum one pixel, native saturated integer conversion and raster area validation."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/rendering/PageDrawer.java",
@@ -10164,11 +10164,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/util/Matrix.java",
     "target_path": "src/PdfBox.Net/Util/Matrix.cs",
     "source_commit": "aba442860ed4f9f99f9e52e78e34bb23570c2390",
-    "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
     "port_mode": "mechanical",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:27:42Z",
-    "note": "Exact upstream Java text matches the verified trunk port."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Include computed matrix values in the existing non-finite-value ArgumentException."
   },
   {
     "source_path": "pdfbox/src/test/java/org/apache/pdfbox/cos/TestCOSInteger.java",
@@ -10456,9 +10456,9 @@
     "source_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
     "sync_commit": "ef2191b0a027c49f663ac266609e041b39e43889",
     "port_mode": "adapted",
-    "status": "in-sync",
-    "last_checked_utc": "2026-12-11T15:22:43Z",
-    "note": "Adds the truncated end packet regression. Other Java property-model tests have no native typed parser equivalent."
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Native XML roundtrip captures structured RDF content; native facade does not expose the same typed Java graph."
   },
   {
     "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdfparser/PDFStreamParserTest.java",
@@ -10488,17 +10488,17 @@
     "port_mode": "mechanical",
     "status": "in-sync",
     "last_checked_utc": "2026-12-20T13:47:54Z",
-    "note": "Peeks directly in the current readable buffer with read/rewind fallback. Existing native nonseekable tests."
+    "note": "Peeks directly in the current readable buffer with read/rewind fallback. Existing native nonseekable tests. Issue #1009: Stream raw or simple Flate content lazily, delimit adjacent streams, dispose opened streams, retain decoded fallback for other filters. Buffered parsing uses the existing nonseekable reader. Inline image parsing in the native PDFStreamParser may buffer the remaining nonseekable input. Other filter combinations use the existing fully decoded fallback. The lazy path inserts delimiters between streams only; the seekable/fallback array path appends a final delimiter as in Java. Filtered streams using a non-default scratch cache retain native cache-backed decoding. Single-byte sequence reads avoid allocating buffers."
   },
   {
     "source_path": "io/src/main/java/org/apache/pdfbox/io/RandomAccessReadBufferedFile.java",
     "target_path": "src/PdfBox.Net.IO/IO/RandomAccessReadBufferedFile.cs",
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
-    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
-    "port_mode": "mechanical",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
+    "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-20T13:47:54Z",
-    "note": "Peeks directly within the cached page and rewinds in-page; handles clamped file positions by fallback seeking. Native ordinary page-boundary test and existing suite."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Dispose the file stream if initialization fails after opening. Native implementation resides in the IO project."
   },
   {
     "source_path": "io/src/test/java/org/apache/pdfbox/io/RandomAccessReadPeekRewindTest.java",
@@ -10524,11 +10524,11 @@
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/color/PDColorSpace.java",
     "target_path": "src/PdfBox.Net/PDModel/Graphics/Color/PDColorSpaceFactory.cs",
     "source_commit": "7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf",
-    "sync_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
     "port_mode": "adapted",
     "status": "in-sync",
-    "last_checked_utc": "2026-12-20T13:47:54Z",
-    "note": "Validates default color spaces and underlying pattern color, uses indirect cache, and forwards named default resolution context. Native factory wrapper delegates to Create. Native default RGB alias and regular color-space tests."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Resolve device defaults only when their name is not pending, preserving native resource cache and compatibility factory. Release 3.0 retains the Java deprecated public three-argument Create overload as an Obsolete forwarding method; its wasDefault flag is ignored."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/image/PDInlineImage.java",
@@ -10585,10 +10585,10 @@
     "target_path": "tests/PdfBox.Net.Tests/ColorSpaceTest.cs",
     "source_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
     "sync_commit": null,
-    "port_mode": "native-test",
+    "port_mode": "adapted",
     "status": "needs-manual-sync",
-    "last_checked_utc": "2026-12-20T13:47:54Z",
-    "note": "Native focused checks cover the implemented behavior. Remaining upstream fixture or broader test-harness cases are deferred. Focused native cases converted; other upstream cases deferred."
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Native ordinary default RGB alias and direct default lookup tests cover normal name resolution. The 3.0-only deprecated overload regression is ported with all four ordinary assertions."
   },
   {
     "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/graphics/color/PDTristimulusTest.java",
@@ -10639,5 +10639,75 @@
     "status": "needs-manual-sync",
     "last_checked_utc": "2026-12-20T13:47:54Z",
     "note": "Native focused checks cover the implemented behavior. Remaining upstream fixture or broader test-harness cases are deferred. Focused native cases converted; other upstream cases deferred."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDJavascriptNameTreeNode.java",
+    "target_path": "src/PdfBox.Net/PDModel/PDJavascriptNameTreeNode.cs",
+    "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
+    "port_mode": "adapted",
+    "status": "in-sync",
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Return null for dictionaries that describe a non-JavaScript action, preserving the Java name-tree value and existing C# generic API."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDCIDFontType2.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/TrueTypePathNormalizer.cs",
+    "source_commit": "853e0761ff9db37ee8ed1e63fe4823d8afea21e4",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
+    "port_mode": "adapted",
+    "status": "in-sync",
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Encode supplementary code points as four UTF-16BE bytes for nonembedded predefined UTF16 CMaps; reject UCS2. This logic lives in native PDType0Font.Encode. Native regression uses GB1 U+20087 with a roundtrip to Unicode and confirms UCS2 rejects supplementary input."
+  },
+  {
+    "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType3CharProc.java",
+    "target_path": "src/PdfBox.Net/PDModel/Font/PDType3CharProc.cs",
+    "source_commit": "9ab3188f95f0903f401f4634a651c84bfaf11727",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
+    "port_mode": "adapted",
+    "status": "in-sync",
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Preserve existing width argument validation and align errors for missing and nonnumeric arguments."
+  },
+  {
+    "source_path": "pdfbox/src/test/java/org/apache/pdfbox/pdmodel/font/PDFontTest.java",
+    "target_path": "tests/PdfBox.Net.Tests/PDTrueTypeFontAndCIDType2Test.cs",
+    "source_commit": "dbb7599895f4e7857873b511e37ed63129411691",
+    "sync_commit": "dbb7599895f4e7857873b511e37ed63129411691",
+    "port_mode": "adapted",
+    "status": "in-sync",
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Add a 3.0 native test to PDTrueTypeFontAndCIDType2Test for nonembedded predefined Unicode encoding, including supplementary four-byte UTF16 roundtrip through Adobe GB1 and UCS2 rejection."
+  },
+  {
+    "source_path": "xmpbox/src/test/java/org/apache/xmpbox/parser/DeserializationTest.java",
+    "target_path": "tests/PdfBox.Net.XmpBox.Tests/XmpCoreTest.cs",
+    "source_commit": "dbb7599895f4e7857873b511e37ed63129411691",
+    "sync_commit": null,
+    "port_mode": "native-test",
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Native XMP roundtrip captures ordinary structured resource attribute content."
+  },
+  {
+    "source_path": "xmpbox/src/test/java/org/apache/xmpbox/xml/DomXmpParserTest.java",
+    "target_path": "tests/PdfBox.Net.XmpBox.Tests/XmpRegressionFixturesTest.cs",
+    "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "sync_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
+    "port_mode": "native-test",
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Native XML roundtrip captures structured RDF content; native facade does not expose the same typed Java graph."
+  },
+  {
+    "source_path": "xmpbox/src/test/java/org/apache/xmpbox/xml/XmpSerializerTest.java",
+    "target_path": "tests/PdfBox.Net.XmpBox.Tests/XmpCoreTest.cs",
+    "source_commit": "dbb7599895f4e7857873b511e37ed63129411691",
+    "sync_commit": null,
+    "port_mode": "native-test",
+    "status": "needs-manual-sync",
+    "last_checked_utc": "2026-12-23T20:17:17Z",
+    "note": "Native XML roundtrip verifies nested resource properties and attribute-only structures through existing serializer."
   }
 ]

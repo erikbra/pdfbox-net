@@ -22,6 +22,33 @@ namespace PdfBox.Net.Tests;
 public class Issue510SignatureEncryptionApiParityTest
 {
     [Fact]
+    public void SignatureOptionsClosesPreviousVisualDocumentWhenReplaced()
+    {
+        using PDDocument source = new();
+        source.AddPage(new PDPage());
+        using MemoryStream template = new();
+        source.Save(template);
+        template.Position = 0;
+
+        using SignatureOptions options = new();
+        options.SetVisualSignature(template);
+        COSDocument previous = options.GetVisualSignature()!;
+        Assert.False(previous.IsClosed());
+
+        template.Position = 0;
+        options.SetVisualSignature(template);
+        Assert.True(previous.IsClosed());
+        COSDocument replacement = options.GetVisualSignature()!;
+        Assert.False(replacement.IsClosed());
+
+        // Failed replacement also releases the previous document and clears the visual signature.
+        using MemoryStream emptyTemplate = new();
+        Assert.Throws<IOException>(() => options.SetVisualSignature(emptyTemplate));
+        Assert.True(replacement.IsClosed());
+        Assert.Null(options.GetVisualSignature());
+    }
+
+    [Fact]
     public void VisibleTemplateStructure_RoundTripsJavaNamedMembers()
     {
         using PDDocument document = new();
