@@ -33,6 +33,21 @@ namespace PdfBox.Net.Tests;
 public class ColorSpaceTest
 {
     [Fact]
+    public void DefaultRgbMayReferenceAnOrdinaryDeviceRgb()
+    {
+        COSName defaultRgb = COSName.GetPDFName("DefaultRGB");
+        COSDictionary colorSpaces = new();
+        colorSpaces.SetItem(defaultRgb, COSName.GetPDFName("DeviceRGB"));
+        COSDictionary dictionary = new();
+        dictionary.SetItem(COSName.COLORSPACE, colorSpaces);
+        PDResources resources = new(dictionary);
+
+        Assert.Same(PDDeviceRGB.Instance, resources.GetColorSpace(defaultRgb));
+        Assert.False(resources.IsCreatingColorSpace(defaultRgb));
+        Assert.Same(PDDeviceRGB.Instance, PDColorSpace.Create(COSName.GetPDFName("DeviceRGB"), resources));
+    }
+
+    [Fact]
     public void DefaultRgbCanBeResolvedThroughAnOrdinaryResourceAlias()
     {
         COSDictionary colorSpaces = new();
@@ -43,6 +58,24 @@ public class ColorSpaceTest
         var resources = new PdfBox.Net.PDModel.Resources.PDResources(dictionary);
         Assert.Same(PDDeviceRGB.Instance, PDColorSpace.Create(COSName.GetPDFName("DeviceRGB"), resources));
         Assert.Same(PDDeviceRGB.Instance, PDColorSpace.Create(COSName.GetPDFName("DeviceRGB"), resources));
+    }
+
+    [Fact]
+    public void DeprecatedColorSpaceMethodsIgnoreWasDefault()
+    {
+        COSName defaultRgb = COSName.GetPDFName("DefaultRGB");
+        COSName deviceRgb = COSName.GetPDFName("DeviceRGB");
+        COSDictionary colorSpaces = new();
+        colorSpaces.SetItem(defaultRgb, deviceRgb);
+        COSDictionary dictionary = new();
+        dictionary.SetItem(COSName.COLORSPACE, colorSpaces);
+        var resources = new PdfBox.Net.PDModel.Resources.PDResources(dictionary);
+#pragma warning disable CS0618 // Verify the retained PDFBox 3.0 overloads.
+        Assert.Same(PDDeviceRGB.Instance, PDColorSpace.Create(deviceRgb, resources, false));
+        Assert.Same(PDDeviceRGB.Instance, PDColorSpace.Create(deviceRgb, resources, true));
+        Assert.Same(PDDeviceRGB.Instance, resources.GetColorSpace(defaultRgb, false));
+        Assert.Same(PDDeviceRGB.Instance, resources.GetColorSpace(defaultRgb, true));
+#pragma warning restore CS0618
     }
 
     [Fact]

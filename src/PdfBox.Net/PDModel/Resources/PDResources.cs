@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDResources.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
+ * PORT_LAST_SYNC_COMMIT: dbb7599895f4e7857873b511e37ed63129411691
  */
 
 /*
@@ -59,7 +59,6 @@ public class PDResources
     private readonly ResourceCache? _resourceCache;
     private readonly Dictionary<COSName, WeakReference<PDFont>> _directFontCache = [];
     private readonly HashSet<COSName> _pendingColorSpaces = [];
-    private readonly HashSet<COSName> _pendingDefaultColorSpaces = [];
 
     /// <summary>Creates a PDResources wrapper around the given COS resource dictionary.</summary>
     public PDResources(COSDictionary dict)
@@ -288,11 +287,6 @@ public class PDResources
 
     public PDColorSpace GetColorSpace(COSName name)
     {
-        return GetColorSpace(name, false);
-    }
-
-    public PDColorSpace GetColorSpace(COSName name, bool wasDefault)
-    {
         COSObject? indirect = GetIndirect(ColorSpaceKey, name);
         if (_resourceCache is not null && indirect is not null)
         {
@@ -312,18 +306,17 @@ public class PDResources
         PDColorSpace colorSpace;
         lock (_pendingColorSpaces)
         {
-            HashSet<COSName> pending = wasDefault ? _pendingDefaultColorSpaces : _pendingColorSpaces;
-            if (!pending.Add(name))
+            if (!_pendingColorSpaces.Add(name))
             {
                 throw new IOException($"Recursive color space: {name.GetName()}");
             }
             try
             {
-                colorSpace = PDColorSpace.Create(entry, this, wasDefault);
+                colorSpace = PDColorSpace.Create(entry, this);
             }
             finally
             {
-                pending.Remove(name);
+                _pendingColorSpaces.Remove(name);
             }
         }
         if (_resourceCache is not null && indirect is not null && colorSpace is not PDPattern)
@@ -332,6 +325,20 @@ public class PDResources
         }
 
         return colorSpace;
+    }
+
+    /// <summary>Returns the named color space using the current resource resolution rules.</summary>
+    /// <param name="name">Color space resource name.</param>
+    /// <param name="wasDefault">Ignored. Default-device aliases are detected by <see cref="IsCreatingColorSpace"/>.</param>
+    [Obsolete("Use GetColorSpace(name) instead.")]
+    public PDColorSpace GetColorSpace(COSName name, bool wasDefault) => GetColorSpace(name);
+
+    public bool IsCreatingColorSpace(COSName name)
+    {
+        lock (_pendingColorSpaces)
+        {
+            return _pendingColorSpaces.Contains(name);
+        }
     }
 
     // ── Shadings ──────────────────────────────────────────────────────────────

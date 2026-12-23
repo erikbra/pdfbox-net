@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-20T13:47:55.763Z",
+  "generated_at_utc": "2026-12-23T20:17:18.925Z",
   "upstream_repository": "apache/pdfbox",
   "upstream_branch": "3.0",
   "excluded_upstream_modules": [
@@ -12,16 +12,16 @@
     "preflight": 116,
     "preflight-app": 0
   },
-  "upstream_head": "d81ba8749bf5a174828af13b93655a3ccde323ee",
-  "tracked_parity_baseline_commit": "d81ba8749bf5a174828af13b93655a3ccde323ee",
+  "upstream_head": "dbb7599895f4e7857873b511e37ed63129411691",
+  "tracked_parity_baseline_commit": "dbb7599895f4e7857873b511e37ed63129411691",
   "canonical_mapping_method": "mapped = provenance(PDFBOX_SOURCE_PATH) UNION traceability(source_path)",
   "total": 1096,
   "mapped": 1096,
   "missing": 0,
   "gap_category_counts": {
     "missing-provenance-marker": 1,
-    "missing-traceability-row": 186,
-    "none": 909
+    "missing-traceability-row": 184,
+    "none": 911
   },
   "rows": [
     {
@@ -10503,16 +10503,19 @@
       "family": "pdmodel",
       "mapped": true,
       "mapping_sources": [
-        "provenance"
+        "provenance",
+        "traceability"
       ],
       "provenance_target_paths": [
         "src/PdfBox.Net/PDModel/PDJavascriptNameTreeNode.cs"
       ],
-      "traceability_target_paths": [],
+      "traceability_target_paths": [
+        "src/PdfBox.Net/PDModel/PDJavascriptNameTreeNode.cs"
+      ],
       "target_paths": [
         "src/PdfBox.Net/PDModel/PDJavascriptNameTreeNode.cs"
       ],
-      "gap_category": "missing-traceability-row"
+      "gap_category": "none"
     },
     {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDPage.java",
@@ -13375,7 +13378,8 @@
         "src/PdfBox.Net/PDModel/Font/TrueTypePathNormalizer.cs"
       ],
       "traceability_target_paths": [
-        "src/PdfBox.Net/PDModel/Font/PDCIDFontType2.cs"
+        "src/PdfBox.Net/PDModel/Font/PDCIDFontType2.cs",
+        "src/PdfBox.Net/PDModel/Font/TrueTypePathNormalizer.cs"
       ],
       "target_paths": [
         "src/PdfBox.Net/PDModel/Font/PDCIDFontType2.cs",
@@ -13711,16 +13715,19 @@
       "family": "pdmodel",
       "mapped": true,
       "mapping_sources": [
-        "provenance"
+        "provenance",
+        "traceability"
       ],
       "provenance_target_paths": [
         "src/PdfBox.Net/PDModel/Font/PDType3CharProc.cs"
       ],
-      "traceability_target_paths": [],
+      "traceability_target_paths": [
+        "src/PdfBox.Net/PDModel/Font/PDType3CharProc.cs"
+      ],
       "target_paths": [
         "src/PdfBox.Net/PDModel/Font/PDType3CharProc.cs"
       ],
-      "gap_category": "missing-traceability-row"
+      "gap_category": "none"
     },
     {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType3Font.java",

@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/cmap/CMapParser.java
  * PDFBOX_SOURCE_COMMIT: 746cf4e103f4c5ef3897edd3715088ca43beee42
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ef2191b0a027c49f663ac266609e041b39e43889
+ * PORT_LAST_SYNC_COMMIT: dbb7599895f4e7857873b511e37ed63129411691
  */
 
 /*
@@ -381,7 +381,7 @@ public class CMapParser
             if (nextToken is List<object> array)
             {
                 List<byte[]> byteArray = array.OfType<byte[]>().ToList();
-                if (byteArray.Count != 0 && byteArray.Count >= span - 1)
+                if (byteArray.Count != 0 && byteArray.Count == array.Count && byteArray.Count >= span - 1)
                 {
                     AddMappingFrombfrange(result, startCode, byteArray, counter);
                 }

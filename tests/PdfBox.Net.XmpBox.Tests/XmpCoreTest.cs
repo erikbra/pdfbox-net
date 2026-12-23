@@ -28,6 +28,42 @@ public class XmpCoreTest
         """;
 
     [Fact]
+    public void StructuredResourceAttributesAndNestedElementsSurviveRoundTrip()
+    {
+        string packet = ValidXmpPacket.Replace(
+            "<dc:format>application/pdf</dc:format>",
+            """
+            <dc:format>application/pdf</dc:format>
+            <xmpMM:DerivedFrom xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"
+                xmlns:stRef="http://ns.adobe.com/xap/1.0/sType/ResourceRef#">
+              <rdf:Description stRef:documentID="urn:example:source">
+                <stRef:instanceID>urn:example:version</stRef:instanceID>
+              </rdf:Description>
+            </xmpMM:DerivedFrom>
+            <xmpMM:ManagedFrom xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"
+                xmlns:stRef="http://ns.adobe.com/xap/1.0/sType/ResourceRef#">
+              <rdf:Description stRef:documentID="urn:example:manager" />
+            </xmpMM:ManagedFrom>
+            """);
+        XMPMetadata metadata = new DomXmpParser().Parse(Encoding.UTF8.GetBytes(packet));
+        using MemoryStream output = new();
+        new XmpSerializer().Serialize(metadata, output, withXpacket: true);
+        XmlDocument xml = new();
+        output.Position = 0;
+        xml.Load(output);
+        const string resourceRef = "http://ns.adobe.com/xap/1.0/sType/ResourceRef#";
+        XmlElement instance = Assert.IsType<XmlElement>(Assert.Single(
+            xml.GetElementsByTagName("instanceID", resourceRef).Cast<XmlNode>()));
+        Assert.Equal("urn:example:version", instance.InnerText);
+        Assert.Equal("urn:example:source", ((XmlElement)instance.ParentNode!).GetAttribute("documentID", resourceRef));
+        XmlElement managedFrom = Assert.IsType<XmlElement>(Assert.Single(
+            xml.GetElementsByTagName("ManagedFrom", XMPMediaManagementSchema.NamespaceUri).Cast<XmlNode>()));
+        Assert.Equal("urn:example:manager",
+            ((XmlElement)managedFrom.FirstChild!).GetAttribute("documentID", resourceRef));
+        Assert.NotNull(new DomXmpParser().Parse(output.ToArray()));
+    }
+
+    [Fact]
     public void XmpConstantsExposeExpectedDefaults()
     {
         Assert.Equal("http://www.w3.org/1999/02/22-rdf-syntax-ns#", XmpConstants.RdfNamespace);

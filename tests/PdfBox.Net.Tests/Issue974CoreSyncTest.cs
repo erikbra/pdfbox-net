@@ -1,4 +1,6 @@
+using PdfBox.Net.ContentStream;
 using PdfBox.Net.COS;
+using PdfBox.Net.PDModel;
 using PdfBox.Net.IO;
 using PdfBox.Net.PDModel.Common.Function;
 using PdfBox.Net.PDModel.Encryption;
@@ -40,6 +42,35 @@ public class Issue974CoreSyncTest
         }
 
         Assert.Equal(closedBeforeDecode, cache.Buffers.Take(buffersBeforeDecode).Select(static buffer => buffer.IsClosed()));
+        Assert.True(cache.Buffers[^1].IsClosed());
+    }
+
+    [Fact]
+    public void PageContentDecodingRespectsConfiguredStreamCache()
+    {
+        using TrackingStreamCache cache = new();
+        using COSStream stream = new(cache);
+        using (Stream output = stream.CreateOutputStream(COSName.FLATE_DECODE))
+        {
+            output.Write("q Q"u8);
+        }
+
+        PDPage page = new();
+        ((COSDictionary)page.GetCOSObject()).SetItem(COSName.CONTENTS, stream);
+        int buffersBeforeDecode = cache.Buffers.Count;
+        using (Stream input = ((PDContentStream)page).GetContents()!)
+        {
+            Assert.Equal((int)'q', input.ReadByte());
+            Assert.True(cache.Buffers.Count > buffersBeforeDecode);
+        }
+        Assert.True(cache.Buffers[^1].IsClosed());
+
+        buffersBeforeDecode = cache.Buffers.Count;
+        using (RandomAccessRead reader = page.GetContentsForStreamParsing()!)
+        {
+            Assert.Equal((int)'q', reader.Read());
+            Assert.True(cache.Buffers.Count > buffersBeforeDecode);
+        }
         Assert.True(cache.Buffers[^1].IsClosed());
     }
 

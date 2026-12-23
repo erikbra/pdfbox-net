@@ -235,7 +235,7 @@ public class NonSeekableRandomAccessReadInputStream : RandomAccessRead
                 SwitchBuffers(Current, Last);
             }
 
-            _bufferBytes[Current] = _stream.Read(_buffers[Current], 0, _buffers[Current].Length);
+            _bufferBytes[Current] = _stream.ReadAtLeast(_buffers[Current], BufferSize, throwOnEndOfStream: false);
             if (_bufferBytes[Current] <= 0)
             {
                 _bufferBytes[Current] = -1;

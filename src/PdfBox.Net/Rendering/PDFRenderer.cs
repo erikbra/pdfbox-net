@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/rendering/PDFRenderer.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: d81ba8749bf5a174828af13b93655a3ccde323ee
+ * PORT_LAST_SYNC_COMMIT: dbb7599895f4e7857873b511e37ed63129411691
  */
 
 /*
@@ -138,8 +138,9 @@ public partial class PDFRenderer
         PDRectangle cropBox = page.GetCropBox();
         float widthPt = cropBox.GetWidth();
         float heightPt = cropBox.GetHeight();
-        int widthPx = (int)Math.Clamp(Math.Floor((double)(widthPt * scale) + 0.5), 1, int.MaxValue);
-        int heightPx = (int)Math.Clamp(Math.Floor((double)(heightPt * scale) + 0.5), 1, int.MaxValue);
+        // PDFBOX-4306 avoid a single blank pixel line on the right or bottom.
+        int widthPx = (int)Math.Clamp(Math.Floor((double)(widthPt * scale)), 1, int.MaxValue);
+        int heightPx = (int)Math.Clamp(Math.Floor((double)(heightPt * scale)), 1, int.MaxValue);
 
         if ((long)widthPx * heightPx > int.MaxValue)
         {

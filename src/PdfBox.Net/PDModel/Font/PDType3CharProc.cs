@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType3CharProc.java
  * PDFBOX_SOURCE_COMMIT: 9ab3188f95f0903f401f4634a651c84bfaf11727
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 9ab3188f95f0903f401f4634a651c84bfaf11727
+ * PORT_LAST_SYNC_COMMIT: dbb7599895f4e7857873b511e37ed63129411691
  */
 
 /*
@@ -91,14 +91,15 @@ public sealed class PDType3CharProc
         }
 
         string name = op?.GetName() ?? throw new IOException("Unexpected end of Type 3 charproc stream.");
-        if (!string.Equals(name, "d0", StringComparison.Ordinal) && !string.Equals(name, "d1", StringComparison.Ordinal))
+        if (arguments.Count == 0 ||
+            (!string.Equals(name, "d0", StringComparison.Ordinal) && !string.Equals(name, "d1", StringComparison.Ordinal)))
         {
-            throw new IOException("First operator must be d0 or d1.");
+            throw new IOException("First operator must be d0 or d1, and a width.");
         }
 
-        if (arguments.Count == 0 || arguments[0] is not COSNumber width)
+        if (arguments[0] is not COSNumber width)
         {
-            throw new IOException("Type 3 charproc width operator missing numeric width.");
+            throw new IOException($"Unexpected argument type: {arguments[0]?.GetType().Name ?? "(null)"}");
         }
 
         return width.FloatValue();

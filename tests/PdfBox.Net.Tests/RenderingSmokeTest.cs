@@ -40,13 +40,16 @@ namespace PdfBox.Net.Tests;
 public class RenderingSmokeTest
 {
     [Fact]
-    public void RenderImageRoundsFractionalPageDimensions()
+    public void RenderImageFloorsFractionalPageDimensions()
     {
         using PDDocument document = new();
         document.AddPage(new PDPage(new PDRectangle(20.5f, 30.75f)));
         using BufferedImage image = new PDFRenderer(document).RenderImage(0);
-        Assert.Equal(21, image.Width);
-        Assert.Equal(31, image.Height);
+        Assert.Equal(20, image.Width);
+        Assert.Equal(30, image.Height);
+        using BufferedImage tiny = new PDFRenderer(document).RenderImage(0, 0.01f);
+        Assert.Equal(1, tiny.Width);
+        Assert.Equal(1, tiny.Height);
     }
 
     [Fact]

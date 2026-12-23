@@ -561,8 +561,11 @@ public class RenderingTextTest
         Assert.Equal($"First{Environment.NewLine}Second{Environment.NewLine}", extracted);
     }
 
-    [Fact]
-    public void PDFTextStripper_GetText_ParsesOperatorsSplitAcrossContentStreams()
+    [Theory]
+    [InlineData("(Hello) 120", "(World) ] TJ\nET", "HelloWorld")]
+    [InlineData("(Hel", "lo) 120 (World) ] TJ\nET", "Hel\nloWorld")]
+    public void PDFTextStripper_GetText_ParsesOperatorsSplitAcrossContentStreams(
+        string firstPart, string secondPart, string expectedText)
     {
         using var document = new PDDocument();
         var page = new PDPage();
@@ -572,13 +575,14 @@ public class RenderingTextTest
         pageDict.SetItem(COSName.RESOURCES, CreateDefaultResourcesDictionary());
 
         var contents = new COSArray();
-        contents.Add(new COSObject(CreateContentStream("BT\n/F1 12 Tf\n50 700 Td\n[ (Hel")));
-        contents.Add(new COSObject(CreateContentStream("lo) 120 (World) ] TJ\nET")));
+        contents.Add(new COSObject(CreateContentStream("BT\n/F1 12 Tf\n50 700 Td\n[ " + firstPart)));
+        contents.Add(new COSObject(CreateContentStream(secondPart)));
         pageDict.SetItem(COSName.CONTENTS, contents);
 
         string extracted = new PDFTextStripper().GetText(document);
 
-        Assert.Equal($"HelloWorld{Environment.NewLine}", extracted);
+        // PDFBox inserts a newline between streams, even inside a split literal string.
+        Assert.Equal(expectedText + Environment.NewLine, extracted);
     }
 
     [Fact]
