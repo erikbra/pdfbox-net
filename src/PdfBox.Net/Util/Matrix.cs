@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/util/Matrix.java
  * PDFBOX_SOURCE_COMMIT: aba442860ed4f9f99f9e52e78e34bb23570c2390
  * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
+ * PORT_LAST_SYNC_COMMIT: 1a25632d28d3209f46660fc202f41938d359ab58
  */
 
 /*
@@ -221,6 +221,7 @@ public sealed class Matrix
     /// </summary>
     /// <param name="other">The other matrix.</param>
     /// <returns>The product matrix.</returns>
+    /// <exception cref="ArgumentException">The product contains a non-finite value.</exception>
     public Matrix Multiply(Matrix other)
     {
         ArgumentNullException.ThrowIfNull(other);
@@ -308,13 +309,16 @@ public sealed class Matrix
         return b.Multiply(a);
     }
 
+    public override string ToString() => FormattableString.Invariant(
+        $"[{GetScaleX()}, {GetShearY()}, {GetShearX()}, {GetScaleY()}, {GetTranslateX()}, {GetTranslateY()}]");
+
     private static float[] CheckFloatValues(float[] values)
     {
         foreach (float value in values)
         {
             if (!float.IsFinite(value))
             {
-                throw new ArgumentException("Multiplying two matrices produces illegal values", nameof(values));
+                throw new ArgumentException($"Matrix calculation produces illegal values: [{string.Join(", ", values)}]", nameof(values));
             }
         }
 

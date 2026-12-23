@@ -1,8 +1,8 @@
 # PDFBox API Surface Parity Analysis
 
-Generated (UTC): 2026-12-20T13:33:03Z
-Apache PDFBox source commit: `24b448444e81eeba0b583ed85eda0a27c80065df`
-PdfBox.Net commit: `b03dbf568d7ed4c06730b5ac6a804d930c480ff4`
+Generated (UTC): 2026-12-23T20:06:14Z
+Apache PDFBox source commit: `1a25632d28d3209f46660fc202f41938d359ab58`
+PdfBox.Net commit: `9bbaf516ff114a8c784f443614d7b8eb08ff2ed9`
 
 ## Scope
 

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "generated_at_utc": "2026-12-20T13:33:03Z",
-  "upstream_root": "/private/tmp/pdfbox-upstream-998-api",
-  "upstream_commit": "24b448444e81eeba0b583ed85eda0a27c80065df",
-  "pdfbox_net_commit": "b03dbf568d7ed4c06730b5ac6a804d930c480ff4",
+  "generated_at_utc": "2026-12-23T20:06:14Z",
+  "upstream_root": "/Volumes/Data/src/worktrees/codex/pdfbox-1008-upstream",
+  "upstream_commit": "1a25632d28d3209f46660fc202f41938d359ab58",
+  "pdfbox_net_commit": "9bbaf516ff114a8c784f443614d7b8eb08ff2ed9",
   "scope": {
     "modules": [
       "io",
@@ -27866,6 +27866,13 @@
           "target_path": "src/PdfBox.Net/PDModel/PDPage.cs",
           "namespace": "PdfBox.Net.PDModel",
           "name": "PDPage",
+          "kind": "class"
+        },
+        {
+          "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDPage.java",
+          "target_path": "src/PdfBox.Net/PDModel/PDPage.cs",
+          "namespace": "PdfBox.Net.PDModel",
+          "name": "ContentStreamSequence",
           "kind": "class"
         }
       ],

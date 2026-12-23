@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/digitalsignature/SignatureOptions.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
+ * PORT_LAST_SYNC_COMMIT: 1a25632d28d3209f46660fc202f41938d359ab58
  */
 
 /*
@@ -53,8 +53,20 @@ public sealed partial class SignatureOptions : IDisposable
     public void SetVisualSignature(Stream input)
     {
         ArgumentNullException.ThrowIfNull(input);
-        PDFParser parser = new(input);
-        _visualSignature = parser.Parse().Document;
+        Dispose();
+        using MemoryStream buffer = new();
+        input.CopyTo(buffer);
+        COSDocument document = new();
+        try
+        {
+            PDFParser parser = new(buffer.ToArray(), document);
+            _visualSignature = parser.Parse().Document;
+        }
+        catch
+        {
+            document.Dispose();
+            throw;
+        }
     }
 
     public void SetVisualSignature(PDVisibleSigProperties visSignatureProperties)
@@ -78,6 +90,8 @@ public sealed partial class SignatureOptions : IDisposable
 
     public void Dispose()
     {
-        _visualSignature?.Dispose();
+        COSDocument? document = _visualSignature;
+        _visualSignature = null;
+        document?.Dispose();
     }
 }

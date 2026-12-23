@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/cmap/CMap.java
  * PDFBOX_SOURCE_COMMIT: 746cf4e103f4c5ef3897edd3715088ca43beee42
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 90275c4c8adc779dca4cde73c1fd50fbd288d48e
+ * PORT_LAST_SYNC_COMMIT: 1a25632d28d3209f46660fc202f41938d359ab58
  */
 
 /*
@@ -122,6 +122,11 @@ public class CMap
 
     public int ReadCode(Stream input)
     {
+        if (_minCodeLength > _maxCodeLength)
+        {
+            throw new IOException("CMap has no valid codespace ranges");
+        }
+
         byte[] bytes = new byte[_maxCodeLength];
 
         int bytesRead = 0;

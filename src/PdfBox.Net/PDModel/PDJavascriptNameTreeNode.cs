@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDJavascriptNameTreeNode.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
+ * PORT_LAST_SYNC_COMMIT: 1a25632d28d3209f46660fc202f41938d359ab58
  */
 
 /*
@@ -50,12 +50,8 @@ public class PDJavascriptNameTreeNode : PDNameTreeNode<PDActionJavaScript>
         }
 
         PDAction? action = PDActionFactory.CreateAction(dictionary);
-        if (action is not PDActionJavaScript javascript)
-        {
-            throw new IOException("Error creating Javascript object, expected PDActionJavaScript");
-        }
-
-        return javascript;
+        // Preserve the Java name-tree entry with a null value and the existing public generic API.
+        return (action as PDActionJavaScript)!;
     }
 
     protected override PDNameTreeNode<PDActionJavaScript> CreateChildNode(COSDictionary dictionary)

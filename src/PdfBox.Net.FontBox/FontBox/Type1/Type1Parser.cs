@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/type1/Type1Parser.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
+ * PORT_LAST_SYNC_COMMIT: 1a25632d28d3209f46660fc202f41938d359ab58
  */
 
 /*
@@ -54,6 +54,11 @@ public sealed class Type1Parser
     private static void ParseAscii(Type1Font font, byte[] bytes)
     {
         Type1Lexer lexer = new(bytes);
+        if (lexer.PeekToken() is null)
+        {
+            throw new IOException("Empty Type 1 font");
+        }
+
         while (lexer.NextToken() is Token token)
         {
             if (token.GetKind() != Token.LITERAL)

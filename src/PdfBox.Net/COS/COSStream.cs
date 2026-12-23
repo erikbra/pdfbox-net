@@ -310,6 +310,10 @@ public class COSStream : COSDictionary, IDisposable
         }
     }
 
+    // A configured scratch cache can provide storage or accounting beyond the default heap buffer.
+    internal bool UsesNonDefaultStreamCache =>
+        _streamCache is not null && _streamCache.GetType() != typeof(RandomAccessStreamCacheImpl);
+
     private RandomAccessStreamCache GetStreamCache()
     {
         if (_streamCache is null)

@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-20T15:11:04.281Z",
+  "generated_at_utc": "2026-12-23T19:59:23.425Z",
   "upstream_repository": "apache/pdfbox",
   "upstream_branch": "trunk",
   "excluded_upstream_modules": [
@@ -8,16 +8,16 @@
   "excluded_upstream_module_counts": {
     "pdfbox-layout-fop": 4
   },
-  "upstream_head": "24b448444e81eeba0b583ed85eda0a27c80065df",
-  "tracked_parity_baseline_commit": "24b448444e81eeba0b583ed85eda0a27c80065df",
+  "upstream_head": "1a25632d28d3209f46660fc202f41938d359ab58",
+  "tracked_parity_baseline_commit": "1a25632d28d3209f46660fc202f41938d359ab58",
   "canonical_mapping_method": "mapped = provenance(PDFBOX_SOURCE_PATH) UNION traceability(source_path)",
   "total": 1093,
   "mapped": 1093,
   "missing": 0,
   "gap_category_counts": {
     "missing-provenance-marker": 1,
-    "missing-traceability-row": 179,
-    "none": 913
+    "missing-traceability-row": 177,
+    "none": 915
   },
   "rows": [
     {
@@ -6889,12 +6889,10 @@
         "src/PdfBox.Net.IO/IO/RandomAccessReadBufferedFile.cs"
       ],
       "traceability_target_paths": [
-        "src/PdfBox.Net.IO/IO/RandomAccessReadBufferedFile.cs",
-        "src/PdfBox.Net/IO/RandomAccessReadBufferedFile.cs"
+        "src/PdfBox.Net.IO/IO/RandomAccessReadBufferedFile.cs"
       ],
       "target_paths": [
-        "src/PdfBox.Net.IO/IO/RandomAccessReadBufferedFile.cs",
-        "src/PdfBox.Net/IO/RandomAccessReadBufferedFile.cs"
+        "src/PdfBox.Net.IO/IO/RandomAccessReadBufferedFile.cs"
       ],
       "gap_category": "none"
     },
@@ -10550,16 +10548,19 @@
       "family": "pdmodel",
       "mapped": true,
       "mapping_sources": [
-        "provenance"
+        "provenance",
+        "traceability"
       ],
       "provenance_target_paths": [
         "src/PdfBox.Net/PDModel/PDJavascriptNameTreeNode.cs"
       ],
-      "traceability_target_paths": [],
+      "traceability_target_paths": [
+        "src/PdfBox.Net/PDModel/PDJavascriptNameTreeNode.cs"
+      ],
       "target_paths": [
         "src/PdfBox.Net/PDModel/PDJavascriptNameTreeNode.cs"
       ],
-      "gap_category": "missing-traceability-row"
+      "gap_category": "none"
     },
     {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDPage.java",
@@ -13763,16 +13764,19 @@
       "family": "pdmodel",
       "mapped": true,
       "mapping_sources": [
-        "provenance"
+        "provenance",
+        "traceability"
       ],
       "provenance_target_paths": [
         "src/PdfBox.Net/PDModel/Font/PDType3CharProc.cs"
       ],
-      "traceability_target_paths": [],
+      "traceability_target_paths": [
+        "src/PdfBox.Net/PDModel/Font/PDType3CharProc.cs"
+      ],
       "target_paths": [
         "src/PdfBox.Net/PDModel/Font/PDType3CharProc.cs"
       ],
-      "gap_category": "missing-traceability-row"
+      "gap_category": "none"
     },
     {
       "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/font/PDType3Font.java",

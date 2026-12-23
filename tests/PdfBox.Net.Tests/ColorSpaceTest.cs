@@ -36,6 +36,21 @@ namespace PdfBox.Net.Tests;
 public class ColorSpaceTest
 {
     [Fact]
+    public void DefaultRgbMayReferenceAnOrdinaryDeviceRgb()
+    {
+        COSName defaultRgb = COSName.GetPDFName("DefaultRGB");
+        COSDictionary colorSpaces = new();
+        colorSpaces.SetItem(defaultRgb, COSName.GetPDFName("DeviceRGB"));
+        COSDictionary dictionary = new();
+        dictionary.SetItem(COSName.COLORSPACE, colorSpaces);
+        PDResources resources = new(dictionary);
+
+        Assert.Same(PDDeviceRGB.Instance, resources.GetColorSpace(defaultRgb));
+        Assert.False(resources.IsCreatingColorSpace(defaultRgb));
+        Assert.Same(PDDeviceRGB.Instance, PDColorSpace.Create(COSName.GetPDFName("DeviceRGB"), resources));
+    }
+
+    [Fact]
     public void DefaultRgbCanBeResolvedThroughAnOrdinaryResourceAlias()
     {
         COSDictionary colorSpaces = new();
