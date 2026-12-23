@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/encryption/StandardSecurityHandler.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
+ * PORT_LAST_SYNC_COMMIT: 1a25632d28d3209f46660fc202f41938d359ab58
  */
 
 /*
@@ -741,7 +741,7 @@ public sealed class StandardSecurityHandler : SecurityHandler<ProtectionPolicy>
     {
         if (documentIdArray is not null && documentIdArray.Size() > 0)
         {
-            COSBase? item = documentIdArray.Get(0);
+            COSBase? item = documentIdArray.GetObject(0);
             if (item is COSString cosStr)
             {
                 return cosStr.GetBytes();

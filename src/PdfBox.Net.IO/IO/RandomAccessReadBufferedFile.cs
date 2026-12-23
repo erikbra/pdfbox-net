@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: io/src/main/java/org/apache/pdfbox/io/RandomAccessReadBufferedFile.java
  * PDFBOX_SOURCE_COMMIT: ccd281cfecedcc0ad39709bece5e67b19a54e8db
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: 24b448444e81eeba0b583ed85eda0a27c80065df
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: 1a25632d28d3209f46660fc202f41938d359ab58
  */
 
 /*
@@ -70,8 +70,16 @@ public class RandomAccessReadBufferedFile : RandomAccessRead
         _filePath = filePath;
         _fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read,
             FileShare.Read, 4096, FileOptions.RandomAccess);
-        _fileLength = _fileStream.Length;
-        Seek(0);
+        try
+        {
+            _fileLength = _fileStream.Length;
+            Seek(0);
+        }
+        catch
+        {
+            _fileStream.Dispose();
+            throw;
+        }
     }
 
     /// <summary>

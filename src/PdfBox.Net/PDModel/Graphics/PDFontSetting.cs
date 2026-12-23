@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/graphics/PDFontSetting.java
  * PDFBOX_SOURCE_COMMIT: eeb5d611e0cea8beac3d7025a4dbccbef51d5caf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: eeb5d611e0cea8beac3d7025a4dbccbef51d5caf
+ * PORT_LAST_SYNC_COMMIT: 1a25632d28d3209f46660fc202f41938d359ab58
  */
 
 /*
@@ -34,16 +34,21 @@ public sealed partial class PDFontSetting : COSObjectable
 {
     private readonly COSArray _fontSetting;
 
-    public PDFontSetting()
+    public PDFontSetting() : this(new COSArray())
     {
-        _fontSetting = new COSArray();
-        _fontSetting.Add(null);
-        _fontSetting.Add(new COSFloat(1f));
     }
 
     public PDFontSetting(COSArray fontSetting)
     {
         _fontSetting = fontSetting ?? throw new ArgumentNullException(nameof(fontSetting));
+        if (_fontSetting.Size() == 0)
+        {
+            _fontSetting.Add(null);
+        }
+        if (_fontSetting.Size() == 1)
+        {
+            _fontSetting.Add(new COSFloat(1f));
+        }
     }
 
     public COSArray GetCOSObject() => _fontSetting;

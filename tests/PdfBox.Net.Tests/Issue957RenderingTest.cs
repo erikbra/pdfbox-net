@@ -236,6 +236,18 @@ public class Issue957RenderingTest
         int code = font.ReadCode(new MemoryStream(encoded));
         Assert.Equal(ttf.GetUnicodeCmapLookup()!.GetGlyphId('A'), font.CodeToGID(code));
         Assert.Null(font.GetHintedNormalizedPath(code, 16));
+
+        string supplementary = char.ConvertFromUtf32(0x20087);
+        byte[] supplementaryCode = font.Encode(supplementary);
+        Assert.Equal(new byte[] { 0xD8, 0x40, 0xDC, 0x87 }, supplementaryCode);
+        using MemoryStream supplementaryInput = new(supplementaryCode);
+        int decodedCode = font.ReadCode(supplementaryInput);
+        Assert.Equal(4, supplementaryInput.Position);
+        Assert.Equal(supplementary, font.ToUnicode(decodedCode));
+
+        dictionary.SetItem(COSName.GetPDFName("Encoding"), COSName.GetPDFName("UniGB-UCS2-H"));
+        PDType0Font ucs2Font = new(dictionary, descendant);
+        Assert.Throws<ArgumentException>(() => ucs2Font.Encode(supplementary));
     }
 
     [Fact]

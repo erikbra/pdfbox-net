@@ -5,7 +5,7 @@
  * PDFBOX_SOURCE_PATH: fontbox/src/main/java/org/apache/fontbox/type1/Type1Lexer.java
  * PDFBOX_SOURCE_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
  * PORT_MODE: adapted
- * PORT_LAST_SYNC_COMMIT: 7e9effef313cb0ff091e741d7d4aa58c3b1ecdbf
+ * PORT_LAST_SYNC_COMMIT: 1a25632d28d3209f46660fc202f41938d359ab58
  */
 
 /*
@@ -291,7 +291,12 @@ public sealed class Type1Lexer
             _position++;
         }
 
-        if (length < 0 || _position + length > _input.Length)
+        if (length < 0)
+        {
+            throw new IOException($"Negative character string length: {length}");
+        }
+
+        if (length > _input.Length - _position)
         {
             throw new IOException($"String length {length} is larger than input");
         }

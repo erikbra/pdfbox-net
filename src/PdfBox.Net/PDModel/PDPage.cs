@@ -4,8 +4,8 @@
  *
  * PDFBOX_SOURCE_PATH: pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDPage.java
  * PDFBOX_SOURCE_COMMIT: bf37c60dfa43cb9fb21497b44a667d091d809084
- * PORT_MODE: mechanical
- * PORT_LAST_SYNC_COMMIT: facfdc392c3da773eccd878bcd23128d826bf9cb
+ * PORT_MODE: adapted
+ * PORT_LAST_SYNC_COMMIT: 1a25632d28d3209f46660fc202f41938d359ab58
  */
 
 /*
@@ -28,6 +28,7 @@
 using PdfBox.Net.COS;
 using PdfBox.Net.ContentStream;
 using PdfBox.Net.IO;
+using PdfBox.Net.Filter;
 using PdfBox.Net.PDModel.Annotations;
 using PdfBox.Net.PDModel.Common;
 using PdfBox.Net.PDModel.Font;
@@ -512,12 +513,12 @@ public sealed partial class PDPage : COSObjectable, PDContentStream
     Stream? PDContentStream.GetContents()
     {
         COSBase? contents = GetContents();
-        return contents switch
+        return GetContentsAsInputStream() ?? (contents switch
         {
             COSStream stream => stream.CreateInputStream(),
             COSArray array => CreateConcatenatedContentsStream(array),
             _ => null,
-        };
+        });
     }
 
     RandomAccessRead? PDContentStream.GetContentsForRandomAccess()
@@ -538,7 +539,125 @@ public sealed partial class PDPage : COSObjectable, PDContentStream
 
     public RandomAccessRead? GetContentsForStreamParsing()
     {
-        return GetContentsForRandomAccess();
+        Stream? input = GetContentsAsInputStream();
+        return input is null ? GetContentsForRandomAccess() : new NonSeekableRandomAccessReadInputStream(input);
+    }
+
+    private Stream? GetContentsAsInputStream()
+    {
+        if (GetContents() is COSStream stream && IsDecodedWhileParsing(stream))
+        {
+            return OpenContentStream(stream);
+        }
+
+        if (GetContents() is COSArray array)
+        {
+            List<COSStream> streams = Enumerable.Range(0, array.Size())
+                .Select(array.GetObject).OfType<COSStream>().ToList();
+            if (streams.Count > 0 && streams.All(IsDecodedWhileParsing))
+            {
+                return new ContentStreamSequence(streams);
+            }
+        }
+        return null;
+    }
+
+    private static bool IsDecodedWhileParsing(COSStream stream)
+    {
+        COSBase? filters = stream.GetFilters();
+        if (filters is null)
+        {
+            return true;
+        }
+        return COSName.FLATE_DECODE.Equals(filters) &&
+            stream.GetCOSDictionary(COSName.DECODE_PARMS)?.GetInt(COSName.PREDICTOR, 1) is not > 1;
+    }
+
+    private static Stream OpenContentStream(COSStream stream)
+    {
+        Stream? raw = null;
+        try
+        {
+            raw = stream.CreateRawInputStream();
+            return stream.GetFilters() is null ? raw : new FlateFilterDecoderStream(raw);
+        }
+        catch (IOException exception)
+        {
+            raw?.Dispose();
+            LOG.LogWarning(exception, "Skipped malformed content stream");
+            return Stream.Null;
+        }
+    }
+
+    // Open each decoded stream only after consuming the previous one and its delimiter.
+    private sealed class ContentStreamSequence(IReadOnlyList<COSStream> streams) : Stream
+    {
+        private Stream? _current;
+        private int _nextIndex;
+        private bool _disposed;
+
+        public override bool CanRead => !_disposed;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+
+        public override int Read(Span<byte> buffer)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (buffer.IsEmpty)
+            {
+                return 0;
+            }
+
+            while (true)
+            {
+                if (_current is null)
+                {
+                    if (_nextIndex == streams.Count)
+                    {
+                        return 0;
+                    }
+                    _current = OpenContentStream(streams[_nextIndex++]);
+                }
+
+                int read = _current.Read(buffer);
+                if (read > 0)
+                {
+                    return read;
+                }
+
+                _current.Dispose();
+                _current = null;
+                if (_nextIndex < streams.Count)
+                {
+                    buffer[0] = (byte)'\n';
+                    return 1;
+                }
+            }
+        }
+
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _disposed = true;
+                _current?.Dispose();
+                _current = null;
+            }
+            base.Dispose(disposing);
+        }
     }
 
     /// <summary>
