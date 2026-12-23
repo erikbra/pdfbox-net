@@ -25,4 +25,4 @@ The canonical production inventory maps 1,096 of 1,096 in-scope Java paths. Conv
 - The local upstream checkout, tracking commit and release-specific CI defaults all reference the exact upstream commit. Both upstream state files retain `3.0`.
 - The canonical production inventory and whitespace checks passed.
 - The initial CI build found a branch-specific parser constructor difference. The follow-up adapts signature ownership to the existing 3.0 stream parser and retains the original public constructor. Guarded Release testing and final CI verification will be recorded by the coordinator.
-- The coordinator will run the API surface gate against the exact 3.0 upstream checkout.
+- The API surface gate passed against the exact 3.0 upstream checkout: 891 reviewed deltas, 0 unreviewed, with the ratchet baseline unchanged.
