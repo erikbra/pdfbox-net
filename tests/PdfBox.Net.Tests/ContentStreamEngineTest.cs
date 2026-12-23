@@ -101,12 +101,24 @@ public class ContentStreamEngineTest
         {
             randomAccess.Seek(2);
             Assert.Equal('Q', randomAccess.Read());
+            Assert.Equal('\n', randomAccess.Read());
+            Assert.Equal(-1, randomAccess.Read());
         }
         using (var parserAccess = page.GetContentsForStreamParsing()!)
         {
             byte[] bytes = new byte[3];
             Assert.Equal(3, parserAccess.Read(bytes, 0, bytes.Length));
             Assert.Equal("q\nQ", Encoding.ASCII.GetString(bytes));
+            Assert.Equal(-1, parserAccess.Read());
+        }
+
+        using (Stream contents = ((PDContentStream)page).GetContents()!)
+        {
+            Assert.False(contents.CanSeek);
+            Assert.Equal('q', contents.ReadByte());
+            Assert.Equal('\n', contents.ReadByte());
+            Assert.Equal('Q', contents.ReadByte());
+            Assert.Equal(-1, contents.ReadByte());
         }
 
         TrackingEngine engine = new();

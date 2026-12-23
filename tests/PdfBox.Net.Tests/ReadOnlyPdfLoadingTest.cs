@@ -101,6 +101,14 @@ public sealed class ReadOnlyPdfLoadingTest
             Assert.True(cache.BuffersCreated > 0);
         }
 
+        int decodedBuffers = cache.BuffersCreated;
+        using (var reader = document.GetPage(0).GetContentsForStreamParsing()!)
+        {
+            Assert.True(reader.Length() > 0);
+            Assert.InRange(reader.Read(), 0, byte.MaxValue);
+            Assert.True(cache.BuffersCreated > decodedBuffers);
+        }
+
         document.Dispose();
         Assert.Equal(1, cache.CloseCount);
         AssertSourceClosed(source);

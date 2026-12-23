@@ -1813,7 +1813,7 @@
     "source_commit": "ccd281cfecedcc0ad39709bece5e67b19a54e8db",
     "port_mode": "adapted",
     "sync_commit": "facfdc392c3da773eccd878bcd23128d826bf9cb",
-    "conversion_notes": "Honors the owning cache on decoded reads, exposes a filtered caller-owned view, and dereferences entries of filter arrays."
+    "conversion_notes": "Honors the owning cache on decoded reads, exposes a filtered caller-owned view, and dereferences entries of filter arrays. Issue #1008 preserves configured scratch cache decoding for page content."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/cos/COSString.java",
@@ -2189,7 +2189,7 @@
     "source_commit": "bf37c60dfa43cb9fb21497b44a667d091d809084",
     "port_mode": "adapted",
     "sync_commit": "1a25632d28d3209f46660fc202f41938d359ab58",
-    "conversion_notes": "Stream raw or simple Flate content lazily, delimit adjacent streams, dispose opened streams, retain decoded fallback for other filters. Buffered parsing uses the existing nonseekable reader. Inline image parsing in the native PDFStreamParser may buffer the remaining nonseekable input. Other filter combinations use the existing fully decoded fallback."
+    "conversion_notes": "Stream raw or simple Flate content lazily, delimit adjacent streams, dispose opened streams, retain decoded fallback for other filters. Buffered parsing uses the existing nonseekable reader. Inline image parsing in the native PDFStreamParser may buffer the remaining nonseekable input. Other filter combinations use the existing fully decoded fallback. The lazy path inserts delimiters between streams only; the seekable/fallback array path appends a final delimiter as in Java. Filtered streams using a non-default scratch cache retain native cache-backed decoding. Single-byte sequence reads avoid allocating buffers."
   },
   {
     "source_path": "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/PDPageTree.java",

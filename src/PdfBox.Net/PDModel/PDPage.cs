@@ -528,8 +528,13 @@ public sealed partial class PDPage : COSObjectable, PDContentStream
             return stream.CreateView();
         }
 
-        using Stream? contents = ((PDContentStream)this).GetContents();
-        return contents is null ? null : new RandomAccessReadBuffer(contents);
+        if (GetContents() is COSArray array)
+        {
+            using Stream contents = CreateConcatenatedContentsStream(array);
+            return new RandomAccessReadBuffer(contents);
+        }
+
+        return null;
     }
 
     public RandomAccessRead? GetContentsForRandomAccess()
@@ -569,7 +574,7 @@ public sealed partial class PDPage : COSObjectable, PDContentStream
         {
             return true;
         }
-        return COSName.FLATE_DECODE.Equals(filters) &&
+        return !stream.UsesNonDefaultStreamCache && COSName.FLATE_DECODE.Equals(filters) &&
             stream.GetCOSDictionary(COSName.DECODE_PARMS)?.GetInt(COSName.PREDICTOR, 1) is not > 1;
     }
 
@@ -607,6 +612,12 @@ public sealed partial class PDPage : COSObjectable, PDContentStream
         }
 
         public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+
+        public override int ReadByte()
+        {
+            Span<byte> buffer = stackalloc byte[1];
+            return Read(buffer) == 0 ? -1 : buffer[0];
+        }
 
         public override int Read(Span<byte> buffer)
         {
@@ -891,7 +902,6 @@ public sealed partial class PDPage : COSObjectable, PDContentStream
     private static Stream CreateConcatenatedContentsStream(COSArray array)
     {
         MemoryStream output = new();
-        bool first = true;
         for (int i = 0; i < array.Size(); i++)
         {
             if (array.GetObject(i) is not COSStream stream)
@@ -899,14 +909,10 @@ public sealed partial class PDPage : COSObjectable, PDContentStream
                 continue;
             }
 
-            if (!first)
-            {
-                output.WriteByte((byte)'\n');
-            }
-
             using Stream input = stream.CreateInputStream();
             input.CopyTo(output);
-            first = false;
+            // The upstream seekable/fallback path includes a delimiter after each stream.
+            output.WriteByte((byte)'\n');
         }
 
         output.Position = 0;

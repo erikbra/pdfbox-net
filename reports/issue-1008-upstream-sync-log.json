@@ -191,7 +191,8 @@
       "target_path": "src/PdfBox.Net/PDModel/PDPage.cs",
       "target_paths": [
         "src/PdfBox.Net/PDModel/PDPage.cs",
-        "src/PdfBox.Net.IO/IO/NonSeekableRandomAccessReadInputStream.cs"
+        "src/PdfBox.Net.IO/IO/NonSeekableRandomAccessReadInputStream.cs",
+        "src/PdfBox.Net/COS/COSStream.cs"
       ],
       "previous_sync_commit": "facfdc392c3da773eccd878bcd23128d826bf9cb",
       "new_sync_commit": "1a25632d28d3209f46660fc202f41938d359ab58",
@@ -203,9 +204,9 @@
       "conflict_type": "semantic-divergence",
       "local_region_count": 0,
       "last_checked_utc": "2026-12-23T19:57:41Z",
-      "note": "Stream raw or simple Flate content lazily, delimit adjacent streams, dispose opened streams, retain decoded fallback for other filters. Buffered parsing uses the existing nonseekable reader. Inline image parsing in the native PDFStreamParser may buffer the remaining nonseekable input. Other filter combinations use the existing fully decoded fallback.",
-      "sync_note": "Stream raw or simple Flate content lazily, delimit adjacent streams, dispose opened streams, retain decoded fallback for other filters. Buffered parsing uses the existing nonseekable reader. Inline image parsing in the native PDFStreamParser may buffer the remaining nonseekable input. Other filter combinations use the existing fully decoded fallback.",
-      "upstream_test_parity": "Native mixed raw/Flate page operator and seekable-reader regression.",
+      "note": "Stream raw or simple Flate content lazily, delimit adjacent streams, dispose opened streams, retain decoded fallback for other filters. Buffered parsing uses the existing nonseekable reader. Inline image parsing in the native PDFStreamParser may buffer the remaining nonseekable input. Other filter combinations use the existing fully decoded fallback. The lazy path inserts delimiters between streams only; the seekable/fallback array path appends a final delimiter as in Java. Filtered streams using a non-default scratch cache retain native cache-backed decoding. Single-byte sequence reads avoid allocating buffers.",
+      "sync_note": "Stream raw or simple Flate content lazily, delimit adjacent streams, dispose opened streams, retain decoded fallback for other filters. Buffered parsing uses the existing nonseekable reader. Inline image parsing in the native PDFStreamParser may buffer the remaining nonseekable input. Other filter combinations use the existing fully decoded fallback. The lazy path inserts delimiters between streams only; the seekable/fallback array path appends a final delimiter as in Java. Filtered streams using a non-default scratch cache retain native cache-backed decoding. Single-byte sequence reads avoid allocating buffers.",
+      "upstream_test_parity": "Native adjacent-stream operators, lazy and seekable reader delimiters, split literal and split operands extraction, custom scratch-cache contract.",
       "upstream_change": "modified",
       "previous_source_path": null
     },
