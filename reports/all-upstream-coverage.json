@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-28T07:06:22.886Z",
+  "generated_at_utc": "2026-12-29T07:04:11.790Z",
   "upstream_repository": "apache/pdfbox",
   "upstream_branch": "trunk",
   "excluded_upstream_modules": [
@@ -8,12 +8,12 @@
   "excluded_upstream_module_counts": {
     "pdfbox-layout-fop": 4
   },
-  "upstream_head": "a4c0374c7d9d721c6199e612f765ea4965c00783",
+  "upstream_head": "6ca3ffa4018a30b46810c12f11c2fed53de240f1",
   "tracked_parity_baseline_commit": "1a25632d28d3209f46660fc202f41938d359ab58",
   "canonical_mapping_method": "mapped = provenance(PDFBOX_SOURCE_PATH) UNION traceability(source_path)",
-  "total": 1093,
+  "total": 1095,
   "mapped": 1093,
-  "missing": 0,
+  "missing": 2,
   "modules": [
     {
       "module": "benchmark",
@@ -52,10 +52,10 @@
     },
     {
       "module": "pdfbox",
-      "java_files": 625,
+      "java_files": 627,
       "mapped": 625,
-      "missing": 0,
-      "pct": 100.0
+      "missing": 2,
+      "pct": 99.7
     },
     {
       "module": "pdfbox-layout-awt",
@@ -222,10 +222,10 @@
     },
     {
       "family": "pdfbox:pdmodel",
-      "java_files": 433,
+      "java_files": 435,
       "mapped": 433,
-      "missing": 0,
-      "pct": 100.0
+      "missing": 2,
+      "pct": 99.5
     },
     {
       "family": "pdfbox:printing",
@@ -304,5 +304,10 @@
     "partially-in-sync": 0,
     "partial": 0
   },
-  "top_missing_modules": {}
+  "top_missing_modules": {
+    "pdfbox": [
+      "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAnnotationRedaction.java",
+      "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/handlers/PDRedactionAppearanceHandler.java"
+    ]
+  }
 }
