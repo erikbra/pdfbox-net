@@ -1,9 +1,9 @@
 # PDFBox Upstream Java Gap Analysis (All Modules)
 
-Datetime (UTC): 2026-12-29T07:04:11.790Z
+Datetime (UTC): 2026-12-30T07:04:34.005Z
 Reference upstream Java repository: Apache PDFBox `trunk`
 Tracked parity baseline commit: `1a25632d28d3209f46660fc202f41938d359ab58`
-Latest upstream head scanned: `6ca3ffa4018a30b46810c12f11c2fed53de240f1`
+Latest upstream head scanned: `602b1bc0ac8ff182b0227ff7c0cd9aa112541dcd`
 
 ## Scope and method
 
