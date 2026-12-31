@@ -7,19 +7,23 @@
   "excluded_upstream_module_counts": {
     "pdfbox-layout-fop": 4
   },
-  "upstream_head_commit": "602b1bc0ac8ff182b0227ff7c0cd9aa112541dcd",
+  "upstream_head_commit": "1e7deb3a94633145854b3d44aefa3366b4802106",
   "tracked_parity_baseline_commit": "1a25632d28d3209f46660fc202f41938d359ab58",
-  "last_scan_utc": "2026-12-30T07:04:34.005Z",
-  "upstream_java_files_total": 1095,
+  "last_scan_utc": "2026-12-31T07:04:37.290Z",
+  "upstream_java_files_total": 1099,
   "mapped_java_files_total": 1093,
-  "missing_java_files_total": 2,
+  "missing_java_files_total": 6,
   "mapped_java_files_provenance_total": 1092,
   "mapped_java_files_traceability_total": 916,
   "canonical_mapping_method": "mapped = provenance(PDFBOX_SOURCE_PATH) UNION traceability(source_path)",
-  "missing_source_paths_sha256": "f2359e0ff51869ac499fd99040c9fe69ae2b2b83e6eae59c0b5a54c02ae40529",
+  "missing_source_paths_sha256": "acee8c68185d03c63ccc1c817e8450bfb902048b9ad0f2dbd8a9e5974115a76d",
   "missing_source_paths_sample": [
+    "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAnnotationProjection.java",
     "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAnnotationRedaction.java",
-    "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/handlers/PDRedactionAppearanceHandler.java"
+    "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAnnotationScreen.java",
+    "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/handlers/PDProjectionAppearanceHandler.java",
+    "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/handlers/PDRedactionAppearanceHandler.java",
+    "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/handlers/PDScreenAppearanceHandler.java"
   ],
   "missing_source_paths_sample_truncated": false,
   "target_100_percent_parity": {
