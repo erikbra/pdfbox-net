@@ -7,9 +7,9 @@
   "excluded_upstream_module_counts": {
     "pdfbox-layout-fop": 4
   },
-  "upstream_head_commit": "1e7deb3a94633145854b3d44aefa3366b4802106",
+  "upstream_head_commit": "ede6ad6c0c72584dd83fe89fe7cff3d675642b57",
   "tracked_parity_baseline_commit": "1a25632d28d3209f46660fc202f41938d359ab58",
-  "last_scan_utc": "2026-12-31T07:04:37.290Z",
+  "last_scan_utc": "2027-01-01T07:04:17.714Z",
   "upstream_java_files_total": 1099,
   "mapped_java_files_total": 1093,
   "missing_java_files_total": 6,
