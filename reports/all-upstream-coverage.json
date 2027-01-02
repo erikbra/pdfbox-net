@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2027-01-01T07:04:17.714Z",
+  "generated_at_utc": "2027-01-02T07:04:05.847Z",
   "upstream_repository": "apache/pdfbox",
   "upstream_branch": "trunk",
   "excluded_upstream_modules": [
@@ -8,12 +8,12 @@
   "excluded_upstream_module_counts": {
     "pdfbox-layout-fop": 4
   },
-  "upstream_head": "ede6ad6c0c72584dd83fe89fe7cff3d675642b57",
+  "upstream_head": "21ca1afc540f0cc1e257286eba73aed5731a1cf2",
   "tracked_parity_baseline_commit": "1a25632d28d3209f46660fc202f41938d359ab58",
   "canonical_mapping_method": "mapped = provenance(PDFBOX_SOURCE_PATH) UNION traceability(source_path)",
-  "total": 1099,
+  "total": 1101,
   "mapped": 1093,
-  "missing": 6,
+  "missing": 8,
   "modules": [
     {
       "module": "benchmark",
@@ -52,10 +52,10 @@
     },
     {
       "module": "pdfbox",
-      "java_files": 631,
+      "java_files": 633,
       "mapped": 625,
-      "missing": 6,
-      "pct": 99.0
+      "missing": 8,
+      "pct": 98.7
     },
     {
       "module": "pdfbox-layout-awt",
@@ -222,10 +222,10 @@
     },
     {
       "family": "pdfbox:pdmodel",
-      "java_files": 439,
+      "java_files": 441,
       "mapped": 433,
-      "missing": 6,
-      "pct": 98.6
+      "missing": 8,
+      "pct": 98.2
     },
     {
       "family": "pdfbox:printing",
@@ -306,12 +306,14 @@
   },
   "top_missing_modules": {
     "pdfbox": [
+      "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/action/PDActionRendition.java",
       "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAnnotationProjection.java",
       "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAnnotationRedaction.java",
       "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAnnotationScreen.java",
       "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/handlers/PDProjectionAppearanceHandler.java",
       "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/handlers/PDRedactionAppearanceHandler.java",
-      "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/handlers/PDScreenAppearanceHandler.java"
+      "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/handlers/PDScreenAppearanceHandler.java",
+      "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/media/PDRendition.java"
     ]
   }
 }

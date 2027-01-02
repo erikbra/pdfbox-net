@@ -7,23 +7,25 @@
   "excluded_upstream_module_counts": {
     "pdfbox-layout-fop": 4
   },
-  "upstream_head_commit": "ede6ad6c0c72584dd83fe89fe7cff3d675642b57",
+  "upstream_head_commit": "21ca1afc540f0cc1e257286eba73aed5731a1cf2",
   "tracked_parity_baseline_commit": "1a25632d28d3209f46660fc202f41938d359ab58",
-  "last_scan_utc": "2027-01-01T07:04:17.714Z",
-  "upstream_java_files_total": 1099,
+  "last_scan_utc": "2027-01-02T07:04:05.847Z",
+  "upstream_java_files_total": 1101,
   "mapped_java_files_total": 1093,
-  "missing_java_files_total": 6,
+  "missing_java_files_total": 8,
   "mapped_java_files_provenance_total": 1092,
   "mapped_java_files_traceability_total": 916,
   "canonical_mapping_method": "mapped = provenance(PDFBOX_SOURCE_PATH) UNION traceability(source_path)",
-  "missing_source_paths_sha256": "acee8c68185d03c63ccc1c817e8450bfb902048b9ad0f2dbd8a9e5974115a76d",
+  "missing_source_paths_sha256": "87574612542111fbdd5127ecf1592070039aa397cbf5410d6c46bccdac8333ff",
   "missing_source_paths_sample": [
+    "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/action/PDActionRendition.java",
     "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAnnotationProjection.java",
     "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAnnotationRedaction.java",
     "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/PDAnnotationScreen.java",
     "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/handlers/PDProjectionAppearanceHandler.java",
     "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/handlers/PDRedactionAppearanceHandler.java",
-    "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/handlers/PDScreenAppearanceHandler.java"
+    "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/annotation/handlers/PDScreenAppearanceHandler.java",
+    "pdfbox/src/main/java/org/apache/pdfbox/pdmodel/interactive/media/PDRendition.java"
   ],
   "missing_source_paths_sample_truncated": false,
   "target_100_percent_parity": {
